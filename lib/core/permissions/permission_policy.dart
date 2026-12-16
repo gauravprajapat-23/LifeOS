@@ -21,11 +21,7 @@ enum ExplicitAction {
   chooseDocument,
 }
 
-enum PermissionRequestRoute {
-  reject,
-  runtimePermission,
-  systemPicker,
-}
+enum PermissionRequestRoute { reject, runtimePermission, systemPicker }
 
 abstract final class PermissionPolicy {
   static PermissionRequestRoute route(
@@ -40,8 +36,10 @@ abstract final class PermissionPolicy {
       (OptionalCapability.deviceCalendar, ExplicitAction.linkCalendar) ||
       (OptionalCapability.cameraCapture, ExplicitAction.captureImage) ||
       (OptionalCapability.voiceRecording, ExplicitAction.recordVoice) ||
-      (OptionalCapability.healthConnectImport, ExplicitAction.importHealthData) =>
-        PermissionRequestRoute.runtimePermission,
+      (
+        OptionalCapability.healthConnectImport,
+        ExplicitAction.importHealthData,
+      ) => PermissionRequestRoute.runtimePermission,
       (OptionalCapability.documentSelection, ExplicitAction.chooseDocument) =>
         PermissionRequestRoute.systemPicker,
       _ => PermissionRequestRoute.reject,

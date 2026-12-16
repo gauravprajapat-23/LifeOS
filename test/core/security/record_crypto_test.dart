@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/errors/redacted_failure.dart';
@@ -39,7 +37,14 @@ void main() {
       'recordId': 'synthetic-01',
       'field': 'content',
     });
-    for (final invalid in ['', '../private', 'user text', 'x\n', 'न', List.filled(129, 'a').join()]) {
+    for (final invalid in [
+      '',
+      '../private',
+      'user text',
+      'x\n',
+      'न',
+      List.filled(129, 'a').join(),
+    ]) {
       expect(
         () => RecordIdentity(namespace: 'diary', recordId: invalid, field: 'a'),
         throwsA(failure(FailureCode.invalidInput)),
@@ -85,36 +90,42 @@ void main() {
     expect(calls, ['state', 'seal']);
   });
 
-  test('explicit initialize operation is not combined with key creation retry', () async {
-    final calls = <String>[];
-    messenger.setMockMethodCallHandler(native, (call) async {
-      calls.add(call.method);
-      throw PlatformException(code: 'already_initialized');
-    });
-    await expectLater(
-      crypto.initializeFreshStore(),
-      throwsA(failure(FailureCode.alreadyInitialized)),
-    );
-    expect(calls, ['initializeFreshStore']);
-  });
-
-  test('native encryption request includes all substitution context fields', () async {
-    messenger.setMockMethodCallHandler(native, (call) async {
-      expect(call.method, 'seal');
-      expect(call.arguments, {
-        'namespace': 'diary',
-        'recordId': 'synthetic-01',
-        'field': 'content',
-        'bytes': Uint8List.fromList([1, 2]),
+  test(
+    'explicit initialize operation is not combined with key creation retry',
+    () async {
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(native, (call) async {
+        calls.add(call.method);
+        throw PlatformException(code: 'already_initialized');
       });
-      // Structural mock only, not authenticated encryption.
-      return structuralEnvelope(2);
-    });
-    final bytes = Uint8List.fromList([1, 2]);
-    final envelope = await crypto.seal(identity, bytes);
-    expect(envelope.length, 2 + RecordEnvelope.overheadBytes);
-    expect(bytes, [1, 2]);
-  });
+      await expectLater(
+        crypto.initializeFreshStore(),
+        throwsA(failure(FailureCode.alreadyInitialized)),
+      );
+      expect(calls, ['initializeFreshStore']);
+    },
+  );
+
+  test(
+    'native encryption request includes all substitution context fields',
+    () async {
+      messenger.setMockMethodCallHandler(native, (call) async {
+        expect(call.method, 'seal');
+        expect(call.arguments, {
+          'namespace': 'diary',
+          'recordId': 'synthetic-01',
+          'field': 'content',
+          'bytes': Uint8List.fromList([1, 2]),
+        });
+        // Structural mock only, not authenticated encryption.
+        return structuralEnvelope(2);
+      });
+      final bytes = Uint8List.fromList([1, 2]);
+      final envelope = await crypto.seal(identity, bytes);
+      expect(envelope.length, 2 + RecordEnvelope.overheadBytes);
+      expect(bytes, [1, 2]);
+    },
+  );
 
   test('malformed envelope never reaches native channel', () async {
     var calls = 0;
@@ -133,22 +144,25 @@ void main() {
     expect(calls, 0);
   });
 
-  test('authentication failure carries no platform message or details', () async {
-    messenger.setMockMethodCallHandler(native, (_) async {
-      throw PlatformException(
-        code: 'authentication_failed',
-        message: 'synthetic private content',
-        details: {'key': 'must not leak'},
-      );
-    });
-    try {
-      await crypto.open(identity, structuralEnvelope(1));
-      fail('Expected native authentication failure');
-    } on RedactedFailure catch (error) {
-      expect(error.code, FailureCode.authenticationFailed);
-      expect(error.toString(), 'LifeOS failure: authenticationFailed');
-    }
-  });
+  test(
+    'authentication failure carries no platform message or details',
+    () async {
+      messenger.setMockMethodCallHandler(native, (_) async {
+        throw PlatformException(
+          code: 'authentication_failed',
+          message: 'synthetic private content',
+          details: {'key': 'must not leak'},
+        );
+      });
+      try {
+        await crypto.open(identity, structuralEnvelope(1));
+        fail('Expected native authentication failure');
+      } on RedactedFailure catch (error) {
+        expect(error.code, FailureCode.authenticationFailed);
+        expect(error.toString(), 'LifeOS failure: authenticationFailed');
+      }
+    },
+  );
 
   test('unsupported plugin fails closed without plaintext fallback', () async {
     await expectLater(
@@ -157,11 +171,14 @@ void main() {
     );
   });
 
-  test('malformed native reply cannot be returned as successful content', () async {
-    messenger.setMockMethodCallHandler(native, (_) async => Uint8List(0));
-    await expectLater(
-      crypto.open(identity, structuralEnvelope(1)),
-      throwsA(failure(FailureCode.securityUnavailable)),
-    );
-  });
+  test(
+    'malformed native reply cannot be returned as successful content',
+    () async {
+      messenger.setMockMethodCallHandler(native, (_) async => Uint8List(0));
+      await expectLater(
+        crypto.open(identity, structuralEnvelope(1)),
+        throwsA(failure(FailureCode.securityUnavailable)),
+      );
+    },
+  );
 }

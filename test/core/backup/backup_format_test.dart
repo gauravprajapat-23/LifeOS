@@ -47,7 +47,8 @@ void main() {
     final excessiveMemory = header().encode();
     ByteData.sublistView(excessiveMemory).setUint32(8, 0xffffffff, Endian.big);
     final excessiveManifest = header().encode();
-    ByteData.sublistView(excessiveManifest).setUint32(49, 0xffffffff, Endian.big);
+    ByteData.sublistView(excessiveManifest)
+        .setUint32(49, 0xffffffff, Endian.big);
     for (final bytes in [
       flags,
       kdf,
@@ -56,10 +57,7 @@ void main() {
       Uint8List(52),
       Uint8List(54),
     ]) {
-      expect(
-        () => BackupHeader.decode(bytes),
-        throwsA(isA<RedactedFailure>()),
-      );
+      expect(() => BackupHeader.decode(bytes), throwsA(isA<RedactedFailure>()));
     }
   });
 
@@ -90,7 +88,10 @@ void main() {
     final manifest = BackupManifest(schemaVersion: 2, entries: entries);
     entries.clear();
     expect(manifest.entries.length, 2);
-    expect(() => manifest.requireSupportedSchema(1), throwsA(isA<RedactedFailure>()));
+    expect(
+      () => manifest.requireSupportedSchema(1),
+      throwsA(isA<RedactedFailure>()),
+    );
     manifest.requireSupportedSchema(2);
     for (final invalid in [
       [entry('a')],

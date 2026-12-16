@@ -4,7 +4,7 @@ An Android-first, offline-first personal life management application. Core data 
 
 ## Development status
 
-LOS-P01 source implementation is in progress. The Flutter entry point, dependency manifest, Riverpod/GoRouter composition root, Drift schema/repository source, Android Keystore adapter, backup-format contracts and regression tests are present. The generated Android shell, Drift generated Dart code, package lockfile and APK are **not yet available** because Flutter/Dart and Android SDK are absent in this execution environment. No private-data feature is enabled and no app runtime or security verification is claimed.
+LOS-P01 source and local verification are in progress. The Flutter app, generated Android project, and resolved dependency lockfile are present. See the [P01 verification report](docs/P01_VERIFICATION.md) for actual toolchain, generation, analysis, test and build evidence. The phase remains gated until Android runtime and security checks pass; no private-data feature is enabled.
 
 ## Source of truth
 
@@ -28,12 +28,11 @@ git switch development/lifeos-foundation
 python tools/bootstrap.py check
 ```
 
-The P01 source tree already exists; do **not** rerun the original P00 empty-project initializer or overwrite `lib/`. Use the Android materializer instead. It uses Flutter stable's Android template in a temporary directory, then copies the native adapter and backup exclusions from `android_seed/`. It refuses to overwrite an existing `android/` project. The development package ID is `com.gauravprajapat.lifeos` (provisional until owner review).
+The Android project is checked in. Do **not** run Flutter create or the P00 initializer over the existing project. `tools/prepare_android.py` is for a missing Android shell only, and refuses to overwrite one. The development package ID is `com.gauravprajapat.lifeos` (provisional until owner review). The `android_seed/` copies are the original security overlay; changes must also be applied to the actual Android project.
 
 ```text
-python tools/prepare_android.py
 flutter doctor -v
-flutter pub get
+flutter pub get --enforce-lockfile
 dart run build_runner build
 dart format lib test
 flutter analyze
@@ -41,7 +40,7 @@ flutter test
 flutter build apk --debug
 ```
 
-Use a stable Flutter SDK with Dart 3.12 or higher that satisfies `pubspec.yaml`. Native SQLite 3.x uses build hooks; a working package/native-asset download and supported Android NDK may be required. No transitive versions or generated output are fabricated; commit the resolved `pubspec.lock`, generated Drift code, generated native platform and actual verification results after a successful build. Source overlay changes must be intentionally applied to the generated Android project before future builds. Review [P01 implementation notes](docs/P01_IMPLEMENTATION.md) for the remaining checks.
+The verification environment used Flutter 3.50.3, Dart 3.14.3, JDK 21, Android API 36/build-tools 36.0.0, NDK 28.2.13676358 and Gradle 9.5.0. Other SDK versions require revalidation. Native SQLite 3.x uses build hooks; working package/native-asset download and a supported Android NDK may be required. Release signing is intentionally absent; only local debug builds are authorized. Review [P01 implementation notes](docs/P01_IMPLEMENTATION.md) and the verification report before moving to P02.
 
 Use `python3` instead of `python` on systems that expose only the former executable.
 

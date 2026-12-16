@@ -6,25 +6,20 @@ import 'app_database.dart';
 /// Functional adapter for non-sensitive preferences. Private feature data is
 /// deliberately not writable through this adapter.
 final class DriftPreferencesRepository implements PreferencesRepository {
-  DriftPreferencesRepository(
-    this._database, {
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  DriftPreferencesRepository(this._database, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final LifeOsDatabase _database;
   final DateTime Function() _clock;
 
   Selectable<QueryRow> get _query => _database.customSelect(
-        'SELECT p.theme, p.locale, p.onboarding, m.module_key, m.enabled '
-        'FROM user_preferences p '
-        'LEFT JOIN enabled_modules m ON 1 = 1 '
-        'WHERE p.id = 1 '
-        'ORDER BY m.module_key',
-        readsFrom: {
-          _database.userPreferences,
-          _database.enabledModules,
-        },
-      );
+    'SELECT p.theme, p.locale, p.onboarding, m.module_key, m.enabled '
+    'FROM user_preferences p '
+    'LEFT JOIN enabled_modules m ON 1 = 1 '
+    'WHERE p.id = 1 '
+    'ORDER BY m.module_key',
+    readsFrom: {_database.userPreferences, _database.enabledModules},
+  );
 
   @override
   Future<AppPreferences> read() async => _decode(await _query.get());
@@ -87,8 +82,9 @@ final class DriftPreferencesRepository implements PreferencesRepository {
     return AppPreferences(
       theme: ThemePreference.values.byName(first.read<String>('theme')),
       locale: LocalePreference.values.byName(first.read<String>('locale')),
-      onboarding:
-          OnboardingState.values.byName(first.read<String>('onboarding')),
+      onboarding: OnboardingState.values.byName(
+        first.read<String>('onboarding'),
+      ),
       modules: modules,
     );
   }

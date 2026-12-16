@@ -20,19 +20,21 @@ void main() {
   });
   tearDown(() async => db.close());
 
-  test('no record returns unconfigured defaults without creating activity',
-      () async {
-    final prefs = await repository.read();
-    expect(prefs.theme, ThemePreference.system);
-    expect(prefs.locale, LocalePreference.system);
-    expect(prefs.onboarding, OnboardingState.notStarted);
-    expect(prefs.modules, isEmpty);
-    expect(
-      await db.customSelect('SELECT id FROM user_preferences').get(),
-      isEmpty,
-    );
-    expect(await db.customSelect('SELECT id FROM tasks').get(), isEmpty);
-  });
+  test(
+    'no record returns unconfigured defaults without creating activity',
+    () async {
+      final prefs = await repository.read();
+      expect(prefs.theme, ThemePreference.system);
+      expect(prefs.locale, LocalePreference.system);
+      expect(prefs.onboarding, OnboardingState.notStarted);
+      expect(prefs.modules, isEmpty);
+      expect(
+        await db.customSelect('SELECT id FROM user_preferences').get(),
+        isEmpty,
+      );
+      expect(await db.customSelect('SELECT id FROM tasks').get(), isEmpty);
+    },
+  );
 
   test('save persists and watch emits committed preference snapshot', () async {
     final updates = StreamIterator(repository.watch());
@@ -45,21 +47,21 @@ void main() {
         theme: ThemePreference.amoled,
         locale: LocalePreference.hi,
         onboarding: OnboardingState.completed,
-        modules: {
-          PersonalModule.planner: true,
-          PersonalModule.finance: false,
-        },
+        modules: {PersonalModule.planner: true, PersonalModule.finance: false},
       ),
     );
 
-    expect(await updates.moveNext().timeout(const Duration(seconds: 5)), isTrue);
+    expect(
+      await updates.moveNext().timeout(const Duration(seconds: 5)),
+      isTrue,
+    );
     expect(updates.current.theme, ThemePreference.amoled);
     expect(updates.current.locale, LocalePreference.hi);
     expect(updates.current.onboarding, OnboardingState.completed);
-    expect(
-      updates.current.modules,
-      {PersonalModule.planner: true, PersonalModule.finance: false},
-    );
+    expect(updates.current.modules, {
+      PersonalModule.planner: true,
+      PersonalModule.finance: false,
+    });
     final persisted = await repository.read();
     expect(persisted.modules, updates.current.modules);
   });
@@ -78,42 +80,44 @@ void main() {
     expect(saved.theme, ThemePreference.dark);
     expect(saved.modules, {PersonalModule.habits: true});
     expect(
-      (await db.customSelect(
-        'SELECT count(*) AS n FROM user_preferences',
-      ).getSingle())
+      (await db
+              .customSelect('SELECT count(*) AS n FROM user_preferences')
+              .getSingle())
           .read<int>('n'),
       1,
     );
   });
 
-  test('partial preference save failure preserves original complete snapshot',
-      () async {
-    await repository.save(
-      AppPreferences(
-        theme: ThemePreference.dark,
-        locale: LocalePreference.en,
-        modules: {PersonalModule.planner: true},
-      ),
-    );
-    // Failure injection after the singleton update and module deletion.
-    await db.customStatement(
-      'CREATE TRIGGER fixture_reject_habits BEFORE INSERT ON enabled_modules '
-      "WHEN NEW.module_key = 'habits' "
-      "BEGIN SELECT RAISE(ABORT, 'synthetic test failure'); END",
-    );
-    await expectLater(
-      repository.save(
+  test(
+    'partial preference save failure preserves original complete snapshot',
+    () async {
+      await repository.save(
         AppPreferences(
-          theme: ThemePreference.light,
-          locale: LocalePreference.hi,
-          modules: {PersonalModule.habits: true},
+          theme: ThemePreference.dark,
+          locale: LocalePreference.en,
+          modules: {PersonalModule.planner: true},
         ),
-      ),
-      throwsA(isA<Exception>()),
-    );
-    final saved = await repository.read();
-    expect(saved.theme, ThemePreference.dark);
-    expect(saved.locale, LocalePreference.en);
-    expect(saved.modules, {PersonalModule.planner: true});
-  });
+      );
+      // Failure injection after the singleton update and module deletion.
+      await db.customStatement(
+        'CREATE TRIGGER fixture_reject_habits BEFORE INSERT ON enabled_modules '
+        "WHEN NEW.module_key = 'habits' "
+        "BEGIN SELECT RAISE(ABORT, 'synthetic test failure'); END",
+      );
+      await expectLater(
+        repository.save(
+          AppPreferences(
+            theme: ThemePreference.light,
+            locale: LocalePreference.hi,
+            modules: {PersonalModule.habits: true},
+          ),
+        ),
+        throwsA(isA<Exception>()),
+      );
+      final saved = await repository.read();
+      expect(saved.theme, ThemePreference.dark);
+      expect(saved.locale, LocalePreference.en);
+      expect(saved.modules, {PersonalModule.planner: true});
+    },
+  );
 }

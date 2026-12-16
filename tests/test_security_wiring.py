@@ -25,6 +25,23 @@ class SecurityWiringTests(unittest.TestCase):
             self.assertIn(f'"{method}"', entry)
             self.assertIn(f"'{method}'", dart)
 
+    def test_materialized_android_security_overlay_matches_seed(self):
+        android = ROOT / "android/app/src/main"
+        if not android.is_dir():
+            self.skipTest("Android shell not generated")
+        for seed in SOURCE.rglob("*"):
+            if seed.is_file():
+                target = android / seed.relative_to(SOURCE)
+                self.assertEqual(seed.read_bytes(), target.read_bytes(), str(target))
+        manifest = ET.parse(android / "AndroidManifest.xml").getroot()
+        ns = "{http://schemas.android.com/apk/res/android}"
+        app = manifest.find("application")
+        self.assertEqual(app.get(ns + "allowBackup"), "false")
+        self.assertEqual(app.get(ns + "fullBackupContent"), "@xml/lifeos_backup_rules")
+        self.assertEqual(app.get(ns + "dataExtractionRules"), "@xml/lifeos_data_extraction_rules")
+        self.assertEqual(manifest.findall("uses-permission"), [])
+        self.assertEqual(manifest.findall("uses-permission-sdk-23"), [])
+
     def test_backup_exclusions_cover_all_storage_domains(self):
         expected = {
             "root", "file", "database", "sharedpref", "external",

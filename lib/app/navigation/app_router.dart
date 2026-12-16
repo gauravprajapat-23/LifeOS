@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -104,15 +104,20 @@ class _KeyStatus extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(cryptoStateProvider);
-    return Text(state.when(
-      loading: () => 'Checking private key state…',
-      error: (_, __) => 'Private key state unavailable.',
-      data: (value) => switch (value) {
-        CryptoState.ready => 'Device key is accessible. Private features remain disabled.',
-        CryptoState.uninitialized => 'Private key setup has not been performed.',
-        CryptoState.unavailable => 'Private key state unavailable; no reset performed.',
-      },
-    ));
+    return Text(
+      state.when(
+        loading: () => 'Checking private key state…',
+        error: (_, __) => 'Private key state unavailable.',
+        data: (value) => switch (value) {
+          CryptoState.ready =>
+            'Device key is accessible. Private features remain disabled.',
+          CryptoState.uninitialized =>
+            'Private key setup has not been performed.',
+          CryptoState.unavailable =>
+            'Private key state unavailable; no reset performed.',
+        },
+      ),
+    );
   }
 }
 

@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 
 import '../errors/redacted_failure.dart';
@@ -28,7 +26,7 @@ abstract interface class RecordCrypto {
 final class LifeOsCryptoChannel implements RecordCrypto {
   const LifeOsCryptoChannel({
     MethodChannel channel = const MethodChannel('lifeos.security/records.v1'),
-  }) : _channel = channel;
+  }) : _channel = channel; // ignore: prefer_initializing_formals
 
   final MethodChannel _channel;
 
@@ -48,10 +46,7 @@ final class LifeOsCryptoChannel implements RecordCrypto {
   }
 
   @override
-  Future<Uint8List> seal(
-    RecordIdentity identity,
-    Uint8List plaintext,
-  ) async {
+  Future<Uint8List> seal(RecordIdentity identity, Uint8List plaintext) async {
     if (plaintext.length > RecordEnvelope.maxPlaintextBytes) {
       throw const RedactedFailure(FailureCode.invalidInput);
     }
@@ -64,10 +59,7 @@ final class LifeOsCryptoChannel implements RecordCrypto {
   }
 
   @override
-  Future<Uint8List> open(
-    RecordIdentity identity,
-    Uint8List envelope,
-  ) async {
+  Future<Uint8List> open(RecordIdentity identity, Uint8List envelope) async {
     RecordEnvelope.validate(envelope);
     final result = await _transform('open', identity, envelope);
     if (result.length != envelope.length - RecordEnvelope.overheadBytes) {

@@ -1,6 +1,6 @@
-/// Domain contracts must not depend on Flutter, Drift, filesystem paths,
-/// advertising, platform APIs or SDKs. Repository implementations validate
-/// and commit durable writes before returning success.
+// Domain contracts must not depend on Flutter, Drift, filesystem paths,
+// advertising, platform APIs or SDKs. Repository implementations validate
+// and commit durable writes before returning success.
 
 enum ThemePreference { system, light, dark, amoled }
 
@@ -65,8 +65,7 @@ final class RecordId {
   final String value;
 
   @override
-  bool operator ==(Object other) =>
-      other is RecordId && other.value == value;
+  bool operator ==(Object other) => other is RecordId && other.value == value;
 
   @override
   int get hashCode => value.hashCode;
