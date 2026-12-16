@@ -558,7 +558,7 @@ Source work was explicitly requested despite B-01. The phase is not verified. Se
 
 ## LOS-P01 verification follow-up — 2026-12-17
 
-Verification changeset: this implementation commit (immutable hash recorded in the evidence follow-up). The earlier source-only register is historical. See [actual verification evidence](docs/P01_VERIFICATION.md). The SDK and Gradle wrapper were installed and executed, Android source was materialized, dependencies resolved and locked, and Drift source generated. Verification scope remains host-only unless otherwise specified.
+Verification changeset: `ba836a02a2307e5922454bd62420ae75bc717def`. The earlier source-only register is historical. See [actual verification evidence](docs/P01_VERIFICATION.md). The SDK and Gradle wrapper were installed and executed, Android source was materialized, dependencies resolved and locked, and Drift source generated. Verification scope remains host-only unless otherwise specified.
 
 | Task | Latest evidence | Result / remaining work |
 |---|---|---|
