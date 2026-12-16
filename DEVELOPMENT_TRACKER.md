@@ -1,20 +1,20 @@
 # LifeOS — Development Tracker
 
-Version: 1.0 | Baseline: LifeOS_PRD.md v1.0 | Repository: https://github.com/gauravprajapat-23/LifeOS
+Version: 1.1 | Baseline: LifeOS_PRD.md v1.0 | Repository: https://github.com/gauravprajapat-23/LifeOS
 
 PRD SHA-256: `e7b8ebf6f97af4aa5f8ecf41fea128a6a2eef81683416e3982c67ca2c1ddbce2`
 
-All implementation statuses are initially PENDING; repository contents, builds and tests have not been verified in this tracker. PRD and tracker drafts exist locally. No CI, deployment or publication authorized.
+LOS-P00 is IN_PROGRESS; original PRD v1.0 and baseline tracker were verified against Git blobs. Foundation documents and tooling are implemented; Flutter/Android initialization and app verification are BLOCKED. No CI, deployment or publication authorized.
 
 ## Workflow
 
-Status: PENDING → READY → IN_PROGRESS → REVIEW → VERIFIED. BLOCKED requires a blocker ID; DEFERRED requires explicit approval. Only VERIFIED counts as complete. Record owner, commit, commands, results and device evidence in the evidence log. Never mark a feature complete based on code alone. Run 2–3 independent tasks in parallel only after dependencies and shared contracts are stable.
+Status: PENDING → IN_PROGRESS → IMPLEMENTED → VERIFIED. FAILED denotes an executed acceptance check that did not pass; BLOCKED requires a blocker ID; DEFERRED requires explicit approval. Only VERIFIED counts as complete. Record owner, commit, commands, results and device evidence in the evidence log. Never mark a feature complete based on code alone. Run 2–3 independent tasks in parallel only after dependencies and shared contracts are stable.
 
 ## Phase register
 
 | Phase | Scope | Dependencies | Exit gate | Status |
 |---|---|---|---|---|
-| LOS-P00 | Product foundation | None | Approve scope and repository documentation | PENDING |
+| LOS-P00 | Product foundation | None | Approve scope and repository documentation | IN_PROGRESS |
 | LOS-P01 | Flutter and database | P00 | Local build, migration and encryption foundation | PENDING |
 | LOS-P02 | Design system | P01 | Accessible reusable components | PENDING |
 | LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | PENDING |
@@ -39,462 +39,468 @@ Status: PENDING → READY → IN_PROGRESS → REVIEW → VERIFIED. BLOCKED requi
 
 ## Detailed task register
 
+Priority: P0 foundation/security/release or QA critical gate; P1 required product or supporting capability; P2 explicitly optional platform integration. For each untouched PENDING row, changed files, command, actual result, commit and blocker are none/not run; remaining work is its work and acceptance criterion. Updated tasks have individual evidence in the progress register below.
+
 Every row additionally requires applicable validation, persistence, offline operation, UI states, unit/widget/integration tests and evidence. Feature rows inherit their module acceptance gate. Cross-phase integrations may be staged, but the feature remains pending until all required data sources are verified.
 
 ### LOS-P00 — Product foundation
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P00-01 | Approve PRD and resolve scope ambiguities | None | Approve PRD and resolve scope ambiguities completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-02 | Check name and trademark | None | Check name and trademark completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-03 | Inspect repository and workflows before writes | None | Inspect repository and workflows before writes completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-04 | Commit PRD and tracker | None | Commit PRD and tracker completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-05 | Create architecture document | None | Create architecture document completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-06 | Create security requirements | None | Create security requirements completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-07 | Create design system document | None | Create design system document completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-08 | Create test plan | None | Create test plan completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-09 | Create release checklist and README | None | Create release checklist and README completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-10 | Define module contracts and dependency graph | None | Define module contracts and dependency graph completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-11 | Verify Flutter Android SDK and JDK | None | Verify Flutter Android SDK and JDK completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
-| P00-12 | Approve architecture and branch strategy | None | Approve architecture and branch strategy completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P00-01 | Approve PRD and resolve scope ambiguities | None | Approve PRD and resolve scope ambiguities completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | IMPLEMENTED | P0 |
+| P00-02 | Check name and trademark | None | Check name and trademark completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | BLOCKED | P0 |
+| P00-03 | Inspect repository and workflows before writes | None | Inspect repository and workflows before writes completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-04 | Commit PRD and tracker | None | Commit PRD and tracker completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-05 | Create architecture document | None | Create architecture document completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-06 | Create security requirements | None | Create security requirements completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-07 | Create design system document | None | Create design system document completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-08 | Create test plan | None | Create test plan completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-09 | Create release checklist and README | None | Create release checklist and README completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-10 | Define module contracts and dependency graph | None | Define module contracts and dependency graph completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | VERIFIED | P0 |
+| P00-11 | Verify Flutter Android SDK and JDK | None | Verify Flutter Android SDK and JDK completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | BLOCKED | P0 |
+| P00-12 | Approve architecture and branch strategy | None | Approve architecture and branch strategy completed with reviewable evidence; applicable phase gate: Approve scope and repository documentation | IMPLEMENTED | P0 |
 
 ### LOS-P01 — Flutter and database
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P01-01 | Initialize Flutter project and package ID | P00 | Initialize Flutter project and package ID completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-02 | Pin compatible dependencies and lockfile | P00 | Pin compatible dependencies and lockfile completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-03 | Set up Riverpod and GoRouter | P00 | Set up Riverpod and GoRouter completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-04 | Define domain repository interfaces | P00 | Define domain repository interfaces completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-05 | Create SQLite schema with foreign keys and indexes | P00 | Create SQLite schema with foreign keys and indexes completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-06 | Implement migration runner and transaction tests | P00 | Implement migration runner and transaction tests completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-07 | Implement Keystore key lifecycle and authenticated encryption | P00 | Implement Keystore key lifecycle and authenticated encryption completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-08 | Define encrypted backup format and restore staging contract | P00 | Define encrypted backup format and restore staging contract completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-09 | Configure permission and logging policies | P00 | Configure permission and logging policies completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
-| P01-10 | Run local analyze test and debug build | P00 | Run local analyze test and debug build completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P01-01 | Initialize Flutter project and package ID | P00 | Initialize Flutter project and package ID completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | BLOCKED | P0 |
+| P01-02 | Pin compatible dependencies and lockfile | P00 | Pin compatible dependencies and lockfile completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-03 | Set up Riverpod and GoRouter | P00 | Set up Riverpod and GoRouter completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-04 | Define domain repository interfaces | P00 | Define domain repository interfaces completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-05 | Create SQLite schema with foreign keys and indexes | P00 | Create SQLite schema with foreign keys and indexes completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-06 | Implement migration runner and transaction tests | P00 | Implement migration runner and transaction tests completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-07 | Implement Keystore key lifecycle and authenticated encryption | P00 | Implement Keystore key lifecycle and authenticated encryption completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-08 | Define encrypted backup format and restore staging contract | P00 | Define encrypted backup format and restore staging contract completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-09 | Configure permission and logging policies | P00 | Configure permission and logging policies completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-10 | Run local analyze test and debug build | P00 | Run local analyze test and debug build completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
 
 ### LOS-P02 — Design system
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P02-01 | Define Material 3 tokens and themes | P01 | Define Material 3 tokens and themes completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING |
-| P02-02 | Build reusable buttons inputs cards dialogs and navigation | P01 | Build reusable buttons inputs cards dialogs and navigation completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING |
-| P02-03 | Implement empty loading error denied and recovery components | P01 | Implement empty loading error denied and recovery components completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING |
-| P02-04 | Test contrast text scaling and adaptive layouts | P01 | Test contrast text scaling and adaptive layouts completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P02-01 | Define Material 3 tokens and themes | P01 | Define Material 3 tokens and themes completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
+| P02-02 | Build reusable buttons inputs cards dialogs and navigation | P01 | Build reusable buttons inputs cards dialogs and navigation completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
+| P02-03 | Implement empty loading error denied and recovery components | P01 | Implement empty loading error denied and recovery components completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
+| P02-04 | Test contrast text scaling and adaptive layouts | P01 | Test contrast text scaling and adaptive layouts completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
 
 ### LOS-P03 — Onboarding/navigation
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P03-01 | Skippable onboarding and module selection | P01, P02 | Skippable onboarding and module selection completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING |
-| P03-02 | Persist preferences and first activity | P01, P02 | Persist preferences and first activity completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING |
-| P03-03 | Implement navigation and back behavior | P01, P02 | Implement navigation and back behavior completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING |
-| P03-04 | Implement settings and permission education | P01, P02 | Implement settings and permission education completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P03-01 | Skippable onboarding and module selection | P01, P02 | Skippable onboarding and module selection completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
+| P03-02 | Persist preferences and first activity | P01, P02 | Persist preferences and first activity completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
+| P03-03 | Implement navigation and back behavior | P01, P02 | Implement navigation and back behavior completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
+| P03-04 | Implement settings and permission education | P01, P02 | Implement settings and permission education completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
 
 ### LOS-P04 — Planner/reminders
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P04-01 | Implement notification scheduler with stable IDs | P01, P02, P03 | Implement notification scheduler with stable IDs completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING |
-| P04-02 | Reconcile reboot timezone and permission changes | P01, P02, P03 | Reconcile reboot timezone and permission changes completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING |
-| P04-03 | Test quiet hours and notification cancellation | P01, P02, P03 | Test quiet hours and notification cancellation completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING |
-| LOS-F02-01 | Task CRUD and duplicate. | P01, P02, P03 | Demonstrate Task CRUD and duplicate with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-02 | day/week/month calendar. | P01, P02, P03 | Demonstrate day/week/month calendar with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-03 | priorities. | P01, P02, P03 | Demonstrate priorities with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-04 | subtasks. | P01, P02, P03 | Demonstrate subtasks with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-05 | recurrence. | P01, P02, P03 | Demonstrate recurrence with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-06 | categories/tags/colors. | P01, P02, P03 | Demonstrate categories/tags/colors with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-07 | due dates. | P01, P02, P03 | Demonstrate due dates with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-08 | local notifications. | P01, P02, P03 | Demonstrate local notifications with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-09 | overdue management. | P01, P02, P03 | Demonstrate overdue management with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-10 | snooze/reschedule. | P01, P02, P03 | Demonstrate snooze/reschedule with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-11 | notes/attachments. | P01, P02, P03 | Demonstrate notes/attachments with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-12 | search/filter/sort. | P01, P02, P03 | Demonstrate search/filter/sort with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-13 | completion history. | P01, P02, P03 | Demonstrate completion history with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-14 | reports. | P01, P02, P03 | Demonstrate reports with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-15 | drag scheduling. | P01, P02, P03 | Demonstrate drag scheduling with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F02-16 | optional device calendar. | P01, P02, P03 | Demonstrate optional device calendar with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P04-01 | Implement notification scheduler with stable IDs | P01, P02, P03 | Implement notification scheduler with stable IDs completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
+| P04-02 | Reconcile reboot timezone and permission changes | P01, P02, P03 | Reconcile reboot timezone and permission changes completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
+| P04-03 | Test quiet hours and notification cancellation | P01, P02, P03 | Test quiet hours and notification cancellation completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
+| LOS-F02-01 | Task CRUD and duplicate. | P01, P02, P03 | Demonstrate Task CRUD and duplicate with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-02 | day/week/month calendar. | P01, P02, P03 | Demonstrate day/week/month calendar with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-03 | priorities. | P01, P02, P03 | Demonstrate priorities with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-04 | subtasks. | P01, P02, P03 | Demonstrate subtasks with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-05 | recurrence. | P01, P02, P03 | Demonstrate recurrence with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-06 | categories/tags/colors. | P01, P02, P03 | Demonstrate categories/tags/colors with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-07 | due dates. | P01, P02, P03 | Demonstrate due dates with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-08 | local notifications. | P01, P02, P03 | Demonstrate local notifications with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-09 | overdue management. | P01, P02, P03 | Demonstrate overdue management with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-10 | snooze/reschedule. | P01, P02, P03 | Demonstrate snooze/reschedule with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-11 | notes/attachments. | P01, P02, P03 | Demonstrate notes/attachments with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-12 | search/filter/sort. | P01, P02, P03 | Demonstrate search/filter/sort with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-13 | completion history. | P01, P02, P03 | Demonstrate completion history with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-14 | reports. | P01, P02, P03 | Demonstrate reports with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-15 | drag scheduling. | P01, P02, P03 | Demonstrate drag scheduling with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-16 | optional device calendar. | P01, P02, P03 | Demonstrate optional device calendar with real records or platform behavior; verify module gate below | PENDING | P2 |
 
 **LOS-F02 module gate:** Recurrence is idempotent; reboot, timezone changes and denied notification permission are handled.
 
 
 ### LOS-P05 — Habits
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F03-01 | Custom habits. | P01, P02, P03 | Demonstrate Custom habits with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-02 | templates. | P01, P02, P03 | Demonstrate templates with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-03 | custom frequency. | P01, P02, P03 | Demonstrate custom frequency with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-04 | positive/reduction habits. | P01, P02, P03 | Demonstrate positive/reduction habits with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-05 | numeric and binary tracking. | P01, P02, P03 | Demonstrate numeric and binary tracking with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-06 | current/longest streak. | P01, P02, P03 | Demonstrate current/longest streak with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-07 | heatmap. | P01, P02, P03 | Demonstrate heatmap with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-08 | completion rate. | P01, P02, P03 | Demonstrate completion rate with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-09 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-10 | badges. | P01, P02, P03 | Demonstrate badges with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-11 | pause/archive. | P01, P02, P03 | Demonstrate pause/archive with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-12 | rest days. | P01, P02, P03 | Demonstrate rest days with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-13 | monthly reports. | P01, P02, P03 | Demonstrate monthly reports with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F03-14 | recovery suggestions. | P01, P02, P03 | Demonstrate recovery suggestions with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F03-01 | Custom habits. | P01, P02, P03 | Demonstrate Custom habits with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-02 | templates. | P01, P02, P03 | Demonstrate templates with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-03 | custom frequency. | P01, P02, P03 | Demonstrate custom frequency with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-04 | positive/reduction habits. | P01, P02, P03 | Demonstrate positive/reduction habits with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-05 | numeric and binary tracking. | P01, P02, P03 | Demonstrate numeric and binary tracking with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-06 | current/longest streak. | P01, P02, P03 | Demonstrate current/longest streak with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-07 | heatmap. | P01, P02, P03 | Demonstrate heatmap with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-08 | completion rate. | P01, P02, P03 | Demonstrate completion rate with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-09 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-10 | badges. | P01, P02, P03 | Demonstrate badges with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-11 | pause/archive. | P01, P02, P03 | Demonstrate pause/archive with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-12 | rest days. | P01, P02, P03 | Demonstrate rest days with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-13 | monthly reports. | P01, P02, P03 | Demonstrate monthly reports with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-14 | recovery suggestions. | P01, P02, P03 | Demonstrate recovery suggestions with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F03 module gate:** Streaks respect schedules and rest days; edits preserve historical schedule semantics.
 
 
 ### LOS-P06 — Dashboard
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P06-01 | Integrate planner and habit cards | P04, P05 | Integrate planner and habit cards completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING |
-| P06-02 | Gate unavailable modules without fake data | P04, P05 | Gate unavailable modules without fake data completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING |
-| P06-03 | Integrate remaining cards as their dependencies complete | P04, P05 | Integrate remaining cards as their dependencies complete completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING |
-| LOS-F01-01 | Greeting/date. | P04, P05 | Demonstrate Greeting/date with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-02 | task summary. | P04, P05 | Demonstrate task summary with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-03 | habit summary. | P04, P05 | Demonstrate habit summary with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-04 | life score. | P04, P05; integration P12 | Demonstrate life score with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-05 | water/sleep summary. | P04, P05; integration P11 | Demonstrate water/sleep summary with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-06 | expense/budget summary. | P04, P05; integration P08 | Demonstrate expense/budget summary with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-07 | upcoming events. | P04, P05; integration P09 | Demonstrate upcoming events with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-08 | reorder/hide cards. | P04, P05 | Demonstrate reorder/hide cards with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-09 | quick add. | P04, P05 | Demonstrate quick add with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-10 | morning/evening check-in. | P04, P05 | Demonstrate morning/evening check-in with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-11 | offline insights. | P04, P05; integration P13 | Demonstrate offline insights with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F01-12 | reactive refresh. | P04, P05 | Demonstrate reactive refresh with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P06-01 | Integrate planner and habit cards | P04, P05 | Integrate planner and habit cards completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING | P1 |
+| P06-02 | Gate unavailable modules without fake data | P04, P05 | Gate unavailable modules without fake data completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING | P1 |
+| P06-03 | Integrate remaining cards as their dependencies complete | P04, P05 | Integrate remaining cards as their dependencies complete completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING | P1 |
+| LOS-F01-01 | Greeting/date. | P04, P05 | Demonstrate Greeting/date with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-02 | task summary. | P04, P05 | Demonstrate task summary with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-03 | habit summary. | P04, P05 | Demonstrate habit summary with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-04 | life score. | P04, P05; integration P12 | Demonstrate life score with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-05 | water/sleep summary. | P04, P05; integration P11 | Demonstrate water/sleep summary with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-06 | expense/budget summary. | P04, P05; integration P08 | Demonstrate expense/budget summary with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-07 | upcoming events. | P04, P05; integration P09 | Demonstrate upcoming events with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-08 | reorder/hide cards. | P04, P05 | Demonstrate reorder/hide cards with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-09 | quick add. | P04, P05 | Demonstrate quick add with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-10 | morning/evening check-in. | P04, P05 | Demonstrate morning/evening check-in with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-11 | offline insights. | P04, P05; integration P13 | Demonstrate offline insights with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-12 | reactive refresh. | P04, P05 | Demonstrate reactive refresh with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F01 module gate:** All cards derive from real records and refresh after writes, including offline.
 
 
 ### LOS-P07 — Diary/mood
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F04-01 | Local entries. | P01, P02, P03 | Demonstrate Local entries with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-02 | rich text. | P01, P02, P03 | Demonstrate rich text with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-03 | photos. | P01, P02, P03 | Demonstrate photos with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-04 | voice recording. | P01, P02, P03 | Demonstrate voice recording with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-05 | mood selection. | P01, P02, P03 | Demonstrate mood selection with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-06 | emotion/activity tags. | P01, P02, P03 | Demonstrate emotion/activity tags with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-07 | prompts. | P01, P02, P03 | Demonstrate prompts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-08 | gratitude. | P01, P02, P03 | Demonstrate gratitude with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-09 | search/calendar. | P01, P02, P03 | Demonstrate search/calendar with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-10 | private lock. | P01, P02, P03 | Demonstrate private lock with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-11 | trends. | P01, P02, P03 | Demonstrate trends with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-12 | on-this-day. | P01, P02, P03 | Demonstrate on-this-day with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-13 | PDF/text export. | P01, P02, P03 | Demonstrate PDF/text export with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F04-14 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F04-01 | Local entries. | P01, P02, P03 | Demonstrate Local entries with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-02 | rich text. | P01, P02, P03 | Demonstrate rich text with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-03 | photos. | P01, P02, P03 | Demonstrate photos with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-04 | voice recording. | P01, P02, P03 | Demonstrate voice recording with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-05 | mood selection. | P01, P02, P03 | Demonstrate mood selection with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-06 | emotion/activity tags. | P01, P02, P03 | Demonstrate emotion/activity tags with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-07 | prompts. | P01, P02, P03 | Demonstrate prompts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-08 | gratitude. | P01, P02, P03 | Demonstrate gratitude with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-09 | search/calendar. | P01, P02, P03 | Demonstrate search/calendar with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-10 | private lock. | P01, P02, P03 | Demonstrate private lock with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-11 | trends. | P01, P02, P03 | Demonstrate trends with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-12 | on-this-day. | P01, P02, P03 | Demonstrate on-this-day with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-13 | PDF/text export. | P01, P02, P03 | Demonstrate PDF/text export with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F04-14 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F04 module gate:** Private content never enters ads or logs; mood summaries are descriptive, not diagnostic.
 
 
 ### LOS-P08 — Finance
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F05-01 | Income/expense. | P01, P02, P03 | Demonstrate Income/expense with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-02 | categories. | P01, P02, P03 | Demonstrate categories with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-03 | cash/bank/wallet accounts. | P01, P02, P03 | Demonstrate cash/bank/wallet accounts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-04 | budgets. | P01, P02, P03 | Demonstrate budgets with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-05 | recurring expenses. | P01, P02, P03 | Demonstrate recurring expenses with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-06 | subscription tracking. | P01, P02, P03 | Demonstrate subscription tracking with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-07 | bills. | P01, P02, P03 | Demonstrate bills with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-08 | savings. | P01, P02, P03 | Demonstrate savings with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-09 | transfers. | P01, P02, P03 | Demonstrate transfers with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-10 | receipts. | P01, P02, P03 | Demonstrate receipts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-11 | charts. | P01, P02, P03 | Demonstrate charts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-12 | CSV/PDF. | P01, P02, P03 | Demonstrate CSV/PDF with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-13 | currencies. | P01, P02, P03 | Demonstrate currencies with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-14 | budget alerts. | P01, P02, P03 | Demonstrate budget alerts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F05-15 | comparisons. | P01, P02, P03 | Demonstrate comparisons with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F05-01 | Income/expense. | P01, P02, P03 | Demonstrate Income/expense with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-02 | categories. | P01, P02, P03 | Demonstrate categories with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-03 | cash/bank/wallet accounts. | P01, P02, P03 | Demonstrate cash/bank/wallet accounts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-04 | budgets. | P01, P02, P03 | Demonstrate budgets with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-05 | recurring expenses. | P01, P02, P03 | Demonstrate recurring expenses with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-06 | subscription tracking. | P01, P02, P03 | Demonstrate subscription tracking with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-07 | bills. | P01, P02, P03 | Demonstrate bills with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-08 | savings. | P01, P02, P03 | Demonstrate savings with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-09 | transfers. | P01, P02, P03 | Demonstrate transfers with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-10 | receipts. | P01, P02, P03 | Demonstrate receipts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-11 | charts. | P01, P02, P03 | Demonstrate charts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-12 | CSV/PDF. | P01, P02, P03 | Demonstrate CSV/PDF with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-13 | currencies. | P01, P02, P03 | Demonstrate currencies with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-14 | budget alerts. | P01, P02, P03 | Demonstrate budget alerts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F05-15 | comparisons. | P01, P02, P03 | Demonstrate comparisons with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F05 module gate:** Use integer minor units; transfers are excluded from income/expense; currencies remain separate without explicit rates.
 
 
 ### LOS-P09 — Goals/events
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F06-01 | Short/long-term goals. | P04, P05, P08 | Demonstrate Short/long-term goals with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-02 | categories. | P04, P05, P08 | Demonstrate categories with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-03 | deadlines. | P04, P05, P08 | Demonstrate deadlines with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-04 | milestones. | P04, P05, P08 | Demonstrate milestones with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-05 | numeric progress. | P04, P05, P08 | Demonstrate numeric progress with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-06 | linked tasks/habits. | P04, P05, P08 | Demonstrate linked tasks/habits with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-07 | savings goals. | P04, P05, P08 | Demonstrate savings goals with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-08 | vision board. | P04, P05, P08 | Demonstrate vision board with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-09 | reminders. | P04, P05, P08 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-10 | celebrations. | P04, P05, P08 | Demonstrate celebrations with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-11 | reflection. | P04, P05, P08 | Demonstrate reflection with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F06-12 | archive. | P04, P05, P08 | Demonstrate archive with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F06-01 | Short/long-term goals. | P04, P05, P08 | Demonstrate Short/long-term goals with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-02 | categories. | P04, P05, P08 | Demonstrate categories with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-03 | deadlines. | P04, P05, P08 | Demonstrate deadlines with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-04 | milestones. | P04, P05, P08 | Demonstrate milestones with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-05 | numeric progress. | P04, P05, P08 | Demonstrate numeric progress with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-06 | linked tasks/habits. | P04, P05, P08 | Demonstrate linked tasks/habits with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-07 | savings goals. | P04, P05, P08 | Demonstrate savings goals with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-08 | vision board. | P04, P05, P08 | Demonstrate vision board with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-09 | reminders. | P04, P05, P08 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-10 | celebrations. | P04, P05, P08 | Demonstrate celebrations with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-11 | reflection. | P04, P05, P08 | Demonstrate reflection with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F06-12 | archive. | P04, P05, P08 | Demonstrate archive with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F06 module gate:** Progress is derived from real logs; linked actions cannot be double-counted.
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|---|
-| LOS-F07-01 | Birthdays. | P04, P05, P08 | Demonstrate Birthdays with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-02 | anniversaries. | P04, P05, P08 | Demonstrate anniversaries with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-03 | custom events. | P04, P05, P08 | Demonstrate custom events with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-04 | annual recurrence. | P04, P05, P08 | Demonstrate annual recurrence with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-05 | optional contact import. | P04, P05, P08 | Demonstrate optional contact import with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-06 | countdowns. | P04, P05, P08 | Demonstrate countdowns with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-07 | advance reminders. | P04, P05, P08 | Demonstrate advance reminders with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-08 | gifts. | P04, P05, P08 | Demonstrate gifts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-09 | notes. | P04, P05, P08 | Demonstrate notes with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-10 | dashboard. | P04, P05, P08 | Demonstrate dashboard with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-11 | greeting templates. | P04, P05, P08 | Demonstrate greeting templates with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F07-12 | share sheet. | P04, P05, P08 | Demonstrate share sheet with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|---|
+| LOS-F07-01 | Birthdays. | P04, P05, P08 | Demonstrate Birthdays with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-02 | anniversaries. | P04, P05, P08 | Demonstrate anniversaries with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-03 | custom events. | P04, P05, P08 | Demonstrate custom events with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-04 | annual recurrence. | P04, P05, P08 | Demonstrate annual recurrence with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-05 | optional contact import. | P04, P05, P08 | Demonstrate optional contact import with real records or platform behavior; verify module gate below | PENDING | P2 |
+| LOS-F07-06 | countdowns. | P04, P05, P08 | Demonstrate countdowns with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-07 | advance reminders. | P04, P05, P08 | Demonstrate advance reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-08 | gifts. | P04, P05, P08 | Demonstrate gifts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-09 | notes. | P04, P05, P08 | Demonstrate notes with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-10 | dashboard. | P04, P05, P08 | Demonstrate dashboard with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-11 | greeting templates. | P04, P05, P08 | Demonstrate greeting templates with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F07-12 | share sheet. | P04, P05, P08 | Demonstrate share sheet with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F07 module gate:** February 29 recurrence supports February 28 or March 1; reminders remain correct after reboot.
 
 
 ### LOS-P10 — Vault
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P10-01 | Threat model and file format review | P01, P02, P03 | Threat model and file format review completed with reviewable evidence; applicable phase gate: Verified secure file lifecycle | PENDING |
-| P10-02 | Verify key invalidation and recovery behavior | P01, P02, P03 | Verify key invalidation and recovery behavior completed with reviewable evidence; applicable phase gate: Verified secure file lifecycle | PENDING |
-| P10-03 | Test temporary sharing cleanup and recents protection | P01, P02, P03 | Test temporary sharing cleanup and recents protection completed with reviewable evidence; applicable phase gate: Verified secure file lifecycle | PENDING |
-| LOS-F08-01 | PDF/image import. | P01, P02, P03 | Demonstrate PDF/image import with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-02 | categories. | P01, P02, P03 | Demonstrate categories with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-03 | encryption. | P01, P02, P03 | Demonstrate encryption with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-04 | PIN/biometrics. | P01, P02, P03 | Demonstrate PIN/biometrics with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-05 | auto-lock. | P01, P02, P03 | Demonstrate auto-lock with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-06 | expiry alerts. | P01, P02, P03 | Demonstrate expiry alerts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-07 | camera capture. | P01, P02, P03 | Demonstrate camera capture with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-08 | secure preview. | P01, P02, P03 | Demonstrate secure preview with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-09 | metadata search. | P01, P02, P03 | Demonstrate metadata search with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-10 | encrypted backup. | P01, P02, P03; integration P16 | Demonstrate encrypted backup with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-11 | explicit sharing. | P01, P02, P03 | Demonstrate explicit sharing with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-12 | screenshot protection. | P01, P02, P03 | Demonstrate screenshot protection with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-13 | offline scan/crop. | P01, P02, P03 | Demonstrate offline scan/crop with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F08-14 | deletion. | P01, P02, P03 | Demonstrate deletion with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P10-01 | Threat model and file format review | P01, P02, P03 | Threat model and file format review completed with reviewable evidence; applicable phase gate: Verified secure file lifecycle | PENDING | P1 |
+| P10-02 | Verify key invalidation and recovery behavior | P01, P02, P03 | Verify key invalidation and recovery behavior completed with reviewable evidence; applicable phase gate: Verified secure file lifecycle | PENDING | P1 |
+| P10-03 | Test temporary sharing cleanup and recents protection | P01, P02, P03 | Test temporary sharing cleanup and recents protection completed with reviewable evidence; applicable phase gate: Verified secure file lifecycle | PENDING | P1 |
+| LOS-F08-01 | PDF/image import. | P01, P02, P03 | Demonstrate PDF/image import with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-02 | categories. | P01, P02, P03 | Demonstrate categories with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-03 | encryption. | P01, P02, P03 | Demonstrate encryption with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-04 | PIN/biometrics. | P01, P02, P03 | Demonstrate PIN/biometrics with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-05 | auto-lock. | P01, P02, P03 | Demonstrate auto-lock with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-06 | expiry alerts. | P01, P02, P03 | Demonstrate expiry alerts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-07 | camera capture. | P01, P02, P03 | Demonstrate camera capture with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-08 | secure preview. | P01, P02, P03 | Demonstrate secure preview with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-09 | metadata search. | P01, P02, P03 | Demonstrate metadata search with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-10 | encrypted backup. | P01, P02, P03; integration P16 | Demonstrate encrypted backup with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-11 | explicit sharing. | P01, P02, P03 | Demonstrate explicit sharing with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-12 | screenshot protection. | P01, P02, P03 | Demonstrate screenshot protection with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-13 | offline scan/crop. | P01, P02, P03 | Demonstrate offline scan/crop with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F08-14 | deletion. | P01, P02, P03 | Demonstrate deletion with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F08 module gate:** Authenticated encryption, Keystore-protected keys, no ads, no plaintext previews in recents; temporary shared files expire.
 
 
 ### LOS-P11 — Water/sleep
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F09-01 | Custom goal. | P01, P02, P03 | Demonstrate Custom goal with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-02 | quick amounts. | P01, P02, P03 | Demonstrate quick amounts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-03 | bottle sizes. | P01, P02, P03 | Demonstrate bottle sizes with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-04 | ml/litre. | P01, P02, P03 | Demonstrate ml/litre with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-05 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-06 | history. | P01, P02, P03 | Demonstrate history with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-07 | trends. | P01, P02, P03 | Demonstrate trends with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-08 | edit/undo. | P01, P02, P03 | Demonstrate edit/undo with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-09 | widget. | P01, P02, P03; integration P14 | Demonstrate widget with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F09-10 | quiet hours. | P01, P02, P03 | Demonstrate quiet hours with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F09-01 | Custom goal. | P01, P02, P03 | Demonstrate Custom goal with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-02 | quick amounts. | P01, P02, P03 | Demonstrate quick amounts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-03 | bottle sizes. | P01, P02, P03 | Demonstrate bottle sizes with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-04 | ml/litre. | P01, P02, P03 | Demonstrate ml/litre with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-05 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-06 | history. | P01, P02, P03 | Demonstrate history with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-07 | trends. | P01, P02, P03 | Demonstrate trends with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-08 | edit/undo. | P01, P02, P03 | Demonstrate edit/undo with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-09 | widget. | P01, P02, P03; integration P14 | Demonstrate widget with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F09-10 | quiet hours. | P01, P02, P03 | Demonstrate quiet hours with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F09 module gate:** Totals equal logged quantities; goals are user-defined, not medical recommendations.
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|---|
-| LOS-F10-01 | Manual bedtime/wake time. | P01, P02, P03 | Demonstrate Manual bedtime/wake time with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-02 | duration. | P01, P02, P03 | Demonstrate duration with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-03 | subjective quality. | P01, P02, P03 | Demonstrate subjective quality with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-04 | goals. | P01, P02, P03 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-05 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-06 | history. | P01, P02, P03 | Demonstrate history with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-07 | trends. | P01, P02, P03 | Demonstrate trends with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-08 | naps. | P01, P02, P03 | Demonstrate naps with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-09 | notes. | P01, P02, P03 | Demonstrate notes with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-10 | optional Health Connect. | P01, P02, P03 | Demonstrate optional Health Connect with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-11 | consistency. | P01, P02, P03 | Demonstrate consistency with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F10-12 | widget. | P01, P02, P03; integration P14 | Demonstrate widget with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|---|
+| LOS-F10-01 | Manual bedtime/wake time. | P01, P02, P03 | Demonstrate Manual bedtime/wake time with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-02 | duration. | P01, P02, P03 | Demonstrate duration with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-03 | subjective quality. | P01, P02, P03 | Demonstrate subjective quality with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-04 | goals. | P01, P02, P03 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-05 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-06 | history. | P01, P02, P03 | Demonstrate history with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-07 | trends. | P01, P02, P03 | Demonstrate trends with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-08 | naps. | P01, P02, P03 | Demonstrate naps with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-09 | notes. | P01, P02, P03 | Demonstrate notes with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-10 | optional Health Connect. | P01, P02, P03 | Demonstrate optional Health Connect with real records or platform behavior; verify module gate below | PENDING | P2 |
+| LOS-F10-11 | consistency. | P01, P02, P03 | Demonstrate consistency with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F10-12 | widget. | P01, P02, P03; integration P14 | Demonstrate widget with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F10 module gate:** Handle midnight, timezone and DST; no unsupported sleep-stage or medical claims.
 
 
 ### LOS-P12 — Life score
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F11-01 | Weighted calculation. | P06, P07, P08, P09, P11 | Demonstrate Weighted calculation with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-02 | reactive updates. | P06, P07, P08, P09, P11 | Demonstrate reactive updates with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-03 | history. | P06, P07, P08, P09, P11 | Demonstrate history with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-04 | averages. | P06, P07, P08, P09, P11 | Demonstrate averages with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-05 | breakdown. | P06, P07, P08, P09, P11 | Demonstrate breakdown with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-06 | preferences. | P06, P07, P08, P09, P11 | Demonstrate preferences with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-07 | disabled-module exclusion. | P06, P07, P08, P09, P11 | Demonstrate disabled-module exclusion with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-08 | snapshots. | P06, P07, P08, P09, P11 | Demonstrate snapshots with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-09 | suggestions. | P06, P07, P08, P09, P11 | Demonstrate suggestions with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F11-10 | progress cards. | P06, P07, P08, P09, P11 | Demonstrate progress cards with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F11-01 | Weighted calculation. | P06, P07, P08, P09, P11 | Demonstrate Weighted calculation with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-02 | reactive updates. | P06, P07, P08, P09, P11 | Demonstrate reactive updates with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-03 | history. | P06, P07, P08, P09, P11 | Demonstrate history with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-04 | averages. | P06, P07, P08, P09, P11 | Demonstrate averages with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-05 | breakdown. | P06, P07, P08, P09, P11 | Demonstrate breakdown with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-06 | preferences. | P06, P07, P08, P09, P11 | Demonstrate preferences with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-07 | disabled-module exclusion. | P06, P07, P08, P09, P11 | Demonstrate disabled-module exclusion with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-08 | snapshots. | P06, P07, P08, P09, P11 | Demonstrate snapshots with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-09 | suggestions. | P06, P07, P08, P09, P11 | Demonstrate suggestions with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F11-10 | progress cards. | P06, P07, P08, P09, P11 | Demonstrate progress cards with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F11 module gate:** Normalize enabled applicable weights; distinguish missing data from incomplete activity; version historical scores.
 
 
 ### LOS-P13 — Insights
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F14-01 | Local rules. | P07, P08, P09, P11, P12 | Demonstrate Local rules with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-02 | period comparisons. | P07, P08, P09, P11, P12 | Demonstrate period comparisons with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-03 | habits. | P07, P08, P09, P11, P12 | Demonstrate habits with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-04 | spending. | P07, P08, P09, P11, P12 | Demonstrate spending with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-05 | sleep. | P07, P08, P09, P11, P12 | Demonstrate sleep with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-06 | goals. | P07, P08, P09, P11, P12 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-07 | mood. | P07, P08, P09, P11, P12 | Demonstrate mood with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-08 | cross-module patterns. | P07, P08, P09, P11, P12 | Demonstrate cross-module patterns with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-09 | suggestions. | P07, P08, P09, P11, P12 | Demonstrate suggestions with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-10 | explanations. | P07, P08, P09, P11, P12 | Demonstrate explanations with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-11 | minimum samples. | P07, P08, P09, P11, P12 | Demonstrate minimum samples with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F14-12 | dismiss/preferences. | P07, P08, P09, P11, P12 | Demonstrate dismiss/preferences with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F14-01 | Local rules. | P07, P08, P09, P11, P12 | Demonstrate Local rules with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-02 | period comparisons. | P07, P08, P09, P11, P12 | Demonstrate period comparisons with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-03 | habits. | P07, P08, P09, P11, P12 | Demonstrate habits with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-04 | spending. | P07, P08, P09, P11, P12 | Demonstrate spending with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-05 | sleep. | P07, P08, P09, P11, P12 | Demonstrate sleep with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-06 | goals. | P07, P08, P09, P11, P12 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-07 | mood. | P07, P08, P09, P11, P12 | Demonstrate mood with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-08 | cross-module patterns. | P07, P08, P09, P11, P12 | Demonstrate cross-module patterns with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-09 | suggestions. | P07, P08, P09, P11, P12 | Demonstrate suggestions with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-10 | explanations. | P07, P08, P09, P11, P12 | Demonstrate explanations with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-11 | minimum samples. | P07, P08, P09, P11, P12 | Demonstrate minimum samples with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F14-12 | dismiss/preferences. | P07, P08, P09, P11, P12 | Demonstrate dismiss/preferences with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F14 module gate:** Show date range and calculation; suppress insufficient data and unsupported causal claims.
 
 
 ### LOS-P14 — Widgets
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F12-01 | Score. | P06, P09, P11, P12 | Demonstrate Score with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-02 | tasks. | P06, P09, P11, P12 | Demonstrate tasks with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-03 | habits. | P06, P09, P11, P12 | Demonstrate habits with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-04 | water quick add. | P06, P09, P11, P12 | Demonstrate water quick add with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-05 | expenses. | P06, P09, P11, P12 | Demonstrate expenses with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-06 | events. | P06, P09, P11, P12 | Demonstrate events with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-07 | goals. | P06, P09, P11, P12 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-08 | shortcuts. | P06, P09, P11, P12 | Demonstrate shortcuts with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-09 | themes. | P06, P09, P11, P12 | Demonstrate themes with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-10 | sizes. | P06, P09, P11, P12 | Demonstrate sizes with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-11 | refresh. | P06, P09, P11, P12 | Demonstrate refresh with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F12-12 | privacy mode. | P06, P09, P11, P12 | Demonstrate privacy mode with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F12-01 | Score. | P06, P09, P11, P12 | Demonstrate Score with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-02 | tasks. | P06, P09, P11, P12 | Demonstrate tasks with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-03 | habits. | P06, P09, P11, P12 | Demonstrate habits with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-04 | water quick add. | P06, P09, P11, P12 | Demonstrate water quick add with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-05 | expenses. | P06, P09, P11, P12 | Demonstrate expenses with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-06 | events. | P06, P09, P11, P12 | Demonstrate events with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-07 | goals. | P06, P09, P11, P12 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-08 | shortcuts. | P06, P09, P11, P12 | Demonstrate shortcuts with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-09 | themes. | P06, P09, P11, P12 | Demonstrate themes with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-10 | sizes. | P06, P09, P11, P12 | Demonstrate sizes with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-11 | refresh. | P06, P09, P11, P12 | Demonstrate refresh with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F12-12 | privacy mode. | P06, P09, P11, P12 | Demonstrate privacy mode with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F12 module gate:** Widget writes use the same repository and idempotency rules; sensitive content hidden by default.
 
 
 ### LOS-P15 — Recap
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| LOS-F13-01 | Yearly/monthly/quarterly recap. | P07, P08, P09, P11, P12, P13 | Demonstrate Yearly/monthly/quarterly recap with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-02 | task totals. | P07, P08, P09, P11, P12, P13 | Demonstrate task totals with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-03 | streaks. | P07, P08, P09, P11, P12, P13 | Demonstrate streaks with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-04 | goals. | P07, P08, P09, P11, P12, P13 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-05 | finance. | P07, P08, P09, P11, P12, P13 | Demonstrate finance with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-06 | mood. | P07, P08, P09, P11, P12, P13 | Demonstrate mood with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-07 | wellness. | P07, P08, P09, P11, P12, P13 | Demonstrate wellness with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-08 | milestones. | P07, P08, P09, P11, P12, P13 | Demonstrate milestones with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-09 | animated stories. | P07, P08, P09, P11, P12, P13 | Demonstrate animated stories with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-10 | share cards. | P07, P08, P09, P11, P12, P13 | Demonstrate share cards with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-11 | PDF. | P07, P08, P09, P11, P12, P13 | Demonstrate PDF with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-12 | privacy filters. | P07, P08, P09, P11, P12, P13 | Demonstrate privacy filters with real records or platform behavior; verify module gate below | PENDING |
-| LOS-F13-13 | archive. | P07, P08, P09, P11, P12, P13 | Demonstrate archive with real records or platform behavior; verify module gate below | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F13-01 | Yearly/monthly/quarterly recap. | P07, P08, P09, P11, P12, P13 | Demonstrate Yearly/monthly/quarterly recap with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-02 | task totals. | P07, P08, P09, P11, P12, P13 | Demonstrate task totals with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-03 | streaks. | P07, P08, P09, P11, P12, P13 | Demonstrate streaks with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-04 | goals. | P07, P08, P09, P11, P12, P13 | Demonstrate goals with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-05 | finance. | P07, P08, P09, P11, P12, P13 | Demonstrate finance with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-06 | mood. | P07, P08, P09, P11, P12, P13 | Demonstrate mood with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-07 | wellness. | P07, P08, P09, P11, P12, P13 | Demonstrate wellness with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-08 | milestones. | P07, P08, P09, P11, P12, P13 | Demonstrate milestones with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-09 | animated stories. | P07, P08, P09, P11, P12, P13 | Demonstrate animated stories with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-10 | share cards. | P07, P08, P09, P11, P12, P13 | Demonstrate share cards with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-11 | PDF. | P07, P08, P09, P11, P12, P13 | Demonstrate PDF with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-12 | privacy filters. | P07, P08, P09, P11, P12, P13 | Demonstrate privacy filters with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F13-13 | archive. | P07, P08, P09, P11, P12, P13 | Demonstrate archive with real records or platform behavior; verify module gate below | PENDING | P1 |
 
 **LOS-F13 module gate:** Real date-bounded statistics only; preview and approve shared fields; handle insufficient data.
 
 
 ### LOS-P16 — Backup/export
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P16-01 | Implement authenticated backup manifest and password KDF | P07, P08, P09, P10, P11, P12, P13, P15 | Implement authenticated backup manifest and password KDF completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING |
-| P16-02 | Stage restore with schema validation and atomic replacement | P07, P08, P09, P10, P11, P12, P13, P15 | Stage restore with schema validation and atomic replacement completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING |
-| P16-03 | Test corruption wrong password interruption and low storage | P07, P08, P09, P10, P11, P12, P13, P15 | Test corruption wrong password interruption and low storage completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING |
-| P16-04 | Implement free data export and complete deletion | P07, P08, P09, P10, P11, P12, P13, P15 | Implement free data export and complete deletion completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P16-01 | Implement authenticated backup manifest and password KDF | P07, P08, P09, P10, P11, P12, P13, P15 | Implement authenticated backup manifest and password KDF completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING | P1 |
+| P16-02 | Stage restore with schema validation and atomic replacement | P07, P08, P09, P10, P11, P12, P13, P15 | Stage restore with schema validation and atomic replacement completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING | P1 |
+| P16-03 | Test corruption wrong password interruption and low storage | P07, P08, P09, P10, P11, P12, P13, P15 | Test corruption wrong password interruption and low storage completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING | P1 |
+| P16-04 | Implement free data export and complete deletion | P07, P08, P09, P10, P11, P12, P13, P15 | Implement free data export and complete deletion completed with reviewable evidence; applicable phase gate: Portable encrypted recovery | PENDING | P1 |
 
 ### LOS-P17 — Monetization
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P17-01 | Configure test ad IDs and consent | P03, P06 | Configure test ad IDs and consent completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING |
-| P17-02 | Implement placement exclusions and frequency caps | P03, P06 | Implement placement exclusions and frequency caps completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING |
-| P17-03 | Implement Play Billing purchase acknowledgement and restore | P03, P06 | Implement Play Billing purchase acknowledgement and restore completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING |
-| P17-04 | Reconcile offline entitlement and expiry | P03, P06 | Reconcile offline entitlement and expiry completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING |
-| P17-05 | Test canceled pending refunded and unavailable purchases | P03, P06 | Test canceled pending refunded and unavailable purchases completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING |
-| P17-06 | Document backend-free fraud limitations | P03, P06 | Document backend-free fraud limitations completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P17-01 | Configure test ad IDs and consent | P03, P06 | Configure test ad IDs and consent completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING | P1 |
+| P17-02 | Implement placement exclusions and frequency caps | P03, P06 | Implement placement exclusions and frequency caps completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING | P1 |
+| P17-03 | Implement Play Billing purchase acknowledgement and restore | P03, P06 | Implement Play Billing purchase acknowledgement and restore completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING | P1 |
+| P17-04 | Reconcile offline entitlement and expiry | P03, P06 | Reconcile offline entitlement and expiry completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING | P1 |
+| P17-05 | Test canceled pending refunded and unavailable purchases | P03, P06 | Test canceled pending refunded and unavailable purchases completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING | P1 |
+| P17-06 | Document backend-free fraud limitations | P03, P06 | Document backend-free fraud limitations completed with reviewable evidence; applicable phase gate: Isolated ads and billing | PENDING | P1 |
 
 ### LOS-P18 — Accessibility/localization
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P18-01 | Translate English and Hindi resources | P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 | Translate English and Hindi resources completed with reviewable evidence; applicable phase gate: English/Hindi and accessible screens | PENDING |
-| P18-02 | Audit all screens with TalkBack and large text | P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 | Audit all screens with TalkBack and large text completed with reviewable evidence; applicable phase gate: English/Hindi and accessible screens | PENDING |
-| P18-03 | Test tablet and small screen layouts | P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 | Test tablet and small screen layouts completed with reviewable evidence; applicable phase gate: English/Hindi and accessible screens | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P18-01 | Translate English and Hindi resources | P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 | Translate English and Hindi resources completed with reviewable evidence; applicable phase gate: English/Hindi and accessible screens | PENDING | P1 |
+| P18-02 | Audit all screens with TalkBack and large text | P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 | Audit all screens with TalkBack and large text completed with reviewable evidence; applicable phase gate: English/Hindi and accessible screens | PENDING | P1 |
+| P18-03 | Test tablet and small screen layouts | P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 | Test tablet and small screen layouts completed with reviewable evidence; applicable phase gate: English/Hindi and accessible screens | PENDING | P1 |
 
 ### LOS-P19 — Security/performance
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P19-01 | Audit private data flows and SDK isolation | P16, P17, P18 | Audit private data flows and SDK isolation completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING |
-| P19-02 | Verify encryption and backup exclusions | P16, P17, P18 | Verify encryption and backup exclusions completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING |
-| P19-03 | Benchmark startup memory frames and download size | P16, P17, P18 | Benchmark startup memory frames and download size completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING |
-| P19-04 | Stress test 100000 transactions and 10000 tasks | P16, P17, P18 | Stress test 100000 transactions and 10000 tasks completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING |
-| P19-05 | Resolve critical and high security defects | P16, P17, P18 | Resolve critical and high security defects completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P19-01 | Audit private data flows and SDK isolation | P16, P17, P18 | Audit private data flows and SDK isolation completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING | P0 |
+| P19-02 | Verify encryption and backup exclusions | P16, P17, P18 | Verify encryption and backup exclusions completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING | P0 |
+| P19-03 | Benchmark startup memory frames and download size | P16, P17, P18 | Benchmark startup memory frames and download size completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING | P0 |
+| P19-04 | Stress test 100000 transactions and 10000 tasks | P16, P17, P18 | Stress test 100000 transactions and 10000 tasks completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING | P0 |
+| P19-05 | Resolve critical and high security defects | P16, P17, P18 | Resolve critical and high security defects completed with reviewable evidence; applicable phase gate: Security and benchmark evidence | PENDING | P0 |
 
 ### LOS-P20 — Regression
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P20-01 | Execute all QA gates below | P19 | Execute all QA gates below completed with reviewable evidence; applicable phase gate: All QA gates passed | PENDING |
-| P20-02 | Resolve regressions and rerun impacted tests | P19 | Resolve regressions and rerun impacted tests completed with reviewable evidence; applicable phase gate: All QA gates passed | PENDING |
-| P20-03 | Record physical device evidence and release candidate commit | P19 | Record physical device evidence and release candidate commit completed with reviewable evidence; applicable phase gate: All QA gates passed | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P20-01 | Execute all QA gates below | P19 | Execute all QA gates below completed with reviewable evidence; applicable phase gate: All QA gates passed | PENDING | P0 |
+| P20-02 | Resolve regressions and rerun impacted tests | P19 | Resolve regressions and rerun impacted tests completed with reviewable evidence; applicable phase gate: All QA gates passed | PENDING | P0 |
+| P20-03 | Record physical device evidence and release candidate commit | P19 | Record physical device evidence and release candidate commit completed with reviewable evidence; applicable phase gate: All QA gates passed | PENDING | P0 |
 
 ### LOS-P21 — Release preparation
 
-| Task ID | Work | Dependencies | Acceptance criterion | Status |
-|---|---|---|---|---|
-| P21-01 | Configure secure release signing outside repository | P20 | Configure secure release signing outside repository completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING |
-| P21-02 | Build and verify signed AAB locally | P20 | Build and verify signed AAB locally completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING |
-| P21-03 | Prepare icon screenshots feature graphic and listing | P20 | Prepare icon screenshots feature graphic and listing completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING |
-| P21-04 | Prepare privacy policy terms and Data Safety | P20 | Prepare privacy policy terms and Data Safety completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING |
-| P21-05 | Verify current Play target API billing ads and consent rules | P20 | Verify current Play target API billing ads and consent rules completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING |
-| P21-06 | Obtain explicit publication authorization | P20 | Obtain explicit publication authorization completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING |
+| Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
+|---|---|---|---|---|---|
+| P21-01 | Configure secure release signing outside repository | P20 | Configure secure release signing outside repository completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING | P0 |
+| P21-02 | Build and verify signed AAB locally | P20 | Build and verify signed AAB locally completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING | P0 |
+| P21-03 | Prepare icon screenshots feature graphic and listing | P20 | Prepare icon screenshots feature graphic and listing completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING | P0 |
+| P21-04 | Prepare privacy policy terms and Data Safety | P20 | Prepare privacy policy terms and Data Safety completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING | P0 |
+| P21-05 | Verify current Play target API billing ads and consent rules | P20 | Verify current Play target API billing ads and consent rules completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING | P0 |
+| P21-06 | Obtain explicit publication authorization | P20 | Obtain explicit publication authorization completed with reviewable evidence; applicable phase gate: Signed AAB and store checklist; publication separate | PENDING | P0 |
 
 ## Supporting modules
 
-| ID | Work | Phase | Acceptance | Status |
-|---|---|---|---|---|
-| LOS-F15 | Onboarding | P03 | Skip and resume; first activity persists | PENDING |
-| LOS-F16 | Global search | P06 | Search enabled modules; locked data excluded | PENDING |
-| LOS-F17 | Notifications | P04 | Opt-in, cancel, reschedule, reboot and quiet hours | PENDING |
-| LOS-F18 | Backup/export/restore | P16 | Encrypted portable round-trip; interrupted restore preserves original | PENDING |
-| LOS-F19 | Security | P01 | Keystore and authenticated encryption; final audit P19 | PENDING |
-| LOS-F20 | Settings | P03 | Preferences persist; module toggles and themes apply | PENDING |
-| LOS-F21 | Monetization | P17 | Billing restore and ad failure never block core | PENDING |
-| LOS-F22 | Achievements | P05 | Derived from actual logs; no duplicate awards | PENDING |
-| LOS-F23 | Localization/accessibility | P18 | English/Hindi, TalkBack, scaling and contrast | PENDING |
-| LOS-F24 | Diagnostics/performance | P19 | Redacted logs and benchmark evidence | PENDING |
-| LOS-F25 | Help/legal | P21 | Offline help and accurate privacy disclosures | PENDING |
+| ID | Work | Phase | Acceptance | Status | Priority |
+|---|---|---|---|---|---|
+| LOS-F15 | Onboarding | P03 | Skip and resume; first activity persists | PENDING | P1 |
+| LOS-F16 | Global search | P06 | Search enabled modules; locked data excluded | PENDING | P1 |
+| LOS-F17 | Notifications | P04 | Opt-in, cancel, reschedule, reboot and quiet hours | PENDING | P1 |
+| LOS-F18 | Backup/export/restore | P16 | Encrypted portable round-trip; interrupted restore preserves original | PENDING | P0 |
+| LOS-F19 | Security | P01 | Keystore and authenticated encryption; final audit P19 | PENDING | P0 |
+| LOS-F20 | Settings | P03 | Preferences persist; module toggles and themes apply | PENDING | P1 |
+| LOS-F21 | Monetization | P17 | Billing restore and ad failure never block core | PENDING | P1 |
+| LOS-F22 | Achievements | P05 | Derived from actual logs; no duplicate awards | PENDING | P1 |
+| LOS-F23 | Localization/accessibility | P18 | English/Hindi, TalkBack, scaling and contrast | PENDING | P1 |
+| LOS-F24 | Diagnostics/performance | P19 | Redacted logs and benchmark evidence | PENDING | P1 |
+| LOS-F25 | Help/legal | P21 | Offline help and accurate privacy disclosures | PENDING | P1 |
 
 ## QA gates
 
-| ID | Scenario | Required evidence | Status |
-|---|---|---|---|
-| QA-01 | Onboarding | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-02 | Restart and process death | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-03 | Airplane mode | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-04 | Task recurrence | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-05 | Notification scheduling | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-06 | Habit streak accuracy | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-07 | Finance arithmetic | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-08 | Diary encryption | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-09 | Vault security | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-10 | Goal progress | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-11 | Water and sleep calculations | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-12 | Life score | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-13 | Offline insights | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-14 | Widget consistency | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-15 | Recap generation | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-16 | Backup restore | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-17 | Interrupted restore | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-18 | Database migrations | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-19 | Purchase and restoration | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-20 | Ad failure | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-21 | Permission denial | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-22 | Accessibility and text scaling | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-23 | Tablet and small screen | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-24 | Low memory | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-25 | Timezone and DST | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-26 | Android release build | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-27 | Security regression | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
-| QA-28 | End-to-end journey | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING |
+| ID | Scenario | Required evidence | Status | Priority |
+|---|---|---|---|---|
+| QA-01 | Onboarding | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-02 | Restart and process death | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-03 | Airplane mode | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-04 | Task recurrence | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-05 | Notification scheduling | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-06 | Habit streak accuracy | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-07 | Finance arithmetic | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-08 | Diary encryption | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-09 | Vault security | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-10 | Goal progress | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-11 | Water and sleep calculations | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-12 | Life score | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-13 | Offline insights | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-14 | Widget consistency | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-15 | Recap generation | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-16 | Backup restore | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-17 | Interrupted restore | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-18 | Database migrations | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-19 | Purchase and restoration | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-20 | Ad failure | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-21 | Permission denial | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-22 | Accessibility and text scaling | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-23 | Tablet and small screen | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-24 | Low memory | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-25 | Timezone and DST | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-26 | Android release build | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-27 | Security regression | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
+| QA-28 | End-to-end journey | Reproducible test case, expected/actual result, device or runner, commit and logs | PENDING | P0 |
 
 ## Evidence log
 
 | Task | Commit | Test command / device | Expected | Actual | Result | Date |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | Not run | — |
+| P00-03 | 6439a5e51a588a146e393d25f4170bfdac026282 | GitHub branches and recursive tree | Inspect pre-write workflow files | main only; tree contains only PRD and tracker; no workflow files | VERIFIED | 2026-12-17 |
+| P00-04 | 6439a5e51a588a146e393d25f4170bfdac026282 | git hash-object LifeOS_PRD.md DEVELOPMENT_TRACKER.md (baseline) | Match remote blobs | Both hashes matched (see foundation decisions) | VERIFIED | 2026-12-17 |
+| P00 foundation tooling | FOUNDATION_BATCH_COMMIT | python -m unittest discover -s tests -v | 7 tests pass | 7 passed using synthetic Flutter process | VERIFIED tooling only | 2026-12-17 |
+| P00-11 | FOUNDATION_BATCH_COMMIT | python tools/bootstrap.py check | Flutter, Dart, JDK, Android SDK found | Java found; Flutter, Dart and Android SDK missing; exit 2 | BLOCKED | 2026-12-17 |
+| P01-01 | FOUNDATION_BATCH_COMMIT | Flutter create | Generated and verified Android project | Not executed; SDK unavailable | BLOCKED | 2026-12-17 |
 
 ## Blocker and decision register
 
@@ -504,6 +510,30 @@ Every row additionally requires applicable validation, persistence, offline oper
 | D-02 | No custom backend weakens entitlement verification | Review risk before P17 release | OPEN |
 | D-03 | Physical devices and toolchain not yet verified | Establish baseline in P00/P01 | OPEN |
 | D-04 | Dashboard and widget/backup integration spans phases | Verify source modules first; keep integration rows pending without blocking foundational phase work | OPEN |
+| B-01 | Flutter, Dart, Android SDK unavailable; SDK connection timed out | Install SDK and run bootstrap + actual Flutter diagnostics/build; P00-11 and P01-01 cannot pass | BLOCKED |
+| B-02 | Working name overlaps existing marketplace titles; trademark clearance and final namespace not established | Owner reviews brand and namespace before release; preliminary evidence in docs/FOUNDATION_DECISIONS.md | BLOCKED |
+| D-05 | Master prompt moves initialization to P00 and replaces tracker status vocabulary | Treat native shell initialization as P00 prerequisite; P01 remains accountable for framework/database and verified build; statuses updated | RESOLVED |
+| D-06 | Direct Git TLS error; repository connector accessible | Use Git data API and a dedicated branch, no forced update or CI | RESOLVED |
+
+## LOS-P00 individual progress register — 2026-12-17
+
+The evidence below concerns documents or tooling only; no app runtime or security mechanism is verified. Commit reference FOUNDATION_BATCH_COMMIT identifies the foundation implementation batch. The tracker evidence-only follow-up records that immutable commit hash.
+
+| Task | Changed files | Verification commands / review | Actual result | Commit | Blocker / remaining work |
+|---|---|---|---|---|---|
+| P00-01 | docs/FOUNDATION_DECISIONS.md | Compare complete PRD, tracker and master prompt | Working scope retained; status/initialization conflicts recorded | FOUNDATION_BATCH_COMMIT | Review provisional product identity/pricing/weights/screen count with owner; no feature scope removed |
+| P00-02 | docs/FOUNDATION_DECISIONS.md | Preliminary Google Play search | Similar names identified; no legal clearance established | FOUNDATION_BATCH_COMMIT | B-02; confirm trademark clearance before public release |
+| P00-03 | docs/FOUNDATION_DECISIONS.md | GitHub branches, commit, recursive tree | Initial tree only 2 specification blobs; no workflows in tree | FOUNDATION_BATCH_COMMIT | Inspect again before each later push |
+| P00-04 | DEVELOPMENT_TRACKER.md (updated), LifeOS_PRD.md (unchanged) | git hash-object on baseline files | Both blob hashes matched repository baseline | 6439a5e51a588a146e393d25f4170bfdac026282 | Maintain tracker and preserve PRD |
+| P00-05 | ARCHITECTURE.md | Verify architecture, feature layers, module boundaries, persistence and migration sections | Document reviewed; no app architecture runtime verified | FOUNDATION_BATCH_COMMIT | Apply contracts during P01 |
+| P00-06 | SECURITY_REQUIREMENTS.md | Verify threat model and key lifecycle, backup, privacy and failure gates | Document reviewed; no security implementation claimed | FOUNDATION_BATCH_COMMIT | Implement and verify P01, P10 and P16 controls |
+| P00-07 | DESIGN_SYSTEM.md | Document review, Python relative luminance checks | Design specs and evaluated token pairs documented; rendered UI not tested | FOUNDATION_BATCH_COMMIT | Execute P02 component and accessibility tests |
+| P00-08 | TEST_PLAN.md | Cross-check QA-01–QA-28 against tracker | All 28 gate references covered; app tests not run | FOUNDATION_BATCH_COMMIT | Execute phase and release tests |
+| P00-09 | README.md, RELEASE_CHECKLIST.md, .gitignore | Review setup, release gates, secret and build-output exclusions | Documents and ignore rules present; release not authorized | FOUNDATION_BATCH_COMMIT | Complete P21 verification |
+| P00-10 | ARCHITECTURE.md | Cross-check module contracts, dependencies and folder layout | Core and supporting modules specified; shared contracts documented | FOUNDATION_BATCH_COMMIT | Validate implementation and cross-module integrations |
+| P00-11 | tools/bootstrap.py, tests/test_bootstrap.py, docs/FOUNDATION_DECISIONS.md | python -m unittest discover -s tests -v; python tools/bootstrap.py check | 7 synthetic tooling tests passed; actual preflight exit 2 | FOUNDATION_BATCH_COMMIT | B-01; install Flutter/Android SDK and verify versions and builds |
+| P00-12 | ARCHITECTURE.md, docs/FOUNDATION_DECISIONS.md | Branch API creation and architecture review | Dedicated branch from main baseline; proposed architecture documented | FOUNDATION_BATCH_COMMIT | Owner review of remaining provisional choices and completion of B-01 |
+| P01-01 | tools/bootstrap.py | Safe generation tested with synthetic process only; real Flutter create not executed | Initializer staged; no generated Flutter project or app ID validated | FOUNDATION_BATCH_COMMIT | B-01; honor P00 phase gate before P01 build and dependencies |
 
 ## Definition of done
 
@@ -515,4 +545,4 @@ Every row additionally requires applicable validation, persistence, offline oper
 
 ## Next action
 
-LOS-P00: inspect repository and workflows, validate scope, commit PRD and tracker, establish documentation and toolchain baseline.
+LOS-P00: unblock B-01 and verify native Flutter initialization and Android SDK compatibility. Retain working name while resolving B-02 before public release. Then finish P00 review and proceed to LOS-P01-01–10 (architecture, Riverpod/GoRouter, Drift schema/migrations, key lifecycle, backup contract and actual local verification).
