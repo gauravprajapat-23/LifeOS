@@ -1,3 +1,4 @@
+import os
 import subprocess
 import tempfile
 import unittest
@@ -34,6 +35,25 @@ class BootstrapTests(unittest.TestCase):
         (stage / "pubspec.yaml").write_text("name: lifeos")
         (stage / "README.md").write_text("sample readme")
         (stage / ".gitignore").write_text("sample rules")
+
+    @patch("tools.bootstrap.sdk_directory", return_value=None)
+    @patch("tools.bootstrap.shutil.which", return_value="/synthetic/tool")
+    def test_jre_only_java_home_is_blocked(self, which, sdk):
+        fake_bin = self.root / "jdk" / "bin"
+        fake_bin.mkdir(parents=True)
+        exe = ".exe" if os.name == "nt" else ""
+        java = fake_bin / ("java" + exe)
+        java.touch(mode=0o755)
+        with patch.dict(os.environ, {"JAVA_HOME": str(fake_bin.parent)}):
+            found, missing = bootstrap.inventory()
+            self.assertEqual(found["java"], str(java))
+            self.assertNotIn("javac", found)
+            self.assertTrue(any(name.startswith("javac") for name in missing))
+            javac = fake_bin / ("javac" + exe)
+            javac.touch(mode=0o755)
+            found, missing = bootstrap.inventory()
+            self.assertEqual(found["javac"], str(javac))
+            self.assertFalse(any(name.startswith("javac") for name in missing))
 
     @patch("tools.bootstrap.subprocess.run")
     def test_success_preserves_specs_and_excludes_local_properties(self, run):

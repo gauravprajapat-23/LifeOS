@@ -40,12 +40,27 @@ def sdk_directory() -> Path | None:
 def inventory() -> tuple[dict[str, str], list[str]]:
     found = {}
     missing = []
-    for tool in ("flutter", "dart", "java"):
+    for tool in ("flutter", "dart"):
         location = shutil.which(tool)
         if location:
             found[tool] = location
         else:
             missing.append(tool)
+    # Gradle uses a compiler, not just a Java runtime. Respect JAVA_HOME and
+    # require java/javac from the same bin directory to avoid a JRE-only host.
+    exe = ".exe" if os.name == "nt" else ""
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        java_bin = Path(java_home) / "bin"
+    else:
+        java = shutil.which("java")
+        java_bin = Path(java).resolve().parent if java else None
+    for tool in ("java", "javac"):
+        candidate = java_bin / (tool + exe) if java_bin else None
+        if candidate is not None and candidate.is_file() and os.access(candidate, os.X_OK):
+            found[tool] = str(candidate)
+        else:
+            missing.append(tool + " (full JDK required, set JAVA_HOME)")
     sdk = sdk_directory()
     if sdk is None:
         missing.append("Android SDK (ANDROID_HOME / ANDROID_SDK_ROOT)")
@@ -136,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
             subprocess.run([found["flutter"], "--version"], check=True)
             subprocess.run([found["dart"], "--version"], check=True)
             subprocess.run([found["java"], "-version"], check=True)
+            subprocess.run([found["javac"], "-version"], check=True)
             subprocess.run([found["adb"], "version"], check=True)
             subprocess.run([found["flutter"], "doctor", "-v"], check=True)
         except (OSError, subprocess.CalledProcessError) as error:

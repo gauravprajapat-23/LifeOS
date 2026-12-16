@@ -510,12 +510,14 @@ Every row additionally requires applicable validation, persistence, offline oper
 | D-02 | No custom backend weakens entitlement verification | Review risk before P17 release | OPEN |
 | D-03 | Physical devices and toolchain not yet verified | Establish baseline in P00/P01 | OPEN |
 | D-04 | Dashboard and widget/backup integration spans phases | Verify source modules first; keep integration rows pending without blocking foundational phase work | OPEN |
-| B-01 | Flutter/Dart/Android SDK installed and Gradle wrapper runnable; JVM network fails to resolve Gradle plugin; Android licenses/device acceptance outstanding | Complete SDK license review and Gradle resolution on compatible Android build host; verify APK and native operation | BLOCKED |
+| B-01 | Stale JVM proxy blocked Gradle; system Java lacked compiler | Correct local proxy/CA, `gradlew help` success; verified full Temurin 21.0.13.1+2 JDK and javac; remaining license/device constraints B-04/B-05 | RESOLVED |
 | B-02 | Working name overlaps existing marketplace titles; trademark clearance and final namespace not established | Owner reviews brand and namespace before release; preliminary evidence in docs/FOUNDATION_DECISIONS.md | BLOCKED |
 | D-05 | Master prompt moves initialization to P00 and replaces tracker status vocabulary | Treat native shell initialization as P00 prerequisite; P01 remains accountable for framework/database and verified build; statuses updated | RESOLVED |
 | D-06 | Direct Git TLS error; repository connector accessible | Use Git data API and a dedicated branch, no forced update or CI | RESOLVED |
 | D-07 | Owner requests P01 source despite unresolved P00 tooling | Implement source and host tests, retain P00/P01 phase gates; do not enable personal features or claim native verification | RESOLVED |
 | B-03 | Missing native shell, lockfile and generated Drift source | Actual Flutter create, dependency resolution and Drift codegen succeeded; generated files committed | RESOLVED |
+| B-04 | SDK Platform 35 required by locked JNI plugin; SDK license not accepted | Owner review and explicit acceptance, install required Android platform and CMake normally, retry debug build | BLOCKED |
+| B-05 | ADB has no Android device or emulator; no emulator/system image or KVM available | Run prepared integration suite on fresh disposable emulator and conduct key-loss/restart acceptance | BLOCKED |
 
 ## LOS-P00 individual progress register — 2026-12-17
 
@@ -574,7 +576,22 @@ Verification changeset: `ba836a02a2307e5922454bd62420ae75bc717def`. The earlier 
 | P01-09 | 4 static security tests including seed/manifest parity passed | IMPLEMENTED; merged manifest, device permissions and release log audit pending |
 | P01-10 | Formatter 24 files/0 changed; analysis no issues; 26/26 host Python checks passed; 32/32 Flutter tests passed against bundled host SQLite; Gradle build exits 1 before compilation | BLOCKED; no APK, native build or device acceptance |
 
-**Current P01 gate:** 5 VERIFIED (limited to their specified source/host task scope), 4 IMPLEMENTED, 1 BLOCKED. No P02 authorization. No private data enabled.
+**P01 gate at prior verification batch:** 5 VERIFIED (limited to their specified source/host task scope), 4 IMPLEMENTED, 1 BLOCKED. No P02 authorization. No private data enabled.
+
+## LOS-P01B Android acceptance follow-up — 2026-12-17
+
+Baseline commit `2effb7126242b62d21d79912fd448d4722497ffd`. See [P01B evidence and device instructions](docs/P01B_ANDROID_ACCEPTANCE.md). P01 source/host status remains 5 verified, 4 implemented, 1 blocked; no app APK or runtime acceptance yet.
+
+| Task | Actual result / acceptance gate | Status |
+|---|---|---|
+| P01B-01 | JVM HTTP 200; corrected local stale proxy; Gradle official artifact resolution and `gradlew help` BUILD SUCCESSFUL, 5 tasks | VERIFIED |
+| P01B-02 | Full Temurin JDK 21.0.13.1+2 and javac verified; Platform 36/build-tools/NDK present; SDK platform 35 license missing for JNI; CMake pending | BLOCKED |
+| P01B-03 | Two real build retries progressed beyond previous blocker; first lacked javac, second failed Platform 35 SDK license; no APK | BLOCKED |
+| P01B-04 | Actual app startup/GoRouter integration test added (not mocks); ADB preflight exits 2 with no device | IMPLEMENTED; Android test pending |
+| P01B-05 | Real staged DB creation, ledger, preferences reopen, rollback and unsupported version preservation acceptance tests added; not run on Android | IMPLEMENTED; Android test pending |
+| P01B-06 | Real Keystore channel tests for initialization, round-trip, nonce difference, AAD mismatch, tamper and reinitialization refusal added; no emulator; key loss/restart pending | IMPLEMENTED; Android test pending |
+| P01B-07 | Actual APK manifest/resources verifier built; 7 synthetic unit cases and two binary resource-only fixture APKs pass; real LifeOS APK not available | IMPLEMENTED; merged app manifest pending |
+| P01B-08 | 32/32 Flutter host tests, 39/39 Python tests; clean analysis and formatting; SDK license and device gates unresolved | BLOCKED; P02 remains gated |
 
 ## Definition of done
 
@@ -586,4 +603,4 @@ Verification changeset: `ba836a02a2307e5922454bd62420ae75bc717def`. The earlier 
 
 ## Next action
 
-Complete remaining P01 verification: resolve the JVM Gradle Plugin Portal connectivity and SDK license review, build the debug APK and execute device security/migration/permission acceptance. Resolve public branding B-02 before release. No P02 development until the foundation gate passes.
+Complete remaining P01B verification: the JVM proxy and JDK blockers are resolved. Obtain owner SDK-license acceptance, install Platform 35 and CMake, build the debug APK, verify its manifest, and run device security/migration acceptance on a clean disposable emulator. Resolve public branding B-02 before release. No P02 development until the foundation gate passes.
