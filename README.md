@@ -4,7 +4,7 @@ An Android-first, offline-first personal life management application. Core data 
 
 ## Development status
 
-LOS-P00 foundation is in progress. The product and engineering specifications are committed, but the Flutter project has **not yet been generated or compiled**: this execution environment lacks Flutter/Dart and the Android SDK. There is no installable APK, finished feature or release readiness claim.
+LOS-P01 source implementation is in progress. The Flutter entry point, dependency manifest, Riverpod/GoRouter composition root, Drift schema/repository source, Android Keystore adapter, backup-format contracts and regression tests are present. The generated Android shell, Drift generated Dart code, package lockfile and APK are **not yet available** because Flutter/Dart and Android SDK are absent in this execution environment. No private-data feature is enabled and no app runtime or security verification is claimed.
 
 ## Source of truth
 
@@ -28,18 +28,22 @@ git switch development/lifeos-foundation
 python tools/bootstrap.py check
 ```
 
-Run the initialization command only after reviewing the application ID namespace; the example is not a final product identity. Initialization uses Flutter's empty Android template in a staging directory, preserves the existing repository documentation, and refuses to overwrite existing Flutter project paths.
+The P01 source tree already exists; do **not** rerun the original P00 empty-project initializer or overwrite `lib/`. Use the Android materializer instead. It uses Flutter stable's Android template in a temporary directory, then copies the native adapter and backup exclusions from `android_seed/`. It refuses to overwrite an existing `android/` project. The development package ID is `com.gauravprajapat.lifeos` (provisional until owner review).
 
 ```text
-python tools/bootstrap.py init --org com.gauravprajapat
+python tools/prepare_android.py
 flutter doctor -v
 flutter pub get
+dart run build_runner build
+dart format lib test
 flutter analyze
 flutter test
 flutter build apk --debug
 ```
 
-The commands after initialization are P01 verification targets, not evidence they have already passed. Add a meaningful baseline Flutter test before reporting the test gate complete. Use `python3` instead of `python` on systems that expose only the former executable.
+Use a stable Flutter SDK with Dart 3.12 or higher that satisfies `pubspec.yaml`. Native SQLite 3.x uses build hooks; a working package/native-asset download and supported Android NDK may be required. No transitive versions or generated output are fabricated; commit the resolved `pubspec.lock`, generated Drift code, generated native platform and actual verification results after a successful build. Source overlay changes must be intentionally applied to the generated Android project before future builds. Review [P01 implementation notes](docs/P01_IMPLEMENTATION.md) for the remaining checks.
+
+Use `python3` instead of `python` on systems that expose only the former executable.
 
 ### Foundation tooling checks
 
@@ -48,7 +52,7 @@ python -m unittest discover -s tests -v
 python tools/bootstrap.py check
 ```
 
-The Python tests exercise bootstrap staging, preservation and failure handling using a synthetic Flutter process. They **do not** verify Flutter or Android builds. The check exits 2 for missing prerequisites; its successful exit does not certify native compatibility without reviewing the diagnostic results.
+The Python tests exercise bootstrap and Android shell staging using a synthetic Flutter process, cross-language security wiring statically, and the canonical schema against real host SQLite. They **do not** verify Flutter/Drift code generation, Android builds or Keystore behavior. The check exits 2 for missing prerequisites; its successful exit does not certify native compatibility without reviewing the diagnostic results.
 
 ## Version control
 

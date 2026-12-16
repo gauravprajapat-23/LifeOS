@@ -1,10 +1,10 @@
 # LifeOS — Development Tracker
 
-Version: 1.1 | Baseline: LifeOS_PRD.md v1.0 | Repository: https://github.com/gauravprajapat-23/LifeOS
+Version: 1.2 | Baseline: LifeOS_PRD.md v1.0 | Repository: https://github.com/gauravprajapat-23/LifeOS
 
 PRD SHA-256: `e7b8ebf6f97af4aa5f8ecf41fea128a6a2eef81683416e3982c67ca2c1ddbce2`
 
-LOS-P00 is IN_PROGRESS; original PRD v1.0 and baseline tracker were verified against Git blobs. Foundation documents and tooling are implemented; Flutter/Android initialization and app verification are BLOCKED. No CI, deployment or publication authorized.
+LOS-P00 remains IN_PROGRESS (SDK/approval gate open). At owner direction, LOS-P01 source implementation is IN_PROGRESS. Flutter source, candidate dependency pins, Drift database, repository contracts, native record security, backup/permission contracts and host tests are present. Generated native shell, Drift output, resolved dependency lockfile and application/device verification remain BLOCKED. No CI, deployment or publication authorized.
 
 ## Workflow
 
@@ -15,7 +15,7 @@ Status: PENDING → IN_PROGRESS → IMPLEMENTED → VERIFIED. FAILED denotes an 
 | Phase | Scope | Dependencies | Exit gate | Status |
 |---|---|---|---|---|
 | LOS-P00 | Product foundation | None | Approve scope and repository documentation | IN_PROGRESS |
-| LOS-P01 | Flutter and database | P00 | Local build, migration and encryption foundation | PENDING |
+| LOS-P01 | Flutter and database | P00 | Local build, migration and encryption foundation | IN_PROGRESS |
 | LOS-P02 | Design system | P01 | Accessible reusable components | PENDING |
 | LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | PENDING |
 | LOS-P04 | Planner/reminders | P01, P02, P03 | Persistent tasks and reliable scheduling | PENDING |
@@ -65,15 +65,15 @@ Every row additionally requires applicable validation, persistence, offline oper
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
 | P01-01 | Initialize Flutter project and package ID | P00 | Initialize Flutter project and package ID completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | BLOCKED | P0 |
-| P01-02 | Pin compatible dependencies and lockfile | P00 | Pin compatible dependencies and lockfile completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-03 | Set up Riverpod and GoRouter | P00 | Set up Riverpod and GoRouter completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-04 | Define domain repository interfaces | P00 | Define domain repository interfaces completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-05 | Create SQLite schema with foreign keys and indexes | P00 | Create SQLite schema with foreign keys and indexes completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-06 | Implement migration runner and transaction tests | P00 | Implement migration runner and transaction tests completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-07 | Implement Keystore key lifecycle and authenticated encryption | P00 | Implement Keystore key lifecycle and authenticated encryption completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-08 | Define encrypted backup format and restore staging contract | P00 | Define encrypted backup format and restore staging contract completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-09 | Configure permission and logging policies | P00 | Configure permission and logging policies completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
-| P01-10 | Run local analyze test and debug build | P00 | Run local analyze test and debug build completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | PENDING | P0 |
+| P01-02 | Pin compatible dependencies and lockfile | P00 | Pin compatible dependencies and lockfile completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | BLOCKED | P0 |
+| P01-03 | Set up Riverpod and GoRouter | P00 | Set up Riverpod and GoRouter completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | IMPLEMENTED | P0 |
+| P01-04 | Define domain repository interfaces | P00 | Define domain repository interfaces completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | IMPLEMENTED | P0 |
+| P01-05 | Create SQLite schema with foreign keys and indexes | P00 | Create SQLite schema with foreign keys and indexes completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | IMPLEMENTED | P0 |
+| P01-06 | Implement migration runner and transaction tests | P00 | Implement migration runner and transaction tests completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | IMPLEMENTED | P0 |
+| P01-07 | Implement Keystore key lifecycle and authenticated encryption | P00 | Implement Keystore key lifecycle and authenticated encryption completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | IMPLEMENTED | P0 |
+| P01-08 | Define encrypted backup format and restore staging contract | P00 | Define encrypted backup format and restore staging contract completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | IMPLEMENTED | P0 |
+| P01-09 | Configure permission and logging policies | P00 | Configure permission and logging policies completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | IMPLEMENTED | P0 |
+| P01-10 | Run local analyze test and debug build | P00 | Run local analyze test and debug build completed with reviewable evidence; applicable phase gate: Local build, migration and encryption foundation | BLOCKED | P0 |
 
 ### LOS-P02 — Design system
 
@@ -510,10 +510,12 @@ Every row additionally requires applicable validation, persistence, offline oper
 | D-02 | No custom backend weakens entitlement verification | Review risk before P17 release | OPEN |
 | D-03 | Physical devices and toolchain not yet verified | Establish baseline in P00/P01 | OPEN |
 | D-04 | Dashboard and widget/backup integration spans phases | Verify source modules first; keep integration rows pending without blocking foundational phase work | OPEN |
-| B-01 | Flutter, Dart, Android SDK unavailable; SDK connection timed out | Install SDK and run bootstrap + actual Flutter diagnostics/build; P00-11 and P01-01 cannot pass | BLOCKED |
+| B-01 | Flutter, Dart, Android SDK still unavailable; repeated SDK connection timed out in P01 | Install SDK and run actual diagnostics, materialize Android, resolve packages, generate Drift, analyze/test/build; P00-11 and P01-01/02/10 cannot pass | BLOCKED |
 | B-02 | Working name overlaps existing marketplace titles; trademark clearance and final namespace not established | Owner reviews brand and namespace before release; preliminary evidence in docs/FOUNDATION_DECISIONS.md | BLOCKED |
 | D-05 | Master prompt moves initialization to P00 and replaces tracker status vocabulary | Treat native shell initialization as P00 prerequisite; P01 remains accountable for framework/database and verified build; statuses updated | RESOLVED |
 | D-06 | Direct Git TLS error; repository connector accessible | Use Git data API and a dedicated branch, no forced update or CI | RESOLVED |
+| D-07 | Owner requests P01 source despite unresolved P00 tooling | Implement source and host tests, retain P00/P01 phase gates; do not enable personal features or claim native verification | RESOLVED |
+| B-03 | No resolved pubspec.lock, generated Drift output or generated Android Gradle wrapper | Materialize with installed Flutter, run pub get/codegen/test/build and inspect the generated project and actual package versions | BLOCKED |
 
 ## LOS-P00 individual progress register — 2026-12-17
 
@@ -535,6 +537,25 @@ The evidence below concerns documents or tooling only; no app runtime or securit
 | P00-12 | ARCHITECTURE.md, docs/FOUNDATION_DECISIONS.md | Branch API creation and architecture review | Dedicated branch from main baseline; proposed architecture documented | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Owner review of remaining provisional choices and completion of B-01 |
 | P01-01 | tools/bootstrap.py | Safe generation tested with synthetic process only; real Flutter create not executed | Initializer staged; no generated Flutter project or app ID validated | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | B-01; honor P00 phase gate before P01 build and dependencies |
 
+## LOS-P01 individual progress register — 2026-12-17
+
+Source work was explicitly requested despite B-01. The phase is not verified. See [P01 implementation notes](docs/P01_IMPLEMENTATION.md). The P01 source commit is P01_BATCH_COMMIT; the evidence-only follow-up records this immutable commit.
+
+| Task | Changed files | Verification command / method | Actual result | Commit | Blocker / remaining work |
+|---|---|---|---|---|---|
+| P01-01 | pubspec.yaml; analysis_options.yaml; lib/main.dart; android_seed/; tools/prepare_android.py; tests/test_prepare_android.py | python tools/prepare_android.py; host materializer tests | Real preflight exit 2; four synthetic staging tests passed; Dart app source exists | P01_BATCH_COMMIT | B-01/B-03: generate native shell/Gradle wrapper, verify provisional com.gauravprajapat.lifeos and debug build |
+| P01-02 | pubspec.yaml; README.md; docs/P01_IMPLEMENTATION.md | Source review and package metadata; flutter pub get | Exact direct candidate pins authored; pub get not run; no lockfile | P01_BATCH_COMMIT | B-01/B-03: verify compatible Flutter/Dart/Gradle/NDK, native assets, security and licenses, resolve lockfile |
+| P01-03 | lib/app/; test/app/startup_test.dart | Source review; flutter test test/app | Riverpod composition owns DB; preferences stream/theme, key inspection, GoRouter informational routes and recovery source; tests not run | P01_BATCH_COMMIT | B-01/B-03: compile and verify real navigation/startup/lifecycle/error redaction |
+| P01-04 | lib/core/domain/repositories.dart; lib/core/database/preferences_repository.dart; test/core/domain/; test/core/database/preferences_repository_test.dart | Source review; Flutter domain/repository tests | Immutable domain contracts and transactional preferences implementation; Dart tests not run | P01_BATCH_COMMIT | Verify codegen and repository tests, add feature-specific ports in later phases |
+| P01-05 | lib/core/database/schema_v1.drift; app_database.dart; tests/test_database_schema.py | python -m unittest discover -s tests -p test_database_schema.py -v | 36 tables, 16 explicit indexes; 11 real SQLite tests passed including FK, uniqueness, BLOB types and integrity | P01_BATCH_COMMIT | Verify Drift-generated DDL/native runtime and review metadata exposure; BLOB constraints do not authenticate data |
+| P01-06 | lib/core/database/app_database.dart; test/core/database/; tests/test_database_schema.py | Host schema transaction/rollback/reopen/orphan tests; Flutter tests | Host SQLite checks passed; Drift clean creation, ledger, integrity and failure-safe version guards authored; actual Drift migration not run | P01_BATCH_COMMIT | B-01/B-03: codegen, Dart migration/rollback and actual Android persistence; only v1 exists |
+| P01-07 | lib/core/security/; android_seed/app/src/main/kotlin/; test/core/security/record_crypto_test.dart | Static channel/marker/AAD/envelope contract checks; Dart/Android tests | Native AES-GCM/Keystore wrapped DEK implementation, typed Dart channel and bounded envelope; no actual cryptographic runtime/device tests | P01_BATCH_COMMIT | Verify native compile, vectors and interruption/key-loss behavior; independent fresh-store gate, rotation, nonce policy, lock/auth and streaming pending; keep private records disabled |
+| P01-08 | lib/core/backup/backup_format.dart; FORMAT_V1.md; test/core/backup/ | Source review; Dart parser tests | Versioned bounded header/manifest and restore contract written; tests not run | P01_BATCH_COMMIT | Backup encryption and portable staged restore P16; no production backup implementation or verified recovery |
+| P01-09 | lib/core/permissions/; lib/core/errors/; lib/app/bootstrap/error_policy.dart; android_seed/app/src/main/res/xml/; tools/prepare_android.py; tests/test_security_wiring.py | Host permission/manifest and static channel/exclusion checks | Host static checks passed; explicit feature routes, deny broad permissions, backup exclusion rules, typed/redacted diagnostics source | P01_BATCH_COMMIT | Verify actual merged Android manifest, backup/device transfer, permissions and release log audit |
+| P01-10 | tests/; test/; docs/P01_IMPLEMENTATION.md | python -m unittest discover -s tests -v; python tools/bootstrap.py check; python tools/prepare_android.py | 25/25 host tests passed (11 real SQLite, 11 bootstrap/materializer, 3 static wiring); both SDK checks exit 2; Flutter/Dart tests, formatting, analysis and APK not run | P01_BATCH_COMMIT | B-01/B-03: full local Flutter/Android verification and device security acceptance |
+
+**P01 gate:** 7 IMPLEMENTED, 3 BLOCKED, 0 VERIFIED. The host suite is verified only for its defined scope; no app runtime, Android cryptography or release claim. Source implementation does not unlock dependent production modules.
+
 ## Definition of done
 
 - Real implementation; no placeholder production functionality.
@@ -545,4 +566,4 @@ The evidence below concerns documents or tooling only; no app runtime or securit
 
 ## Next action
 
-LOS-P00: unblock B-01 and verify native Flutter initialization and Android SDK compatibility. Retain working name while resolving B-02 before public release. Then finish P00 review and proceed to LOS-P01-01–10 (architecture, Riverpod/GoRouter, Drift schema/migrations, key lifecycle, backup contract and actual local verification).
+Complete P00/P01 native verification: resolve B-01/B-03, run the Android materializer on a compatible toolchain, resolve and lock packages, generate Drift output, execute formatter/analyzer/tests and debug build, then run the device security/migration gates. Resolve public branding B-02 before release. Further feature development remains gated on P01 verification.

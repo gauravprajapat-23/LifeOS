@@ -1,0 +1,348 @@
+-- LifeOS schema v1 (P01-05/06). This is the canonical DDL: Drift codegen
+-- consumes it, and host SQLite tests execute it unchanged. Never edit an
+-- already-shipped migration fixture; add a new version and migration instead.
+-- Metadata here is the minimum needed for relationships and operational
+-- scheduling. All user-authored and sensitive values belong in authenticated,
+-- versioned ciphertext envelopes, not in plaintext fields. BLOB checks enforce
+-- non-empty storage, NOT encryption validity. Sensitive repositories remain
+-- gated until the independently verified encryption and authorization layer.
+CREATE TABLE schema_migrations (
+    version INTEGER NOT NULL PRIMARY KEY CHECK (version > 0),
+    applied_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE user_preferences (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    theme TEXT NOT NULL CHECK (theme IN ('system', 'light', 'dark', 'amoled')),
+    locale TEXT NOT NULL CHECK (locale IN ('system', 'en', 'hi')),
+    onboarding TEXT NOT NULL CHECK (onboarding IN ('notStarted', 'inProgress', 'completed', 'skipped')),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE enabled_modules (
+    module_key TEXT NOT NULL PRIMARY KEY CHECK (module_key IN ('planner', 'habits', 'diary', 'mood', 'finance', 'goals', 'events', 'vault', 'water', 'sleep', 'lifeScore', 'insights', 'recap')),
+    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE task_categories (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE tasks (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    category_id TEXT REFERENCES task_categories(id) ON DELETE SET NULL,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX tasks_category_idx ON tasks(category_id);
+
+CREATE TABLE subtasks (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX subtasks_task_idx ON subtasks(task_id);
+
+CREATE TABLE task_schedule_revisions (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK (revision > 0),
+    effective_local_date TEXT NOT NULL CHECK (length(effective_local_date) = 10),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    UNIQUE (task_id, revision),
+    UNIQUE (task_id, id)
+);
+
+CREATE TABLE task_occurrences (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    schedule_revision_id TEXT NOT NULL,
+    occurrence_key TEXT NOT NULL CHECK (length(occurrence_key) BETWEEN 1 AND 128),
+    local_date TEXT NOT NULL CHECK (length(local_date) = 10),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    UNIQUE (task_id, occurrence_key),
+    FOREIGN KEY (task_id, schedule_revision_id) REFERENCES task_schedule_revisions(task_id, id) ON DELETE RESTRICT
+);
+
+CREATE INDEX task_occurrences_date_idx ON task_occurrences(local_date);
+CREATE INDEX task_occurrences_revision_idx ON task_occurrences(task_id, schedule_revision_id);
+
+CREATE TABLE habits (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE habit_schedule_revisions (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    habit_id TEXT NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK (revision > 0),
+    effective_local_date TEXT NOT NULL CHECK (length(effective_local_date) = 10),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    UNIQUE (habit_id, revision),
+    UNIQUE (habit_id, id)
+);
+
+CREATE TABLE habit_logs (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    habit_id TEXT NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+    schedule_revision_id TEXT NOT NULL,
+    local_date TEXT NOT NULL CHECK (length(local_date) = 10),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    UNIQUE (habit_id, local_date),
+    FOREIGN KEY (habit_id, schedule_revision_id) REFERENCES habit_schedule_revisions(habit_id, id) ON DELETE RESTRICT
+);
+
+CREATE INDEX habit_logs_date_idx ON habit_logs(local_date);
+CREATE INDEX habit_logs_revision_idx ON habit_logs(habit_id, schedule_revision_id);
+
+CREATE TABLE journal_entries (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE journal_attachments (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    journal_entry_id TEXT NOT NULL REFERENCES journal_entries(id) ON DELETE RESTRICT,
+    object_id TEXT NOT NULL UNIQUE CHECK (length(object_id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX journal_attachments_entry_idx ON journal_attachments(journal_entry_id);
+
+CREATE TABLE mood_logs (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    journal_entry_id TEXT REFERENCES journal_entries(id) ON DELETE SET NULL,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX mood_logs_entry_idx ON mood_logs(journal_entry_id);
+
+CREATE TABLE financial_accounts (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE transaction_categories (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE recurring_transactions (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    account_id TEXT NOT NULL REFERENCES financial_accounts(id) ON DELETE RESTRICT,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    UNIQUE (account_id, id)
+);
+
+CREATE INDEX recurring_transactions_account_idx ON recurring_transactions(account_id);
+
+-- Transfers are represented by a single record with both account links, not
+-- independently deletable legs. A validated finance repository must interpret
+-- amounts as integer minor units inside the protected payload, enforce currency
+-- and transfer invariants and commit balances/reports atomically.
+CREATE TABLE transactions (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    account_id TEXT NOT NULL REFERENCES financial_accounts(id) ON DELETE RESTRICT,
+    transfer_account_id TEXT REFERENCES financial_accounts(id) ON DELETE RESTRICT,
+    category_id TEXT REFERENCES transaction_categories(id) ON DELETE SET NULL,
+    recurring_id TEXT,
+    occurrence_key TEXT,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    CHECK (transfer_account_id IS NULL OR transfer_account_id <> account_id),
+    CHECK ((recurring_id IS NULL AND occurrence_key IS NULL) OR
+           (recurring_id IS NOT NULL AND occurrence_key IS NOT NULL AND length(occurrence_key) BETWEEN 1 AND 128)),
+    UNIQUE (recurring_id, occurrence_key),
+    FOREIGN KEY (account_id, recurring_id) REFERENCES recurring_transactions(account_id, id) ON DELETE RESTRICT
+);
+
+CREATE INDEX transactions_account_idx ON transactions(account_id);
+CREATE INDEX transactions_transfer_account_idx ON transactions(transfer_account_id);
+CREATE INDEX transactions_category_idx ON transactions(category_id);
+
+CREATE TABLE budgets (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    category_id TEXT REFERENCES transaction_categories(id) ON DELETE RESTRICT,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX budgets_category_idx ON budgets(category_id);
+
+CREATE TABLE goals (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE goal_milestones (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX goal_milestones_goal_idx ON goal_milestones(goal_id);
+
+CREATE TABLE goal_logs (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+    source_action_key TEXT NOT NULL CHECK (length(source_action_key) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL,
+    UNIQUE (goal_id, source_action_key)
+);
+
+CREATE TABLE important_events (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE vault_documents (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    object_id TEXT NOT NULL UNIQUE CHECK (length(object_id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE water_logs (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE sleep_logs (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE life_score_snapshots (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    snapshot_key TEXT NOT NULL UNIQUE CHECK (length(snapshot_key) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE insight_records (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    insight_key TEXT NOT NULL UNIQUE CHECK (length(insight_key) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE achievements (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    award_key TEXT NOT NULL UNIQUE CHECK (length(award_key) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+-- OS notification scheduler metadata is minimal; protected reminder content and
+-- rules are encrypted. The owning repository reconciles schedules after writes.
+CREATE TABLE reminders (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    notification_id INTEGER NOT NULL UNIQUE CHECK (notification_id BETWEEN 1 AND 2147483647),
+    next_fire_at_ms INTEGER,
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX reminders_fire_time_idx ON reminders(next_fire_at_ms);
+
+CREATE TABLE recap_snapshots (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    recap_key TEXT NOT NULL UNIQUE CHECK (length(recap_key) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE widget_settings (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    host_widget_id INTEGER NOT NULL UNIQUE CHECK (host_widget_id >= 0),
+    private_preview INTEGER NOT NULL DEFAULT 1 CHECK (private_preview IN (0, 1)),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE premium_entitlements (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    product_id TEXT NOT NULL UNIQUE CHECK (length(product_id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE backup_history (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+-- Stable opaque action IDs are persisted in the same transaction as each
+-- supported mutation to prevent duplicate notification/widget actions.
+CREATE TABLE accepted_mutations (
+    action_id TEXT NOT NULL PRIMARY KEY CHECK (length(action_id) BETWEEN 1 AND 128),
+    accepted_at_ms INTEGER NOT NULL
+);
+
+-- Protected staged-file operations must remain durable until reconciled.
+-- No plaintext filenames, private paths, MIME details or contents.
+CREATE TABLE file_operations (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 128),
+    object_id TEXT NOT NULL CHECK (length(object_id) BETWEEN 1 AND 128),
+    encrypted_payload BLOB NOT NULL CHECK (typeof(encrypted_payload) = 'blob' AND length(encrypted_payload) > 0),
+    created_at_ms INTEGER NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX file_operations_object_idx ON file_operations(object_id);
