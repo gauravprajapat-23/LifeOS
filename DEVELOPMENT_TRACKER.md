@@ -498,9 +498,9 @@ Every row additionally requires applicable validation, persistence, offline oper
 |---|---|---|---|---|---|---|
 | P00-03 | 6439a5e51a588a146e393d25f4170bfdac026282 | GitHub branches and recursive tree | Inspect pre-write workflow files | main only; tree contains only PRD and tracker; no workflow files | VERIFIED | 2026-12-17 |
 | P00-04 | 6439a5e51a588a146e393d25f4170bfdac026282 | git hash-object LifeOS_PRD.md DEVELOPMENT_TRACKER.md (baseline) | Match remote blobs | Both hashes matched (see foundation decisions) | VERIFIED | 2026-12-17 |
-| P00 foundation tooling | FOUNDATION_BATCH_COMMIT | python -m unittest discover -s tests -v | 7 tests pass | 7 passed using synthetic Flutter process | VERIFIED tooling only | 2026-12-17 |
-| P00-11 | FOUNDATION_BATCH_COMMIT | python tools/bootstrap.py check | Flutter, Dart, JDK, Android SDK found | Java found; Flutter, Dart and Android SDK missing; exit 2 | BLOCKED | 2026-12-17 |
-| P01-01 | FOUNDATION_BATCH_COMMIT | Flutter create | Generated and verified Android project | Not executed; SDK unavailable | BLOCKED | 2026-12-17 |
+| P00 foundation tooling | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | python -m unittest discover -s tests -v | 7 tests pass | 7 passed using synthetic Flutter process | VERIFIED tooling only | 2026-12-17 |
+| P00-11 | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | python tools/bootstrap.py check | Flutter, Dart, JDK, Android SDK found | Java found; Flutter, Dart and Android SDK missing; exit 2 | BLOCKED | 2026-12-17 |
+| P01-01 | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Flutter create | Generated and verified Android project | Not executed; SDK unavailable | BLOCKED | 2026-12-17 |
 
 ## Blocker and decision register
 
@@ -517,23 +517,23 @@ Every row additionally requires applicable validation, persistence, offline oper
 
 ## LOS-P00 individual progress register — 2026-12-17
 
-The evidence below concerns documents or tooling only; no app runtime or security mechanism is verified. Commit reference FOUNDATION_BATCH_COMMIT identifies the foundation implementation batch. The tracker evidence-only follow-up records that immutable commit hash.
+The evidence below concerns documents or tooling only; no app runtime or security mechanism is verified. Commit reference 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 identifies the foundation implementation batch. This evidence-only update records the immutable foundation implementation commit.
 
 | Task | Changed files | Verification commands / review | Actual result | Commit | Blocker / remaining work |
 |---|---|---|---|---|---|
-| P00-01 | docs/FOUNDATION_DECISIONS.md | Compare complete PRD, tracker and master prompt | Working scope retained; status/initialization conflicts recorded | FOUNDATION_BATCH_COMMIT | Review provisional product identity/pricing/weights/screen count with owner; no feature scope removed |
-| P00-02 | docs/FOUNDATION_DECISIONS.md | Preliminary Google Play search | Similar names identified; no legal clearance established | FOUNDATION_BATCH_COMMIT | B-02; confirm trademark clearance before public release |
-| P00-03 | docs/FOUNDATION_DECISIONS.md | GitHub branches, commit, recursive tree | Initial tree only 2 specification blobs; no workflows in tree | FOUNDATION_BATCH_COMMIT | Inspect again before each later push |
+| P00-01 | docs/FOUNDATION_DECISIONS.md | Compare complete PRD, tracker and master prompt | Working scope retained; status/initialization conflicts recorded | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Review provisional product identity/pricing/weights/screen count with owner; no feature scope removed |
+| P00-02 | docs/FOUNDATION_DECISIONS.md | Preliminary Google Play search | Similar names identified; no legal clearance established | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | B-02; confirm trademark clearance before public release |
+| P00-03 | docs/FOUNDATION_DECISIONS.md | GitHub branches, commit, recursive tree | Initial tree only 2 specification blobs; no workflows in tree | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Inspect again before each later push |
 | P00-04 | DEVELOPMENT_TRACKER.md (updated), LifeOS_PRD.md (unchanged) | git hash-object on baseline files | Both blob hashes matched repository baseline | 6439a5e51a588a146e393d25f4170bfdac026282 | Maintain tracker and preserve PRD |
-| P00-05 | ARCHITECTURE.md | Verify architecture, feature layers, module boundaries, persistence and migration sections | Document reviewed; no app architecture runtime verified | FOUNDATION_BATCH_COMMIT | Apply contracts during P01 |
-| P00-06 | SECURITY_REQUIREMENTS.md | Verify threat model and key lifecycle, backup, privacy and failure gates | Document reviewed; no security implementation claimed | FOUNDATION_BATCH_COMMIT | Implement and verify P01, P10 and P16 controls |
-| P00-07 | DESIGN_SYSTEM.md | Document review, Python relative luminance checks | Design specs and evaluated token pairs documented; rendered UI not tested | FOUNDATION_BATCH_COMMIT | Execute P02 component and accessibility tests |
-| P00-08 | TEST_PLAN.md | Cross-check QA-01–QA-28 against tracker | All 28 gate references covered; app tests not run | FOUNDATION_BATCH_COMMIT | Execute phase and release tests |
-| P00-09 | README.md, RELEASE_CHECKLIST.md, .gitignore | Review setup, release gates, secret and build-output exclusions | Documents and ignore rules present; release not authorized | FOUNDATION_BATCH_COMMIT | Complete P21 verification |
-| P00-10 | ARCHITECTURE.md | Cross-check module contracts, dependencies and folder layout | Core and supporting modules specified; shared contracts documented | FOUNDATION_BATCH_COMMIT | Validate implementation and cross-module integrations |
-| P00-11 | tools/bootstrap.py, tests/test_bootstrap.py, docs/FOUNDATION_DECISIONS.md | python -m unittest discover -s tests -v; python tools/bootstrap.py check | 7 synthetic tooling tests passed; actual preflight exit 2 | FOUNDATION_BATCH_COMMIT | B-01; install Flutter/Android SDK and verify versions and builds |
-| P00-12 | ARCHITECTURE.md, docs/FOUNDATION_DECISIONS.md | Branch API creation and architecture review | Dedicated branch from main baseline; proposed architecture documented | FOUNDATION_BATCH_COMMIT | Owner review of remaining provisional choices and completion of B-01 |
-| P01-01 | tools/bootstrap.py | Safe generation tested with synthetic process only; real Flutter create not executed | Initializer staged; no generated Flutter project or app ID validated | FOUNDATION_BATCH_COMMIT | B-01; honor P00 phase gate before P01 build and dependencies |
+| P00-05 | ARCHITECTURE.md | Verify architecture, feature layers, module boundaries, persistence and migration sections | Document reviewed; no app architecture runtime verified | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Apply contracts during P01 |
+| P00-06 | SECURITY_REQUIREMENTS.md | Verify threat model and key lifecycle, backup, privacy and failure gates | Document reviewed; no security implementation claimed | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Implement and verify P01, P10 and P16 controls |
+| P00-07 | DESIGN_SYSTEM.md | Document review, Python relative luminance checks | Design specs and evaluated token pairs documented; rendered UI not tested | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Execute P02 component and accessibility tests |
+| P00-08 | TEST_PLAN.md | Cross-check QA-01–QA-28 against tracker | All 28 gate references covered; app tests not run | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Execute phase and release tests |
+| P00-09 | README.md, RELEASE_CHECKLIST.md, .gitignore | Review setup, release gates, secret and build-output exclusions | Documents and ignore rules present; release not authorized | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Complete P21 verification |
+| P00-10 | ARCHITECTURE.md | Cross-check module contracts, dependencies and folder layout | Core and supporting modules specified; shared contracts documented | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Validate implementation and cross-module integrations |
+| P00-11 | tools/bootstrap.py, tests/test_bootstrap.py, docs/FOUNDATION_DECISIONS.md | python -m unittest discover -s tests -v; python tools/bootstrap.py check | 7 synthetic tooling tests passed; actual preflight exit 2 | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | B-01; install Flutter/Android SDK and verify versions and builds |
+| P00-12 | ARCHITECTURE.md, docs/FOUNDATION_DECISIONS.md | Branch API creation and architecture review | Dedicated branch from main baseline; proposed architecture documented | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | Owner review of remaining provisional choices and completion of B-01 |
+| P01-01 | tools/bootstrap.py | Safe generation tested with synthetic process only; real Flutter create not executed | Initializer staged; no generated Flutter project or app ID validated | 4bcee8acffa04cdaba366441e1d929e9b2b7cd25 | B-01; honor P00 phase gate before P01 build and dependencies |
 
 ## Definition of done
 
