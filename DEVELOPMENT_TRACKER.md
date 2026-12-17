@@ -100,7 +100,7 @@ Every row additionally requires applicable validation, persistence, offline oper
 | P04-01 | Implement notification scheduler with stable IDs | P01, P02, P03 | Implement notification scheduler with stable IDs completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
 | P04-02 | Reconcile reboot timezone and permission changes | P01, P02, P03 | Reconcile reboot timezone and permission changes completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
 | P04-03 | Test quiet hours and notification cancellation | P01, P02, P03 | Test quiet hours and notification cancellation completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
-| LOS-F02-01 | Task CRUD and duplicate. | P01, P02, P03 | Demonstrate Task CRUD and duplicate with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-01 | Task CRUD and duplicate. | P01, P02, P03 | Demonstrate Task CRUD and duplicate with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F02-02 | day/week/month calendar. | P01, P02, P03 | Demonstrate day/week/month calendar with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-03 | priorities. | P01, P02, P03 | Demonstrate priorities with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-04 | subtasks. | P01, P02, P03 | Demonstrate subtasks with real records or platform behavior; verify module gate below | PENDING | P1 |
@@ -124,7 +124,7 @@ Every row additionally requires applicable validation, persistence, offline oper
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| LOS-F03-01 | Custom habits. | P01, P02, P03 | Demonstrate Custom habits with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-01 | Custom habits. | P01, P02, P03 | Demonstrate Custom habits with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-02 | templates. | P01, P02, P03 | Demonstrate templates with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-03 | custom frequency. | P01, P02, P03 | Demonstrate custom frequency with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-04 | positive/reduction habits. | P01, P02, P03 | Demonstrate positive/reduction habits with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
@@ -619,3 +619,9 @@ Owner directed source implementation to continue while Android verification is d
 - F02-05: bounded pure daily/weekly/monthly recurrence, Monday-anchored weekly intervals, local day keys stable across revisions. Missing monthly days are skipped. No repository insert or revision handling yet.
 - F03-03/04/05/06/08/12: binary and integer threshold rules (positive and reduction), schedule-aware current/longest streak and completion-rate reducer. Rest dates are neutral; absent numeric logs are never treated as zero; elapsed-date rules are supplied per revision by future repository wiring. Incomplete current day is reported separately from elapsed misses.
 - These engines are not yet called by the app. Private record storage, editable UI, first activity, reminders and Android verification remain pending. No tests, APK or CI run in this batch.
+
+## P04/P05 source batch — encrypted title persistence (2026-12-18 IST)
+
+- F02-01/F03-01: source adapter to create, read and rename task/habit titles in the existing tables using authenticated record envelopes, fixed table/record/field identities, session-lease checks, and compare-and-swap updates. Rejects duplicate IDs, stale edits and invalid or unsupported stored payloads; it cannot initialize a key.
+- Not exposed to app routes or providers. Production lease implementation, schedule/log transactions, editor wiring, delete/duplicate/archive and recovery are pending. No schema/package changes, plaintext fallback or automatic activation.
+- Source whitespace reviewed. No runtime tests, Android build, APK or CI executed.
