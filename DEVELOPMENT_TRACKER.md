@@ -4,7 +4,7 @@ Version: 1.2 | Baseline: LifeOS_PRD.md v1.0 | Repository: https://github.com/gau
 
 PRD SHA-256: `e7b8ebf6f97af4aa5f8ecf41fea128a6a2eef81683416e3982c67ca2c1ddbce2`
 
-LOS-P00 remains IN_PROGRESS (SDK/approval gate open). At owner direction, LOS-P01 source implementation is IN_PROGRESS. Flutter source, candidate dependency pins, Drift database, repository contracts, native record security, backup/permission contracts and host tests are present. Generated native shell, Drift output, resolved dependency lockfile and application/device verification remain BLOCKED. No CI, deployment or publication authorized.
+LOS-P00 and LOS-P01 remain IN_PROGRESS. The generated Android project, resolved dependency lockfile and generated Drift source are present; B-03 is resolved. At the audited main commit `37dc16a`, 39 Python host checks passed. Android acceptance remains blocked: B-04 requires the licensed Android SDK toolchain to produce a debug APK; B-05 requires a fresh disposable emulator for runtime and Keystore verification. P02 remains gated on P01B-08. No CI, deployment or publication authorized.
 
 ## Workflow
 

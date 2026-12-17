@@ -4,7 +4,7 @@ Version: 1.2 | Baseline: LifeOS_PRD.md v1.0 | Repository: https://github.com/gau
 
 PRD SHA-256: `e7b8ebf6f97af4aa5f8ecf41fea128a6a2eef81683416e3982c67ca2c1ddbce2`
 
-LOS-P00 remains IN_PROGRESS (SDK/approval gate open). At owner direction, LOS-P01 source implementation is IN_PROGRESS. Flutter source, candidate dependency pins, Drift database, repository contracts, native record security, backup/permission contracts and host tests are present. Generated native shell, Drift output, resolved dependency lockfile and application/device verification remain BLOCKED. No CI, deployment or publication authorized.
+LOS-P00 and LOS-P01 remain IN_PROGRESS. The generated Android project, resolved dependency lockfile and generated Drift source are present; B-03 is resolved. At the audited main commit `37dc16a`, 39 Python host checks passed. Android acceptance remains blocked: B-04 requires the licensed Android SDK toolchain to produce a debug APK; B-05 requires a fresh disposable emulator for runtime and Keystore verification. P02 remains gated on P01B-08. No CI, deployment or publication authorized.
 
 ## Workflow
 
@@ -541,7 +541,7 @@ The evidence below concerns documents or tooling only; no app runtime or securit
 
 ## LOS-P01 individual progress register — 2026-12-17
 
-Source work was explicitly requested despite B-01. The phase is not verified. See [P01 implementation notes](docs/P01_IMPLEMENTATION.md). The P01 source commit is c174d96c9aba3d380e47cc8fe7e38cf66db2cb20; this evidence-only update records the immutable source commit.
+Source work was explicitly requested despite B-01. The phase is not verified. See [P01 implementation notes](P01_IMPLEMENTATION.md). The P01 source commit is c174d96c9aba3d380e47cc8fe7e38cf66db2cb20; this evidence-only update records the immutable source commit.
 
 | Task | Changed files | Verification command / method | Actual result | Commit | Blocker / remaining work |
 |---|---|---|---|---|---|
@@ -560,7 +560,7 @@ Source work was explicitly requested despite B-01. The phase is not verified. Se
 
 ## LOS-P01 verification follow-up — 2026-12-17
 
-Verification changeset: `ba836a02a2307e5922454bd62420ae75bc717def`. The earlier source-only register is historical. See [actual verification evidence](docs/P01_VERIFICATION.md). The SDK and Gradle wrapper were installed and executed, Android source was materialized, dependencies resolved and locked, and Drift source generated. Verification scope remains host-only unless otherwise specified.
+Verification changeset: `ba836a02a2307e5922454bd62420ae75bc717def`. The earlier source-only register is historical. See [actual verification evidence](P01_VERIFICATION.md). The SDK and Gradle wrapper were installed and executed, Android source was materialized, dependencies resolved and locked, and Drift source generated. Verification scope remains host-only unless otherwise specified.
 
 | Task | Latest evidence | Result / remaining work |
 |---|---|---|
@@ -580,7 +580,7 @@ Verification changeset: `ba836a02a2307e5922454bd62420ae75bc717def`. The earlier 
 
 ## LOS-P01B Android acceptance follow-up — 2026-12-17
 
-Baseline commit `2effb7126242b62d21d79912fd448d4722497ffd`. See [P01B evidence and device instructions](docs/P01B_ANDROID_ACCEPTANCE.md). P01 source/host status remains 5 verified, 4 implemented, 1 blocked; no app APK or runtime acceptance yet.
+Baseline commit `2effb7126242b62d21d79912fd448d4722497ffd`. See [P01B evidence and device instructions](P01B_ANDROID_ACCEPTANCE.md). P01 source/host status remains 5 verified, 4 implemented, 1 blocked; no app APK or runtime acceptance yet.
 
 | Task | Actual result / acceptance gate | Status |
 |---|---|---|
@@ -610,7 +610,7 @@ Complete remaining P01B verification: the JVM proxy and JDK blockers are resolve
 
 Planning snapshot: 17 December 2026 (IST) | Branch: `development/lifeos-foundation` | [Source commit](https://github.com/gauravprajapat-23/LifeOS/commit/c1c0148880dbfa04cd55a87febd7ea9bd7ebbd2e).
 
-The text above is the exact repository tracker, including historical entries. The latest P01B follow-up supersedes stale introductory statements about missing generated shell, lockfile and codegen. No status changed during documentation preparation. Counts below include main task rows, support module rows, QA gates and P01B follow-ups (distinct IDs; not independent effort units).
+The tracker above preserves historical evidence. The introduction reflects the latest P01B follow-up, which resolves the earlier missing shell, lockfile and codegen blocker. No status changed during documentation preparation. Counts below include main task rows, support module rows, QA gates and P01B follow-ups (distinct IDs; not independent effort units).
 
 | Status | Count |
 | --- | --- |
