@@ -112,7 +112,7 @@ Every row additionally requires applicable validation, persistence, offline oper
 | LOS-F02-10 | snooze/reschedule. | P01, P02, P03 | Demonstrate snooze/reschedule with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-11 | notes/attachments. | P01, P02, P03 | Demonstrate notes/attachments with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-12 | search/filter/sort. | P01, P02, P03 | Demonstrate search/filter/sort with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F02-13 | completion history. | P01, P02, P03 | Demonstrate completion history with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-13 | completion history. | P01, P02, P03 | Demonstrate completion history with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F02-14 | reports. | P01, P02, P03 | Demonstrate reports with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-15 | drag scheduling. | P01, P02, P03 | Demonstrate drag scheduling with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-16 | optional device calendar. | P01, P02, P03 | Demonstrate optional device calendar with real records or platform behavior; verify module gate below | PENDING | P2 |
@@ -652,3 +652,10 @@ Owner directed source implementation to continue while Android verification is d
 | Editor / F02-01, F03-01 | Source-only task/habit title form with guarded read/save, save retry, conflict message and draft clearing on lock. | Private route/provider composition and full task/habit fields. |
 
 Status: source in progress only. Private screens are not routable; no bypass, fake authenticator, generated key or plaintext fallbacks. Android acceptance, tests, APK and CI were not run per current instruction.
+
+## Parallel source batch — completion, Habit revisions and Android auth port
+
+- F02-13: read existing occurrences and explicitly mark complete/reopen; encrypted v2 status/revision, v1 pending compatibility and stale-write guard. Older development builds cannot read new occurrence v2 records, and this storage must remain unreachable until verified.
+- F03-03: guarded encrypted Habit schedule edits, append-only revisions with expected-head checking; reject changes that would rewrite logged dates.
+- F19: Android 11+ system BiometricPrompt bridge and Dart adapter source; fail closed below API 30, during backgrounding, or when permission is missing. No manifest/feature activation; integration and device verification remain open.
+- Source integration only. Android/device tests, APK, CI, app route exposure and main changes were not performed.

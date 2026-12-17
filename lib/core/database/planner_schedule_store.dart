@@ -20,12 +20,23 @@ final class PlannerScheduleConflict implements Exception {
 }
 
 final class PlannerOccurrence {
-  const PlannerOccurrence(this.id, this.taskId, this.revisionId, this.day);
+  const PlannerOccurrence(
+    this.id,
+    this.taskId,
+    this.revisionId,
+    this.day, {
+    this.stateRevision = 0,
+    this.completedAtMs,
+  });
 
   final RecordId id;
   final RecordId taskId;
   final RecordId revisionId;
   final LocalDay day;
+  final int stateRevision;
+  final int? completedAtMs;
+
+  bool get isCompleted => completedAtMs != null;
 }
 
 /// Date-only recurrence persistence. No OS alarms, no key initialization, no
@@ -193,7 +204,97 @@ final class PlannerScheduleStore {
     });
   });
 
+  /// Read a materialized occurrence without creating one.
+  Future<PlannerOccurrence?> readOccurrence(
+    PrivateAccessLease lease, {
+    required RecordId taskId,
+    required LocalDay day,
+  }) => _guarded(lease, () async {
+    _identity('tasks', taskId);
+    return _existing(lease, taskId, day, plannerOccurrenceKey(day));
+  });
+
+  /// Complete or reopen an existing occurrence without touching its schedule.
+  /// A stale state revision cannot overwrite a newer change. Retrying the
+  /// requested state at the current revision is a no-op.
+  Future<PlannerOccurrence> setOccurrenceCompleted(
+    PrivateAccessLease lease, {
+    required RecordId taskId,
+    required RecordId occurrenceId,
+    required LocalDay day,
+    required int expectedStateRevision,
+    required bool completed,
+  }) => _guarded(lease, () async {
+    _identity('tasks', taskId);
+    _identity(_occurrenceTable, occurrenceId);
+    if (expectedStateRevision < 0 || expectedStateRevision > 1000000000) {
+      throw const RedactedFailure(FailureCode.invalidInput);
+    }
+    final key = plannerOccurrenceKey(day);
+    return _db.transaction(() async {
+      lease.requireActive();
+      final existing = await _readStoredOccurrence(lease, taskId, day, key);
+      if (existing == null) throw const PlannerScheduleConflict();
+      final current = existing.occurrence;
+      if (current.id != occurrenceId ||
+          current.stateRevision != expectedStateRevision) {
+        throw const PlannerScheduleConflict();
+      }
+      if (current.isCompleted == completed) return current;
+      if (current.stateRevision >= 1000000000) {
+        throw const PlannerScheduleConflict();
+      }
+      final nextRevision = current.stateRevision + 1;
+      final stamp = _clock().millisecondsSinceEpoch;
+      if (stamp < 0) throw const RedactedFailure(FailureCode.invalidInput);
+      final completedAt = completed ? stamp : null;
+      final encrypted = await _seal(lease, _occurrenceTable, occurrenceId, {
+        'v': 2,
+        'task': taskId.value,
+        'revision': current.revisionId.value,
+        'date': day.iso8601,
+        'key': key,
+        'stateRevision': nextRevision,
+        'completedAtMs': completedAt,
+      });
+      lease.requireActive();
+      final count = await _db.customUpdate(
+        'UPDATE task_occurrences SET encrypted_payload = ?, updated_at_ms = ? '
+        'WHERE id = ? AND task_id = ? AND occurrence_key = ? '
+        'AND encrypted_payload = ?',
+        variables: [
+          Variable<Uint8List>(encrypted),
+          Variable<int>(stamp),
+          Variable<String>(occurrenceId.value),
+          Variable<String>(taskId.value),
+          Variable<String>(key),
+          Variable<Uint8List>(existing.envelope),
+        ],
+        updates: {_db.taskOccurrences},
+        updateKind: UpdateKind.update,
+      );
+      lease.requireActive();
+      if (count != 1) throw const PlannerScheduleConflict();
+      return PlannerOccurrence(
+        occurrenceId,
+        taskId,
+        current.revisionId,
+        day,
+        stateRevision: nextRevision,
+        completedAtMs: completedAt,
+      );
+    });
+  });
+
   Future<PlannerOccurrence?> _existing(
+    PrivateAccessLease lease,
+    RecordId taskId,
+    LocalDay day,
+    String key,
+  ) async => (await _readStoredOccurrence(lease, taskId, day, key))?.occurrence;
+
+  Future<({PlannerOccurrence occurrence, Uint8List envelope})?>
+      _readStoredOccurrence(
     PrivateAccessLease lease,
     RecordId taskId,
     LocalDay day,
@@ -209,15 +310,45 @@ final class PlannerScheduleStore {
     final id = RecordId(row.read<String>('id'));
     final revisionId = RecordId(row.read<String>('schedule_revision_id'));
     final data = await _open(lease, _occurrenceTable, id, row);
-    if (data.length != 5 ||
-        data['task'] != taskId.value ||
+    if (data['task'] != taskId.value ||
         data['revision'] != revisionId.value ||
         data['date'] != day.iso8601 ||
         row.read<String>('local_date') != day.iso8601 ||
         data['key'] != key) {
       throw const RedactedFailure(FailureCode.corruptData);
     }
-    return PlannerOccurrence(id, taskId, revisionId, day);
+    final v = data['v'];
+    final int stateRevision;
+    final int? completedAt;
+    if (v == 1 && data.length == 5) {
+      stateRevision = 0;
+      completedAt = null;
+    } else if (v == 2 &&
+        data.length == 7 &&
+        data['stateRevision'] is int &&
+        data.containsKey('completedAtMs')) {
+      stateRevision = data['stateRevision'] as int;
+      final stamp = data['completedAtMs'];
+      if (stateRevision < 1 ||
+          stateRevision > 1000000000 ||
+          (stamp != null && (stamp is! int || stamp < 0))) {
+        throw const RedactedFailure(FailureCode.corruptData);
+      }
+      completedAt = stamp as int?;
+    } else {
+      throw const RedactedFailure(FailureCode.corruptData);
+    }
+    return (
+      occurrence: PlannerOccurrence(
+        id,
+        taskId,
+        revisionId,
+        day,
+        stateRevision: stateRevision,
+        completedAtMs: completedAt,
+      ),
+      envelope: row.read<Uint8List>('encrypted_payload'),
+    );
   }
 
   Future<ScheduledDays> _checkedRule(
@@ -300,7 +431,10 @@ final class PlannerScheduleStore {
       lease.requireActive();
       try {
         final data = jsonDecode(utf8.decode(clear));
-        if (data is! Map<String, dynamic> || data['v'] is! int || data['v'] != 1) {
+        if (data is! Map<String, dynamic> ||
+            data['v'] is! int ||
+            (data['v'] != 1 &&
+                !(namespace == _occurrenceTable && data['v'] == 2))) {
           throw const FormatException('Invalid planner record');
         }
         return data;
