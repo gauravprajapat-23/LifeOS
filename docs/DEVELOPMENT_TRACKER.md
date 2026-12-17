@@ -641,3 +641,14 @@ Owner directed source implementation to continue while Android verification is d
 - F02-01/F03-01: source adapter to create, read and rename task/habit titles in the existing tables using authenticated record envelopes, fixed table/record/field identities, session-lease checks, and compare-and-swap updates. Rejects duplicate IDs, stale edits and invalid or unsupported stored payloads; it cannot initialize a key.
 - Not exposed to app routes or providers. Production lease implementation, schedule/log transactions, editor wiring, delete/duplicate/archive and recovery are pending. No schema/package changes, plaintext fallback or automatic activation.
 - Source whitespace reviewed. No runtime tests, Android build, APK or CI executed.
+
+## Parallel source batch — app lock, Planner, Habits and editor (2026-12-18 IST)
+
+| Track | Source delivered | What still gates completion |
+| --- | --- | --- |
+| App lock / F19 | Generation-scoped leases, timeout, lifecycle revocation, stale prompt rejection and records/vault separation. | Real OS authenticator, screen/recents protection and acceptance. |
+| Planner / F02-05 | Authenticated append-only schedule revisions and repeatable single-day occurrence insertion. | Reconciliation, editor wiring and reminders. |
+| Habits / F03-05/06/12 | Encrypted observations, immutable original revision reads, v1 schedule payload codec. | Schedule revision writer, corrections and screens. |
+| Editor / F02-01, F03-01 | Source-only task/habit title form with guarded read/save, save retry, conflict message and draft clearing on lock. | Private route/provider composition and full task/habit fields. |
+
+Status: source in progress only. Private screens are not routable; no bypass, fake authenticator, generated key or plaintext fallbacks. Android acceptance, tests, APK and CI were not run per current instruction.
