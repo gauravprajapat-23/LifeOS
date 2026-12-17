@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Run real integration tests only on a verified, disposable Android emulator.
+
+Never clears data, uninstalls an app, resets keys, or selects a device implicitly.
+The test installation intentionally remains on the emulator after the suite.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from typing import Callable
+
+PACKAGE = 'com.gauravprajapat.lifeos'
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AcceptanceBlocked(Exception):
+    pass
+
+
+def preflight(serial: str, run: Callable[[list[str]], str]) -> None:
+    if not re.fullmatch(r'emulator-[0-9]+', serial):
+        raise AcceptanceBlocked('Only an explicitly selected emulator is supported.')
+    if run(['get-state']).strip() != 'device':
+        raise AcceptanceBlocked('Emulator is not connected and ready.')
+    if (run(['shell', 'getprop', 'ro.kernel.qemu']).strip() != '1'
+            and run(['shell', 'getprop', 'ro.boot.qemu']).strip() != '1'):
+        raise AcceptanceBlocked('Android did not identify itself as an emulator.')
+    if run(['shell', 'getprop', 'sys.boot_completed']).strip() != '1':
+        raise AcceptanceBlocked('Emulator boot has not completed.')
+    users = re.findall(r'UserInfo\{(\d+):', run(['shell', 'pm', 'list', 'users']))
+    if users != ['0']:
+        raise AcceptanceBlocked('Require a single-user disposable emulator (user 0).')
+    current = run(['shell', 'am', 'get-current-user']).strip()
+    if current != '0':
+        raise AcceptanceBlocked('Emulator is not running its primary user.')
+    # -u includes uninstalled packages that retained their data. Refuse even
+    # if installed state is false; never replace or clear a prior generation.
+    packages = run(['shell', 'pm', 'list', 'packages', '-u', '--user', '0', PACKAGE])
+    if packages.strip():
+        raise AcceptanceBlocked('Package or retained package data exists; select a new emulator.')
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--device', required=True, help='Explicit disposable emulator serial')
+    parser.add_argument('--disposable-emulator', action='store_true', required=True,
+                        help='Confirm this emulator contains no user data and may receive synthetic test records')
+    args = parser.parse_args()
+    sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
+    adb = shutil.which('adb') or (str(Path(sdk) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')) if sdk else None)
+    flutter = shutil.which('flutter')
+    if not adb or not Path(adb).is_file() or not flutter:
+        print('BLOCKED: Android platform tools or Flutter missing.', file=sys.stderr)
+        return 2
+
+    def run(command: list[str]) -> str:
+        try:
+            result = subprocess.run([adb, '-s', args.device, *command],
+                                    check=True, capture_output=True, text=True, timeout=15)
+        except (OSError, subprocess.SubprocessError):
+            raise AcceptanceBlocked('ADB preflight command failed.') from None
+        if result.stderr.strip():
+            raise AcceptanceBlocked('ADB reported an unexpected diagnostic.')
+        return result.stdout
+
+    try:
+        preflight(args.device, run)
+    except AcceptanceBlocked as exc:
+        print(f'BLOCKED: {exc}', file=sys.stderr)
+        return 2
+    print('Disposable emulator preflight passed; no existing LifeOS package found.', flush=True)
+    return subprocess.run([flutter, 'test', '--no-pub', '--reporter', 'expanded',
+                           '--dart-define=LIFEOS_DISPOSABLE_TEST_DEVICE=true',
+                           '-d', args.device, 'integration_test/foundation_android_test.dart'],
+                          cwd=ROOT).returncode
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

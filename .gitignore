@@ -1,0 +1,48 @@
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+**/doc/api/
+# Keep pubspec.lock for the application and the Gradle wrapper files.
+# Android / native
+**/.gradle/
+**/.cxx/
+**/local.properties
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+**/google-services.json
+**/GoogleService-Info.plist
+**/Generated.xcconfig
+**/flutter_export_environment.sh
+# Local secrets/config and IDE state
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+__pycache__/
+.pytest_cache/
+*.pyc
+# Build outputs and private runtime artifacts
+*.apk
+*.aab
+*.ipa
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.lifeosbackup
+*.log
