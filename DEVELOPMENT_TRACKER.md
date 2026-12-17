@@ -18,8 +18,8 @@ Status: PENDING → IN_PROGRESS → IMPLEMENTED → VERIFIED. FAILED denotes an 
 | LOS-P01 | Flutter and database | P00 | Local build, migration and encryption foundation | IN_PROGRESS |
 | LOS-P02 | Design system | P01 | Accessible reusable components | IN_PROGRESS |
 | LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | IN_PROGRESS |
-| LOS-P04 | Planner/reminders | P01, P02, P03 | Persistent tasks and reliable scheduling | PENDING |
-| LOS-P05 | Habits | P01, P02, P03 | Schedule-aware streaks | PENDING |
+| LOS-P04 | Planner/reminders | P01, P02, P03 | Persistent tasks and reliable scheduling | IN_PROGRESS |
+| LOS-P05 | Habits | P01, P02, P03 | Schedule-aware streaks | IN_PROGRESS |
 | LOS-P06 | Dashboard | P04, P05 | Reactive core dashboard; later cards gated by their modules | PENDING |
 | LOS-P07 | Diary/mood | P01, P02, P03 | Private encrypted journal | PENDING |
 | LOS-P08 | Finance | P01, P02, P03 | Exact financial arithmetic | PENDING |
@@ -104,7 +104,7 @@ Every row additionally requires applicable validation, persistence, offline oper
 | LOS-F02-02 | day/week/month calendar. | P01, P02, P03 | Demonstrate day/week/month calendar with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-03 | priorities. | P01, P02, P03 | Demonstrate priorities with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-04 | subtasks. | P01, P02, P03 | Demonstrate subtasks with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F02-05 | recurrence. | P01, P02, P03 | Demonstrate recurrence with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-05 | recurrence. | P01, P02, P03 | Demonstrate recurrence with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F02-06 | categories/tags/colors. | P01, P02, P03 | Demonstrate categories/tags/colors with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-07 | due dates. | P01, P02, P03 | Demonstrate due dates with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-08 | local notifications. | P01, P02, P03 | Demonstrate local notifications with real records or platform behavior; verify module gate below | PENDING | P1 |
@@ -126,16 +126,16 @@ Every row additionally requires applicable validation, persistence, offline oper
 |---|---|---|---|---|---|
 | LOS-F03-01 | Custom habits. | P01, P02, P03 | Demonstrate Custom habits with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-02 | templates. | P01, P02, P03 | Demonstrate templates with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-03 | custom frequency. | P01, P02, P03 | Demonstrate custom frequency with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-04 | positive/reduction habits. | P01, P02, P03 | Demonstrate positive/reduction habits with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-05 | numeric and binary tracking. | P01, P02, P03 | Demonstrate numeric and binary tracking with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-06 | current/longest streak. | P01, P02, P03 | Demonstrate current/longest streak with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-03 | custom frequency. | P01, P02, P03 | Demonstrate custom frequency with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F03-04 | positive/reduction habits. | P01, P02, P03 | Demonstrate positive/reduction habits with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F03-05 | numeric and binary tracking. | P01, P02, P03 | Demonstrate numeric and binary tracking with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F03-06 | current/longest streak. | P01, P02, P03 | Demonstrate current/longest streak with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-07 | heatmap. | P01, P02, P03 | Demonstrate heatmap with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-08 | completion rate. | P01, P02, P03 | Demonstrate completion rate with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-08 | completion rate. | P01, P02, P03 | Demonstrate completion rate with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-09 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-10 | badges. | P01, P02, P03 | Demonstrate badges with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-11 | pause/archive. | P01, P02, P03 | Demonstrate pause/archive with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-12 | rest days. | P01, P02, P03 | Demonstrate rest days with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-12 | rest days. | P01, P02, P03 | Demonstrate rest days with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-13 | monthly reports. | P01, P02, P03 | Demonstrate monthly reports with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-14 | recovery suggestions. | P01, P02, P03 | Demonstrate recovery suggestions with real records or platform behavior; verify module gate below | PENDING | P1 |
 
@@ -613,3 +613,9 @@ Owner directed source implementation to continue while Android verification is d
 - P03-01/04: skippable setup and settings, persisted presentation and module preferences using the existing Drift repository; setup provides optional-permission education without requesting permissions. English/Hindi setup copy present; full localization and accessibility remain open.
 - P03-02/03: saved setup progress and return navigation are wired. Real first task/habit, product navigation shell and device/deep-link acceptance remain pending. No private module routes, ad or billing SDK, backend or schema changes.
 - Source diff reviewed/whitespace checked. Flutter analysis, widget suite, Android runs, debug APK and CI not run during this development-only batch.
+
+## P04/P05 source batch — local-day recurrence and habit progress (2026-12-18 IST)
+
+- F02-05: bounded pure daily/weekly/monthly recurrence, Monday-anchored weekly intervals, local day keys stable across revisions. Missing monthly days are skipped. No repository insert or revision handling yet.
+- F03-03/04/05/06/08/12: binary and integer threshold rules (positive and reduction), schedule-aware current/longest streak and completion-rate reducer. Rest dates are neutral; absent numeric logs are never treated as zero; elapsed-date rules are supplied per revision by future repository wiring. Incomplete current day is reported separately from elapsed misses.
+- These engines are not yet called by the app. Private record storage, editable UI, first activity, reminders and Android verification remain pending. No tests, APK or CI run in this batch.
