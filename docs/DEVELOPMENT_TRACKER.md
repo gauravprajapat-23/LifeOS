@@ -690,3 +690,11 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - F02-01/F02-05: staged create-only repeating-task form validates local dates and daily/weekly/monthly intervals. It submits the task and first schedule in one transaction and clears the form on lock. Existing task editing, Habit form and route integration remain separate.
 - F09-04/F09-06/F09-07: domain source converts exact integer mL/litres and derives bounded local-day totals from actual logs, with optional user-set goals and no recommended intake. Storage, history UI, reminders and Android acceptance remain pending.
 - Reminder delivery is still inactive: current schema has no durable command/ownership journal, so this batch does not repurpose encrypted reminder payloads or add an unverified migration. No routes enabled, tests/build/APK/CI run or main changed.
+
+
+## P05/P09/P11 source batch — secure quick logging, Water storage and numeric goals
+
+- F03-05/F03-12: staged Habit quick-log action locks each attempt to the original authenticated effective schedule revision and protects the save with an outer write transaction. Blank is not zero. Conflict, lease loss or uncertain outcome requires reopening rather than replay. No Habit form or route connected.
+- F09-02/F09-06: staged Water storage encrypts amount and original local date in the existing table, authenticates bounded pages, and supports exact same-ID retries only when saved values match. Opaque ID pages are not chronological history; full historical summaries, edits, goals and UI remain open.
+- F06-03/F06-05: exact manual numeric-goal projection totals actual committed entries with stable source deduplication and inclusive local deadlines. No synthetic progress, currency mixing, persisted goals, savings linkage or UI.
+- No release paths, schema, permissions or private routes enabled. Source reviewed; no Flutter/Android tests, APK, Actions or main changes.
