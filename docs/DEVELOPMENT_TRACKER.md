@@ -20,7 +20,7 @@ Status: PENDING → IN_PROGRESS → IMPLEMENTED → VERIFIED. FAILED denotes an 
 | LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | IN_PROGRESS |
 | LOS-P04 | Planner/reminders | P01, P02, P03 | Persistent tasks and reliable scheduling | IN_PROGRESS |
 | LOS-P05 | Habits | P01, P02, P03 | Schedule-aware streaks | IN_PROGRESS |
-| LOS-P06 | Dashboard | P04, P05 | Reactive core dashboard; later cards gated by their modules | PENDING |
+| LOS-P06 | Dashboard | P04, P05 | Reactive core dashboard; later cards gated by their modules | IN_PROGRESS |
 | LOS-P07 | Diary/mood | P01, P02, P03 | Private encrypted journal | PENDING |
 | LOS-P08 | Finance | P01, P02, P03 | Exact financial arithmetic | PENDING |
 | LOS-P09 | Goals/events | P04, P05, P08 | Linked progress and annual reminders | PENDING |
@@ -97,8 +97,8 @@ Every row additionally requires applicable validation, persistence, offline oper
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| P04-01 | Implement notification scheduler with stable IDs | P01, P02, P03 | Implement notification scheduler with stable IDs completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
-| P04-02 | Reconcile reboot timezone and permission changes | P01, P02, P03 | Reconcile reboot timezone and permission changes completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
+| P04-01 | Implement notification scheduler with stable IDs | P01, P02, P03 | Implement notification scheduler with stable IDs completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | IN_PROGRESS | P1 |
+| P04-02 | Reconcile reboot timezone and permission changes | P01, P02, P03 | Reconcile reboot timezone and permission changes completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | IN_PROGRESS | P1 |
 | P04-03 | Test quiet hours and notification cancellation | P01, P02, P03 | Test quiet hours and notification cancellation completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
 | LOS-F02-01 | Task CRUD and duplicate. | P01, P02, P03 | Demonstrate Task CRUD and duplicate with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F02-02 | day/week/month calendar. | P01, P02, P03 | Demonstrate day/week/month calendar with real records or platform behavior; verify module gate below | PENDING | P1 |
@@ -150,8 +150,8 @@ Every row additionally requires applicable validation, persistence, offline oper
 | P06-02 | Gate unavailable modules without fake data | P04, P05 | Gate unavailable modules without fake data completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING | P1 |
 | P06-03 | Integrate remaining cards as their dependencies complete | P04, P05 | Integrate remaining cards as their dependencies complete completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING | P1 |
 | LOS-F01-01 | Greeting/date. | P04, P05 | Demonstrate Greeting/date with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F01-02 | task summary. | P04, P05 | Demonstrate task summary with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F01-03 | habit summary. | P04, P05 | Demonstrate habit summary with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-02 | task summary. | P04, P05 | Demonstrate task summary with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F01-03 | habit summary. | P04, P05 | Demonstrate habit summary with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F01-04 | life score. | P04, P05; integration P12 | Demonstrate life score with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F01-05 | water/sleep summary. | P04, P05; integration P11 | Demonstrate water/sleep summary with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F01-06 | expense/budget summary. | P04, P05; integration P08 | Demonstrate expense/budget summary with real records or platform behavior; verify module gate below | PENDING | P1 |
@@ -659,3 +659,10 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - F03-03: guarded encrypted Habit schedule edits, append-only revisions with expected-head checking; reject changes that would rewrite logged dates.
 - F19: Android 11+ system BiometricPrompt bridge and Dart adapter source; fail closed below API 30, during backgrounding, or when permission is missing. No manifest/feature activation; integration and device verification remain open.
 - Source integration only. Android/device tests, APK, CI, app route exposure and main changes were not performed.
+
+## P04–P06 parallel source batch — atomic creation, reminder rules, and daily summaries
+
+- F02-01/F03-01: source use case saves a private task/habit title and its first encrypted schedule revision in one shared Drift transaction. The caller must retain opaque IDs and reconcile if commit status is unknown or a session locked immediately after commit. Editors and routes are not wired.
+- P04-01/P04-02: pure reminder reconciliation with stable Android IDs, a generation fence, duplicate-safe commands, exact-to-inexact fallback, and quiet hours spanning midnight. No notification content, durable command worker, permission UI, reboot/timezone listeners or native alarms yet. P04-03 stays pending because no tests were run.
+- F01-02/F01-03: core daily Planner/Habit projections require a complete authenticated input snapshot; duplicates and wrong dates fail closed. Missing observations are not assumed to be zero. Database summary ports and cards remain unwired.
+- Source-only work; no schema, route or permission changes. No Flutter/Android testing, APK, CI, publishing or main changes.
