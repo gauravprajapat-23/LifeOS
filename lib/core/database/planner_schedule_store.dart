@@ -12,6 +12,8 @@ import '../security/record_identity.dart';
 import 'app_database.dart';
 import 'encrypted_title_store.dart';
 
+part 'planner_due_day.dart';
+
 final class PlannerScheduleConflict implements Exception {
   const PlannerScheduleConflict();
 

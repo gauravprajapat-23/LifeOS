@@ -658,3 +658,11 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - F01-03/F01-12: encrypted Habit summary reader uses a bounded consistent day snapshot and the original schedule revision for recorded observations. Missing observations are not zero; coverage overflow is unavailable, not a partial total. Planner summary enumeration and dashboard providers/cards remain open.
 - F19: staged composition requires a live system-auth session and an existing ready Keystore before granting a record lease. Vault authentication is separate and cannot issue a data lease. Nothing is registered in startup, native app, or router.
 - Source-only batch. No Flutter or Android verification, APK, CI, main changes or private data routes. All Android/security acceptance gates remain open.
+
+
+## P04–P06 source batch — Planner day reads, editor actions and reminder commands
+
+- F01-02/F01-12: authenticated Planner day queries count due recurrences even before a pending occurrence is materialized. Past-day outstanding counts are for that date, not all-history. Coverage overflow or bad data makes the result unavailable; dashboard cards, local-date rollover and Android acceptance remain open.
+- F02-01/F03-01: an inactive Task/Habit editor controller submits immutable drafts using the encrypted create/edit operations and original lease. Duplicate taps are blocked and conflict or uncertain commit requires reload. Forms, routes and end-to-end behavior remain unwired.
+- P04-01/P04-02: source-only reminder command runner uses a required journal port before OS mutations, checks generation/epoch and retains ambiguous ID ownership for recovery. Concrete journal, Android alarm driver, permissions, startup/reboot recovery and tests remain open.
+- Source and branch diff reviewed. No app routes enabled, schema changed, Flutter/Android tests run, APK built or GitHub Actions triggered. Main unmodified; acceptance statuses stay pending.
