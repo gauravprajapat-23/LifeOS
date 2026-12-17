@@ -666,3 +666,11 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - F02-01/F03-01: an inactive Task/Habit editor controller submits immutable drafts using the encrypted create/edit operations and original lease. Duplicate taps are blocked and conflict or uncertain commit requires reload. Forms, routes and end-to-end behavior remain unwired.
 - P04-01/P04-02: source-only reminder command runner uses a required journal port before OS mutations, checks generation/epoch and retains ambiguous ID ownership for recovery. Concrete journal, Android alarm driver, permissions, startup/reboot recovery and tests remain open.
 - Source and branch diff reviewed. No app routes enabled, schema changed, Flutter/Android tests run, APK built or GitHub Actions triggered. Main unmodified; acceptance statuses stay pending.
+
+
+## P04/P06/P11 source batch — private dashboard, recurring task form and Water totals
+
+- F01-01/02/03/12: staged Today screen binds the existing Planner/Habit readers to the approved private-access runtime, clears counts on lock, backgrounding or date rollover, and displays loading/unavailable distinctly from a real zero. Not attached to navigation or an active provider.
+- F02-01/F02-05: staged create-only repeating-task form validates local dates and daily/weekly/monthly intervals. It submits the task and first schedule in one transaction and clears the form on lock. Existing task editing, Habit form and route integration remain separate.
+- F09-04/F09-06/F09-07: domain source converts exact integer mL/litres and derives bounded local-day totals from actual logs, with optional user-set goals and no recommended intake. Storage, history UI, reminders and Android acceptance remain pending.
+- Reminder delivery is still inactive: current schema has no durable command/ownership journal, so this batch does not repurpose encrypted reminder payloads or add an unverified migration. No routes enabled, tests/build/APK/CI run or main changed.
