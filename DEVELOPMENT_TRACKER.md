@@ -650,3 +650,11 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - P04-01/P04-02: pure reminder reconciliation with stable Android IDs, a generation fence, duplicate-safe commands, exact-to-inexact fallback, and quiet hours spanning midnight. No notification content, durable command worker, permission UI, reboot/timezone listeners or native alarms yet. P04-03 stays pending because no tests were run.
 - F01-02/F01-03: core daily Planner/Habit projections require a complete authenticated input snapshot; duplicates and wrong dates fail closed. Missing observations are not assumed to be zero. Database summary ports and cards remain unwired.
 - Source-only work; no schema, route or permission changes. No Flutter/Android testing, APK, CI, publishing or main changes.
+
+
+## P04–P06 / F19 source batch — schedule edits, Habit dashboard reads, private access
+
+- F02-01/F02-05 and F03-01/F03-03: editing an existing schedule and optionally renaming its task or habit now share a single database transaction. Stale revisions reject the edit; an uncertain commit or lease loss requires reloading before any retry. No scheduling UI or reminder side effects are connected.
+- F01-03/F01-12: encrypted Habit summary reader uses a bounded consistent day snapshot and the original schedule revision for recorded observations. Missing observations are not zero; coverage overflow is unavailable, not a partial total. Planner summary enumeration and dashboard providers/cards remain open.
+- F19: staged composition requires a live system-auth session and an existing ready Keystore before granting a record lease. Vault authentication is separate and cannot issue a data lease. Nothing is registered in startup, native app, or router.
+- Source-only batch. No Flutter or Android verification, APK, CI, main changes or private data routes. All Android/security acceptance gates remain open.
