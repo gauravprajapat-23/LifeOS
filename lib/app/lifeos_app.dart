@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/domain/repositories.dart';
 import 'bootstrap/preferences_provider.dart';
+import 'design/lifeos_theme.dart';
 import 'navigation/app_router.dart';
 
 class LifeOsApp extends ConsumerWidget {
@@ -19,17 +20,10 @@ class LifeOsApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'LifeOS',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF315A4F)),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF315A4F),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: LifeOsTheme.light,
+      darkTheme: preferences?.theme == ThemePreference.amoled
+          ? LifeOsTheme.amoled
+          : LifeOsTheme.dark,
       themeMode: themeMode,
       routerConfig: ref.watch(routerProvider),
     );

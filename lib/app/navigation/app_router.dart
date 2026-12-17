@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/security/life_os_crypto_channel.dart';
 import '../bootstrap/database_provider.dart';
 import '../bootstrap/security_provider.dart';
+import '../bootstrap/preferences_provider.dart';
+import '../setup/setup_screen.dart';
+import '../../core/domain/repositories.dart';
 
 /// Only verified-independent informational routes are exposed in P01.
 /// Later personal-data routes must be added behind a tested session guard.
@@ -14,6 +17,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/', builder: (_, __) => const LocalStorageScreen()),
       GoRoute(path: '/privacy', builder: (_, __) => const PrivacyScreen()),
+      GoRoute(path: '/setup', builder: (_, __) => const SetupScreen()),
+      GoRoute(
+        path: '/settings',
+        builder: (_, __) => const SetupScreen(settings: true),
+      ),
     ],
     errorBuilder: (context, _) => Scaffold(
       appBar: AppBar(title: const Text('Page unavailable')),
@@ -35,6 +43,11 @@ class LocalStorageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(databaseProvider);
+    final preferences = ref.watch(appPreferencesProvider).asData?.value;
+    final setupDone = switch (preferences?.onboarding) {
+      OnboardingState.completed || OnboardingState.skipped => true,
+      _ => false,
+    };
     return Scaffold(
       appBar: AppBar(title: const Text('LifeOS')),
       body: SafeArea(
@@ -83,6 +96,11 @@ class LocalStorageScreen extends ConsumerWidget {
                 if (state.hasValue) ...[
                   const SizedBox(height: 16),
                   const _KeyStatus(),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => context.push(setupDone ? '/settings' : '/setup'),
+                    child: Text(setupDone ? 'Settings' : 'Set up LifeOS'),
+                  ),
                 ],
                 const SizedBox(height: 24),
                 OutlinedButton(

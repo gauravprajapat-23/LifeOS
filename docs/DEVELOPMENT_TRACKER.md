@@ -16,8 +16,8 @@ Status: PENDING → IN_PROGRESS → IMPLEMENTED → VERIFIED. FAILED denotes an 
 |---|---|---|---|---|
 | LOS-P00 | Product foundation | None | Approve scope and repository documentation | IN_PROGRESS |
 | LOS-P01 | Flutter and database | P00 | Local build, migration and encryption foundation | IN_PROGRESS |
-| LOS-P02 | Design system | P01 | Accessible reusable components | PENDING |
-| LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | PENDING |
+| LOS-P02 | Design system | P01 | Accessible reusable components | IN_PROGRESS |
+| LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | IN_PROGRESS |
 | LOS-P04 | Planner/reminders | P01, P02, P03 | Persistent tasks and reliable scheduling | PENDING |
 | LOS-P05 | Habits | P01, P02, P03 | Schedule-aware streaks | PENDING |
 | LOS-P06 | Dashboard | P04, P05 | Reactive core dashboard; later cards gated by their modules | PENDING |
@@ -79,19 +79,19 @@ Every row additionally requires applicable validation, persistence, offline oper
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| P02-01 | Define Material 3 tokens and themes | P01 | Define Material 3 tokens and themes completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
-| P02-02 | Build reusable buttons inputs cards dialogs and navigation | P01 | Build reusable buttons inputs cards dialogs and navigation completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
-| P02-03 | Implement empty loading error denied and recovery components | P01 | Implement empty loading error denied and recovery components completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
+| P02-01 | Define Material 3 tokens and themes | P01 | Define Material 3 tokens and themes completed with reviewable evidence; applicable phase gate: Accessible reusable components | IMPLEMENTED | P1 |
+| P02-02 | Build reusable buttons inputs cards dialogs and navigation | P01 | Build reusable buttons inputs cards dialogs and navigation completed with reviewable evidence; applicable phase gate: Accessible reusable components | IN_PROGRESS | P1 |
+| P02-03 | Implement empty loading error denied and recovery components | P01 | Implement empty loading error denied and recovery components completed with reviewable evidence; applicable phase gate: Accessible reusable components | IN_PROGRESS | P1 |
 | P02-04 | Test contrast text scaling and adaptive layouts | P01 | Test contrast text scaling and adaptive layouts completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
 
 ### LOS-P03 — Onboarding/navigation
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| P03-01 | Skippable onboarding and module selection | P01, P02 | Skippable onboarding and module selection completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
-| P03-02 | Persist preferences and first activity | P01, P02 | Persist preferences and first activity completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
-| P03-03 | Implement navigation and back behavior | P01, P02 | Implement navigation and back behavior completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
-| P03-04 | Implement settings and permission education | P01, P02 | Implement settings and permission education completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
+| P03-01 | Skippable onboarding and module selection | P01, P02 | Skippable onboarding and module selection completed with reviewable evidence; applicable phase gate: Offline first-success flow | IMPLEMENTED | P1 |
+| P03-02 | Persist preferences and first activity | P01, P02 | Persist preferences and first activity completed with reviewable evidence; applicable phase gate: Offline first-success flow | IN_PROGRESS | P1 |
+| P03-03 | Implement navigation and back behavior | P01, P02 | Implement navigation and back behavior completed with reviewable evidence; applicable phase gate: Offline first-success flow | IN_PROGRESS | P1 |
+| P03-04 | Implement settings and permission education | P01, P02 | Implement settings and permission education completed with reviewable evidence; applicable phase gate: Offline first-success flow | IMPLEMENTED | P1 |
 
 ### LOS-P04 — Planner/reminders
 
@@ -620,3 +620,12 @@ The tracker above preserves historical evidence. The introduction reflects the l
 | VERIFIED | 14 |
 
 Use [PHASE_EXECUTION_PLAN.md](PHASE_EXECUTION_PLAN.md) for refined task-level gates and [QA_TRACKER.md](QA_TRACKER.md) for executable verification scenarios. Counts are not an estimate of product completion.
+
+## P02/P03 source batch — design and offline preferences (2026-12-18 IST)
+
+Owner directed source implementation to continue while Android verification is deferred. P01B/B-04/B-05 remain open and no phase is marked verified on that basis.
+
+- P02-01: Material 3 Light/Dark/AMOLED palettes and System selection wired to persisted preferences. P02-02/03: responsive safe-area scaffold with bottom actions and shared status/notice component; complete form, dialog and navigation component coverage is pending.
+- P03-01/04: skippable setup and settings, persisted presentation and module preferences using the existing Drift repository; setup provides optional-permission education without requesting permissions. English/Hindi setup copy present; full localization and accessibility remain open.
+- P03-02/03: saved setup progress and return navigation are wired. Real first task/habit, product navigation shell and device/deep-link acceptance remain pending. No private module routes, ad or billing SDK, backend or schema changes.
+- Source diff reviewed/whitespace checked. Flutter analysis, widget suite, Android runs, debug APK and CI not run during this development-only batch.
