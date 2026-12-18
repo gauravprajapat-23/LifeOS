@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart';
 
 import '../domain/repositories.dart';
+import '../domain/scheduled_days.dart';
 import '../domain/water_tracking.dart';
 import '../errors/redacted_failure.dart';
 import '../security/life_os_crypto_channel.dart';
@@ -17,6 +18,15 @@ final class WaterLogConflict implements Exception {
 
   @override
   String toString() => 'LifeOS water entry ID belongs to different data';
+}
+
+/// No plaintext day index exists, so a whole-window calculation must
+/// authenticate all candidate rows. Never return partial consumption totals.
+final class WaterHistoryCapacityExceeded implements Exception {
+  const WaterHistoryCapacityExceeded();
+
+  @override
+  String toString() => 'LifeOS water history exceeds the supported scan limit';
 }
 
 final class WaterLogPage {
@@ -44,6 +54,7 @@ final class EncryptedWaterLogStore {
   // Keep malformed or oversized legacy rows out of the Dart/Drift
   // transport entirely. This v1 record has only an ID, a day and an amount.
   static const _maxEnvelopeBytes = 2048;
+  static const _maxHistoryRows = 500;
   static const _boundedCipher =
       "CASE WHEN typeof(encrypted_payload) = 'blob' "
       'AND length(encrypted_payload) <= $_maxEnvelopeBytes '
@@ -128,6 +139,54 @@ final class EncryptedWaterLogStore {
     return WaterLogPage._(
       entries,
       rows.length > maximum ? entries.last.id : null,
+    );
+  });
+
+  /// Computes one truthful window from a single SQLite statement snapshot.
+  /// Ciphertexts are capped in SQL before transfer. Without an indexed
+  /// authorized day projection, every stored row is a potential match; fail
+  /// explicitly above the scan ceiling rather than clipping historical totals.
+  /// Goals are caller-supplied per persisted local day, never fabricated.
+  Future<List<WaterDaySummary>> readHistory(
+    PrivateAccessLease lease, {
+    required DayRange window,
+    required Map<LocalDay, WaterAmount> userGoals,
+  }) => _guarded(lease, () async {
+    final List<LocalDay> days;
+    try {
+      days = calendarDays(window).toList(growable: false);
+    } on FormatException {
+      throw const RedactedFailure(FailureCode.invalidInput);
+    }
+    final goals = <LocalDay, WaterAmount>{};
+    for (final day in days) {
+      final goal = userGoals[day];
+      if (goal != null) goals[day] = goal;
+    }
+    final rows = await _db.customSelect(
+      'SELECT id, $_boundedCipher FROM water_logs ORDER BY id LIMIT ?',
+      variables: [Variable<int>(_maxHistoryRows + 1)],
+    ).get();
+    lease.requireActive();
+    if (rows.length > _maxHistoryRows) {
+      throw const WaterHistoryCapacityExceeded();
+    }
+    final entries = <WaterLogEntry>[];
+    final first = window.start.iso8601;
+    final last = window.end.iso8601;
+    for (final row in rows) {
+      final id = RecordId(row.read<String>('id'));
+      final entry = await _open(lease, id, row);
+      final day = entry.recordedDay.iso8601;
+      if (day.compareTo(first) >= 0 && day.compareTo(last) <= 0) {
+        entries.add(entry);
+      }
+    }
+    lease.requireActive();
+    return summarizeWaterHistory(
+      window: window,
+      entries: entries,
+      userGoals: goals,
     );
   });
 
@@ -257,6 +316,8 @@ final class EncryptedWaterLogStore {
     } on RedactedFailure {
       rethrow;
     } on WaterLogConflict {
+      rethrow;
+    } on WaterHistoryCapacityExceeded {
       rethrow;
     } catch (_) {
       throw const RedactedFailure(FailureCode.ioFailure);

@@ -698,3 +698,12 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - F09-02/F09-06: staged Water storage encrypts amount and original local date in the existing table, authenticates bounded pages, and supports exact same-ID retries only when saved values match. Opaque ID pages are not chronological history; full historical summaries, edits, goals and UI remain open.
 - F06-03/F06-05: exact manual numeric-goal projection totals actual committed entries with stable source deduplication and inclusive local deadlines. No synthetic progress, currency mixing, persisted goals, savings linkage or UI.
 - No release paths, schema, permissions or private routes enabled. Source reviewed; no Flutter/Android tests, APK, Actions or main changes.
+
+
+## Overnight handoff — Habit form, complete bounded Water history and Sleep duration
+
+- F03-05/F03-12: staged Habit quick-log form accepts an explicit binary answer or non-negative integer, keeps blank distinct from zero, clears the draft on lock, and requires a new read after conflicting or uncertain outcomes. Uses the prepared authenticated action; no route or new write path.
+- F09-06/F09-07: encrypted Water history authenticates one consistent, bounded SQLite snapshot for exact local-day totals. More than 500 candidate rows returns unavailable rather than partial totals; no date index exposing wellness metadata. Per-day goals are supplied by the caller and are not yet stored.
+- F10-01/F10-02/F10-06/F10-08: pure Sleep interval duration uses explicit UTC endpoints and recorded offsets, groups by recorded wake day, distinguishes naps, and rejects conflicting duplicate or overlapping entries. No timezone resolution, persistence, UI or medical interpretation.
+- Overnight source scope includes offline settings/setup, staged private access, encrypted Planner/Habit data and the staged Today screen, offline reminder planning, Water history and numeric-goal calculation. Private routes, alarm driver/journal, additional app modules, portable recovery, and end-to-end security/product validation remain open. Source-only status, not APK or release readiness.
+- Next safe integration gate: exact current-head Flutter checks and P01B Android acceptance after verification is authorized; on a disposable environment verify startup, SQLite, Keystore and manifest. Validate Planner/Habit/app lock separately before enabling routes. No tests/build/APK/CI or main change in this batch.
