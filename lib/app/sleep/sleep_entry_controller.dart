@@ -39,6 +39,27 @@ final class SleepEntryController extends ChangeNotifier {
 
   SleepEntryStatus get status => _status;
 
+  /// Lets staged views hide input immediately without exposing a lease.
+  Listenable get accessChanges => _access.recordChanges;
+
+  bool get hasApprovedAccess {
+    if (_disposed) return false;
+    try {
+      _access.requireRecordsLease();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool get isBusy => _inFlight;
+  bool get canStartEntry =>
+      hasApprovedAccess &&
+      !_inFlight &&
+      !_attempted &&
+      _draft == null &&
+      _pendingId == null;
+
   /// [id] must be allocated once for this logical entry. Keep it stable for
   /// retries; allocate a different ID only for a genuinely different record.
   void stage({

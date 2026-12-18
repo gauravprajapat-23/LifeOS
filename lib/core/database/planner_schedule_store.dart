@@ -55,6 +55,36 @@ final class PlannerOccurrence {
   bool get isCompleted => completedAtMs != null;
 }
 
+
+/// An authenticated snapshot for the chosen task and local day. A due day
+/// need not have a materialized occurrence yet.
+final class PlannerCompletionTarget {
+  const PlannerCompletionTarget._(
+    this.taskId,
+    this.day,
+    this.scheduleId,
+    this.scheduleRevision,
+    this.occurrence,
+  );
+
+  final RecordId taskId;
+  final LocalDay day;
+  final RecordId scheduleId;
+  final int scheduleRevision;
+  final PlannerOccurrence? occurrence;
+
+  bool get isCompleted => occurrence?.isCompleted ?? false;
+
+  bool _sameAs(PlannerCompletionTarget other) =>
+      taskId == other.taskId &&
+      day == other.day &&
+      scheduleId == other.scheduleId &&
+      scheduleRevision == other.scheduleRevision &&
+      occurrence?.id == other.occurrence?.id &&
+      occurrence?.stateRevision == other.occurrence?.stateRevision &&
+      isCompleted == other.isCompleted;
+}
+
 /// Date-only recurrence persistence. No OS alarms, no key initialization, no
 /// default lease, and no unencrypted schedule rule or user content in SQL.
 final class PlannerScheduleStore {
@@ -72,6 +102,7 @@ final class PlannerScheduleStore {
 
   static const _revisionTable = 'task_schedule_revisions';
   static const _occurrenceTable = 'task_occurrences';
+  static const _maxPayloadBytes = 8192;
 
   /// Authenticates both the persisted recurrence rule and its row metadata.
   Future<PlannerScheduleHead?> readHead(
@@ -248,6 +279,121 @@ final class PlannerScheduleStore {
     });
   });
 
+  /// Load completion state without creating an occurrence or trusting an
+  /// unauthenticated historical row. A non-due day has no completion action.
+  Future<PlannerCompletionTarget?> readCompletionTarget(
+    PrivateAccessLease lease, {
+    required RecordId taskId,
+    required LocalDay day,
+  }) => _guarded(lease, () => _db.transaction(
+    () => _completionTarget(lease, taskId, day),
+  ));
+
+  /// Apply an explicit chosen state, not a toggle of whatever is current.
+  /// Compare the original due slot and row inside the write transaction.
+  /// A new occurrence plus its first completion either both commit or neither.
+  Future<PlannerCompletionTarget> applyCompletionTarget(
+    PrivateAccessLease lease, {
+    required PlannerCompletionTarget expected,
+    required bool completed,
+    RecordId? newOccurrenceId,
+  }) => _guarded(lease, () => _db.transaction(() async {
+    final target = await _completionTarget(lease, expected.taskId, expected.day);
+    if (target == null || !expected._sameAs(target)) {
+      throw const PlannerScheduleConflict();
+    }
+    if (target.isCompleted == completed) return target;
+    var occurrence = target.occurrence;
+    if (occurrence == null) {
+      if (!completed || newOccurrenceId == null) {
+        throw const RedactedFailure(FailureCode.invalidInput);
+      }
+      occurrence = await ensureOccurrence(
+        lease,
+        taskId: target.taskId,
+        newOccurrenceId: newOccurrenceId,
+        day: target.day,
+      );
+      if (occurrence == null ||
+          occurrence.id != newOccurrenceId ||
+          occurrence.revisionId != target.scheduleId ||
+          occurrence.stateRevision != 0) {
+        throw const PlannerScheduleConflict();
+      }
+    }
+    final saved = await setOccurrenceCompleted(
+      lease,
+      taskId: target.taskId,
+      occurrenceId: occurrence.id,
+      day: target.day,
+      expectedStateRevision: occurrence.stateRevision,
+      completed: completed,
+    );
+    lease.requireActive();
+    return PlannerCompletionTarget._(
+      target.taskId, target.day, target.scheduleId, target.scheduleRevision, saved,
+    );
+  }));
+
+  Future<PlannerCompletionTarget?> _completionTarget(
+    PrivateAccessLease lease,
+    RecordId taskId,
+    LocalDay day,
+  ) async {
+    _identity('tasks', taskId);
+    final key = plannerOccurrenceKey(day);
+    final effective = await _db.customSelect(
+      'SELECT id, revision, effective_local_date, '
+      'CASE WHEN length(encrypted_payload) <= $_maxPayloadBytes '
+      'THEN encrypted_payload END AS encrypted_payload '
+      'FROM task_schedule_revisions WHERE task_id = ? '
+      'AND EXISTS (SELECT 1 FROM tasks WHERE tasks.id = task_schedule_revisions.task_id) '
+      'AND effective_local_date <= ? ORDER BY revision DESC LIMIT 1',
+      variables: [Variable<String>(taskId.value), Variable<String>(day.iso8601)],
+    ).getSingleOrNull();
+    lease.requireActive();
+    final coordinates = await _db.customSelect(
+      'SELECT id, occurrence_key, local_date FROM task_occurrences '
+      'WHERE task_id = ? AND (local_date = ? OR occurrence_key = ?) LIMIT 2',
+      variables: [
+        Variable<String>(taskId.value),
+        Variable<String>(day.iso8601),
+        Variable<String>(key),
+      ],
+    ).get();
+    lease.requireActive();
+    if (coordinates.length > 1 ||
+        coordinates.any((row) => row.read<String>('occurrence_key') != key ||
+            row.read<String>('local_date') != day.iso8601)) {
+      throw const RedactedFailure(FailureCode.corruptData);
+    }
+    if (effective == null ||
+        !(await _checkedRule(lease, taskId, effective)).includes(day)) {
+      if (coordinates.isNotEmpty) {
+        throw const RedactedFailure(FailureCode.corruptData);
+      }
+      return null;
+    }
+    final scheduleId = RecordId(effective.read<String>('id'));
+    final scheduleRevision = effective.read<int>('revision');
+    if (scheduleRevision < 1 || scheduleRevision > 1000000000) {
+      throw const RedactedFailure(FailureCode.corruptData);
+    }
+    final occurrence = coordinates.isEmpty
+        ? null
+        : await _existing(lease, taskId, day, key);
+    if (coordinates.isNotEmpty &&
+        (occurrence == null ||
+            occurrence.id.value != coordinates.single.read<String>('id') ||
+            occurrence.revisionId != scheduleId)) {
+      throw const RedactedFailure(FailureCode.corruptData);
+    }
+    lease.requireActive();
+    return PlannerCompletionTarget._(
+      taskId, day, scheduleId, scheduleRevision, occurrence,
+    );
+  }
+
   /// Read a materialized occurrence without creating one.
   Future<PlannerOccurrence?> readOccurrence(
     PrivateAccessLease lease, {
@@ -345,7 +491,9 @@ final class PlannerScheduleStore {
     String key,
   ) async {
     final row = await _db.customSelect(
-      'SELECT id, schedule_revision_id, local_date, encrypted_payload '
+      'SELECT id, schedule_revision_id, local_date, '
+      'CASE WHEN length(encrypted_payload) <= $_maxPayloadBytes '
+      'THEN encrypted_payload END AS encrypted_payload '
       'FROM task_occurrences WHERE task_id = ? AND occurrence_key = ?',
       variables: [Variable<String>(taskId.value), Variable<String>(key)],
     ).getSingleOrNull();
@@ -468,7 +616,10 @@ final class PlannerScheduleStore {
     QueryRow row,
   ) async {
     lease.requireActive();
-    final envelope = row.read<Uint8List>('encrypted_payload');
+    final envelope = row.readNullable<Uint8List>('encrypted_payload');
+    if (envelope == null || envelope.length > _maxPayloadBytes) {
+      throw const RedactedFailure(FailureCode.corruptData);
+    }
     RecordEnvelope.validate(envelope);
     final clear = await _crypto.open(_identity(namespace, id), envelope);
     try {
