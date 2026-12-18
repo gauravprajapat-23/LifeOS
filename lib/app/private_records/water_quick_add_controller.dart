@@ -52,6 +52,8 @@ final class WaterQuickAddController extends ChangeNotifier {
   WaterQuickAddState get state => _state;
   bool get hasUnconfirmedEntry => _pendingId != null;
   bool get isBusy => _operation;
+  bool get canRetry =>
+      !_operation && _draft != null && _state == WaterQuickAddState.unconfirmed;
 
   /// Bind only after an external successful unlock. A new generation never
   /// inherits input text. Keep only the opaque lookup ID for an uncertain
