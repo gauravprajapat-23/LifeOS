@@ -691,3 +691,11 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - F10-01/F10-02/F10-06/F10-08: pure Sleep interval duration uses explicit UTC endpoints and recorded offsets, groups by recorded wake day, distinguishes naps, and rejects conflicting duplicate or overlapping entries. No timezone resolution, persistence, UI or medical interpretation.
 - Overnight source scope includes offline settings/setup, staged private access, encrypted Planner/Habit data and the staged Today screen, offline reminder planning, Water history and numeric-goal calculation. Private routes, alarm driver/journal, additional app modules, portable recovery, and end-to-end security/product validation remain open. Source-only status, not APK or release readiness.
 - Next safe integration gate: exact current-head Flutter checks and P01B Android acceptance after verification is authorized; on a disposable environment verify startup, SQLite, Keystore and manifest. Validate Planner/Habit/app lock separately before enabling routes. No tests/build/APK/CI or main change in this batch.
+
+
+## P04/P11 source batch — existing-task editing, Water quick-add and encrypted Sleep storage
+
+- F02-01/F02-05: load an existing task title and authenticated schedule head in one database snapshot. The staged edit source keeps original revision tokens and preserves frequency, weekday selection, end and recurrence anchor; only title, interval and effective date can be changed through this slice. Edit form/navigation and on-device behavior are still pending.
+- F09-02: staged Water Quick Add controller requires the approved private-access runtime, keeps only an opaque pending ID after lock, and checks existence before accepting a fresh save when the old result is uncertain. Exact retries under the same lease retain authored data and ID. Input form, process-death reconciliation and quantity/goal UI remain pending.
+- F10-01/F10-06/F10-08: existing-table Sleep source encrypts UTC intervals with original zone metadata, rejects overlap/conflicting retries, and reads bounded authenticated day totals. The 2,000-session cap fails explicitly instead of showing a partial total. No sleep editor, route or native/platform acceptance yet.
+- Source diff only. No migrations or changed permissions, no private routes enabled, no Flutter/Android tests, APK, CI or main changes.

@@ -21,6 +21,20 @@ final class PlannerScheduleConflict implements Exception {
   String toString() => 'LifeOS schedule changed or overlaps existing history';
 }
 
+final class PlannerScheduleHead {
+  const PlannerScheduleHead({
+    required this.id,
+    required this.revision,
+    required this.effective,
+    required this.rule,
+  });
+
+  final RecordId id;
+  final int revision;
+  final LocalDay effective;
+  final ScheduledDays rule;
+}
+
 final class PlannerOccurrence {
   const PlannerOccurrence(
     this.id,
@@ -58,6 +72,34 @@ final class PlannerScheduleStore {
 
   static const _revisionTable = 'task_schedule_revisions';
   static const _occurrenceTable = 'task_occurrences';
+
+  /// Authenticates both the persisted recurrence rule and its row metadata.
+  Future<PlannerScheduleHead?> readHead(
+    PrivateAccessLease lease, {
+    required RecordId taskId,
+  }) => _guarded(lease, () async {
+    _identity('tasks', taskId);
+    final row = await _db.customSelect(
+      'SELECT id, revision, effective_local_date, encrypted_payload '
+      'FROM task_schedule_revisions WHERE task_id = ? '
+      'ORDER BY revision DESC LIMIT 1',
+      variables: [Variable<String>(taskId.value)],
+    ).getSingleOrNull();
+    lease.requireActive();
+    if (row == null) return null;
+    final rule = await _checkedRule(lease, taskId, row);
+    lease.requireActive();
+    final revision = row.read<int>('revision');
+    if (revision < 1 || revision > 1000000000) {
+      throw const RedactedFailure(FailureCode.corruptData);
+    }
+    return PlannerScheduleHead(
+      id: RecordId(row.read<String>('id')),
+      revision: revision,
+      effective: _day(row.read<String>('effective_local_date')),
+      rule: rule,
+    );
+  });
 
   /// Compare-and-swap append. Zero means no existing revision. Future rows
   /// already materialized must be reconciled explicitly by a later workflow.
