@@ -7,7 +7,10 @@ import '../../core/domain/repositories.dart';
 import '../../core/errors/redacted_failure.dart';
 import '../bootstrap/private_access_runtime.dart';
 
-enum SleepEntryStatus { idle, staged, saving, saved, retryRequired, locked, conflict, capacity }
+enum SleepEntryStatus {
+  idle, staged, saving, saved, retryRequired, locked, conflict, capacity,
+  reconciliationRequired, reconciling, recordFound, recordAbsent,
+}
 
 /// Staged Sleep entry controller. The caller must provide actual UTC instants
 /// and timezone metadata resolved at each endpoint; no ambiguous wall time is
@@ -27,6 +30,8 @@ final class SleepEntryController extends ChangeNotifier {
   final EncryptedSleepStore _store;
   PrivateAccessLease? _lease;
   RecordedSleepSession? _draft;
+  // Kept in this controller only, never exposed or persisted across disposal.
+  RecordId? _pendingId;
   bool _attempted = false;
   bool _inFlight = false;
   bool _disposed = false;
@@ -44,7 +49,7 @@ final class SleepEntryController extends ChangeNotifier {
     required RecordedSleepZone endZone,
     required SleepSessionKind kind,
   }) {
-    if (_disposed || _inFlight || _attempted) {
+    if (_disposed || _inFlight || _attempted || _pendingId != null) {
       throw StateError('Sleep draft cannot be replaced right now');
     }
     final lease = _access.requireRecordsLease();
@@ -89,6 +94,7 @@ final class SleepEntryController extends ChangeNotifier {
       return SleepEntryStatus.locked;
     }
 
+    _pendingId = draft.id;
     var result = SleepEntryStatus.retryRequired;
     try {
       await _store.create(lease, draft);
@@ -112,16 +118,65 @@ final class SleepEntryController extends ChangeNotifier {
         !identical(_draft, draft) ||
         !_stillApproved(lease)) {
       _clearLocked();
+      _offerReconciliation();
       return SleepEntryStatus.locked;
     }
 
     if (result != SleepEntryStatus.retryRequired) {
       // Success or a definite conflict/capacity refusal has no retry payload.
       _draft = null;
+      _pendingId = null;
       _attempted = false;
     }
     _set(result);
-    return result;
+    return !_disposed && identical(_lease, lease) && _stillApproved(lease)
+        ? result
+        : SleepEntryStatus.locked;
+  }
+
+  /// After a lock cleared an uncertain draft, check its opaque ID with a
+  /// fresh approved lease. Presence alone does not prove payload equality.
+  Future<SleepEntryStatus> reconcilePending() async {
+    if (_disposed) return SleepEntryStatus.locked;
+    if (_inFlight || _draft != null) return _status;
+    final id = _pendingId;
+    if (id == null) return _status;
+    final PrivateAccessLease lease;
+    try {
+      lease = _access.requireRecordsLease();
+    } catch (_) {
+      _clearLocked();
+      return SleepEntryStatus.locked;
+    }
+    _lease = lease;
+    _inFlight = true;
+    _set(SleepEntryStatus.reconciling);
+    var result = SleepEntryStatus.reconciliationRequired;
+    try {
+      if (!_disposed && _stillApproved(lease)) {
+        final found = await _store.containsRecordedSession(lease, id);
+        result = found
+            ? SleepEntryStatus.recordFound
+            : SleepEntryStatus.recordAbsent;
+      }
+    } catch (_) {
+      // An unreadable or unauthenticated row is not evidence of absence.
+    } finally {
+      _inFlight = false;
+    }
+    if (_disposed) return SleepEntryStatus.locked;
+    if (_pendingId != id || !identical(_lease, lease) || !_stillApproved(lease)) {
+      _clearLocked();
+      return SleepEntryStatus.locked;
+    }
+    if (result == SleepEntryStatus.recordFound ||
+        result == SleepEntryStatus.recordAbsent) {
+      _pendingId = null;
+    }
+    _set(result);
+    return !_disposed && identical(_lease, lease) && _stillApproved(lease)
+        ? result
+        : SleepEntryStatus.locked;
   }
 
   void discardUnsubmitted() {
@@ -141,6 +196,19 @@ final class SleepEntryController extends ChangeNotifier {
   void _onAccessChanged() {
     final lease = _lease;
     if (lease != null && !_stillApproved(lease)) _clearLocked();
+    _offerReconciliation();
+  }
+
+  void _offerReconciliation() {
+    if (!_disposed && _pendingId != null && _draft == null && !_inFlight) {
+      try {
+        final lease = _access.requireRecordsLease();
+        _lease = lease;
+        _set(SleepEntryStatus.reconciliationRequired);
+      } catch (_) {
+        // Do not show recovery outcomes or restore a draft while locked.
+      }
+    }
   }
 
   void _clearLocked() {
@@ -162,6 +230,7 @@ final class SleepEntryController extends ChangeNotifier {
     _access.recordChanges.removeListener(_onAccessChanged);
     _lease = null;
     _draft = null;
+    _pendingId = null;
     _attempted = false;
     super.dispose();
   }

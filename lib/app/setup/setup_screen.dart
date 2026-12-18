@@ -6,6 +6,7 @@ import '../../core/domain/repositories.dart';
 import '../bootstrap/preferences_provider.dart';
 import '../design/lifeos_screen.dart';
 import '../design/lifeos_theme.dart';
+import '../localization/lifeos_copy_scope.dart';
 
 class SetupScreen extends ConsumerWidget {
   const SetupScreen({super.key, this.settings = false});
@@ -15,6 +16,8 @@ class SetupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appPreferencesProvider);
+    final hindi = LifeOsCopyScope.usesHindi(context);
+    String copy(String en, String hi) => hindi ? hi : en;
     return state.when(
       data: (preferences) => _SetupForm(
         key: ValueKey(settings),
@@ -22,27 +25,27 @@ class SetupScreen extends ConsumerWidget {
         settings: settings,
       ),
       loading: () => LifeOsScreen(
-        title: settings ? 'Settings' : 'Set up LifeOS',
-        children: const [
+        title: settings ? copy('Settings', 'सेटिंग्स') : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
+        children: [
           LifeOsNotice(
-            title: 'Loading preferences',
-            message: 'Opening local settings on this device.',
+            title: copy('Loading preferences', 'प्राथमिकताएँ खुल रही हैं'),
+            message: copy('Opening local settings on this device.', 'इस डिवाइस पर स्थानीय सेटिंग्स खोली जा रही हैं।'),
             busy: true,
           ),
         ],
       ),
       error: (_, __) => LifeOsScreen(
-        title: settings ? 'Settings' : 'Set up LifeOS',
+        title: settings ? copy('Settings', 'सेटिंग्स') : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
         children: [
           LifeOsNotice(
-            title: 'Settings unavailable',
-            message: 'Your settings have not been reset.',
+            title: copy('Settings unavailable', 'सेटिंग्स उपलब्ध नहीं हैं'),
+            message: copy('Your settings have not been reset.', 'आपकी सेटिंग्स रीसेट नहीं की गई हैं।'),
             action: OutlinedButton(
               onPressed: () {
                 ref.invalidate(preferencesRepositoryProvider);
                 ref.invalidate(appPreferencesProvider);
               },
-              child: const Text('Retry'),
+              child: Text(copy('Retry', 'फिर कोशिश करें')),
             ),
           ),
         ],
@@ -77,7 +80,7 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
     LocalePreference.en => false,
     LocalePreference.hi => true,
     LocalePreference.system =>
-      View.of(context).platformDispatcher.locale.languageCode == 'hi',
+      LifeOsCopyScope.deviceUsesHindi(context),
   };
 
   String _text(String english, String hindi) => _hindi ? hindi : english;

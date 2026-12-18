@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/domain/repositories.dart';
 import 'bootstrap/preferences_provider.dart';
 import 'design/lifeos_theme.dart';
+import 'localization/lifeos_copy_scope.dart';
 import 'navigation/app_router.dart';
 
 class LifeOsApp extends ConsumerWidget {
@@ -26,6 +27,10 @@ class LifeOsApp extends ConsumerWidget {
           : LifeOsTheme.dark,
       themeMode: themeMode,
       routerConfig: ref.watch(routerProvider),
+      builder: (_, child) => LifeOsCopyScope(
+        preference: preferences?.locale ?? LocalePreference.system,
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

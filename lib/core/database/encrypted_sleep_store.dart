@@ -46,6 +46,29 @@ final class EncryptedSleepStore {
     return summarizeRecordedSleepDay(day, sessions);
   }));
 
+  /// Verify one opaque record ID without scanning the encrypted history.
+  /// An authenticated record's presence does not establish payload equality
+  /// with a draft that the caller has already discarded.
+  Future<bool> containsRecordedSession(
+    PrivateAccessLease lease,
+    RecordId id,
+  ) => _guard(lease, () async {
+    final identity = _identity(id);
+    final row = await _db.customSelect(
+      'SELECT CASE WHEN length(encrypted_payload) <= ? '
+      'THEN encrypted_payload END AS envelope '
+      'FROM sleep_logs WHERE id = ?',
+      variables: [
+        Variable<int>(_maxEnvelopeBytes),
+        Variable<String>(id.value),
+      ],
+    ).getSingleOrNull();
+    lease.requireActive();
+    if (row == null) return false;
+    await _verifiedSession(lease, id, identity, row);
+    return true;
+  });
+
   /// Append one explicit interval. Retrying the same ID and exact authored
   /// payload is a no-op; a conflicting ID or distinct overlap is refused.
   /// Existing records are never overwritten, including on a failed retry.
@@ -121,21 +144,7 @@ final class EncryptedSleepStore {
     for (final row in rows) {
       lease.requireActive();
       final id = RecordId(row.read<String>('id'));
-      final envelope = row.readNullable<Uint8List>('envelope');
-      if (envelope == null) {
-        throw const RedactedFailure(FailureCode.corruptData);
-      }
-      RecordEnvelope.validate(envelope);
-      final clear = await _crypto.open(_identity(id), envelope);
-      try {
-        lease.requireActive();
-        if (clear.length != envelope.length - RecordEnvelope.overheadBytes) {
-          throw const RedactedFailure(FailureCode.securityUnavailable);
-        }
-        result.add(_decode(id, clear));
-      } finally {
-        clear.fillRange(0, clear.length, 0);
-      }
+      result.add(await _verifiedSession(lease, id, _identity(id), row));
     }
     result.sort((a, b) => a.startedUtc.compareTo(b.startedUtc));
     for (var i = 1; i < result.length; i++) {
@@ -145,6 +154,30 @@ final class EncryptedSleepStore {
     }
     lease.requireActive();
     return result;
+  }
+
+  Future<RecordedSleepSession> _verifiedSession(
+    PrivateAccessLease lease,
+    RecordId id,
+    RecordIdentity identity,
+    QueryRow row,
+  ) async {
+    lease.requireActive();
+    final envelope = row.readNullable<Uint8List>('envelope');
+    if (envelope == null) {
+      throw const RedactedFailure(FailureCode.corruptData);
+    }
+    RecordEnvelope.validate(envelope);
+    final clear = await _crypto.open(identity, envelope);
+    try {
+      lease.requireActive();
+      if (clear.length != envelope.length - RecordEnvelope.overheadBytes) {
+        throw const RedactedFailure(FailureCode.securityUnavailable);
+      }
+      return _decode(id, clear);
+    } finally {
+      clear.fillRange(0, clear.length, 0);
+    }
   }
 
   static Map<String, Object> _body(RecordedSleepSession session) => {
