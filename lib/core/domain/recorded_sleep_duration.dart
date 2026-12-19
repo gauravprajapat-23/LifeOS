@@ -6,10 +6,7 @@ enum SleepSessionKind { main, nap }
 /// Offsets are observations, not resolved from the phone's current timezone.
 /// The importer/editor must resolve ambiguous wall times before construction.
 final class RecordedSleepZone {
-  RecordedSleepZone({
-    required this.zoneId,
-    required this.offsetSeconds,
-  }) {
+  RecordedSleepZone({required this.zoneId, required this.offsetSeconds}) {
     if (zoneId.length > 128 ||
         _zoneSyntax.firstMatch(zoneId)?.end != zoneId.length ||
         offsetSeconds < -18 * 60 * 60 ||
@@ -43,9 +40,7 @@ final class RecordedSleepSession {
     required this.endZone,
     required this.kind,
   }) {
-    if (!startedUtc.isUtc ||
-        !endedUtc.isUtc ||
-        !endedUtc.isAfter(startedUtc)) {
+    if (!startedUtc.isUtc || !endedUtc.isUtc || !endedUtc.isAfter(startedUtc)) {
       throw const FormatException('Sleep requires ordered UTC instants');
     }
     recordedStartDay = startZone._dayOf(startedUtc);

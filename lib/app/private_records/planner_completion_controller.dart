@@ -74,7 +74,9 @@ final class PlannerCompletionController extends ChangeNotifier {
     if (_current(lease)) {
       try {
         target = await _store.readCompletionTarget(
-          lease, taskId: taskId, day: day,
+          lease,
+          taskId: taskId,
+          day: day,
         );
         status = _readState(target);
       } catch (_) {
@@ -117,7 +119,10 @@ final class PlannerCompletionController extends ChangeNotifier {
       if (ready && _current(lease)) {
         try {
           saved = await _store.applyCompletionTarget(
-            lease, expected: target, completed: completed, newOccurrenceId: newId,
+            lease,
+            expected: target,
+            completed: completed,
+            newOccurrenceId: newId,
           );
           status = _readState(saved);
         } on PlannerScheduleConflict {
@@ -136,10 +141,10 @@ final class PlannerCompletionController extends ChangeNotifier {
 
   static PlannerCompletionState _readState(PlannerCompletionTarget? target) =>
       target == null
-          ? PlannerCompletionState.notScheduled
-          : target.isCompleted
-              ? PlannerCompletionState.completed
-              : PlannerCompletionState.open;
+      ? PlannerCompletionState.notScheduled
+      : target.isCompleted
+      ? PlannerCompletionState.completed
+      : PlannerCompletionState.open;
 
   bool _current(PrivateAccessLease lease) {
     if (_disposed || !identical(lease, _lease)) return false;

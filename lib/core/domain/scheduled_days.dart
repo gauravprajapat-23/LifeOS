@@ -32,7 +32,9 @@ final class ScheduledDays {
     if (interval < 1 ||
         interval > 366 ||
         (end != null && _utcDay(end!).isBefore(_utcDay(start))) ||
-        weekdays.any((value) => value < DateTime.monday || value > DateTime.sunday) ||
+        weekdays.any(
+          (value) => value < DateTime.monday || value > DateTime.sunday,
+        ) ||
         (frequency != RepeatFrequency.weekly && weekdays.isNotEmpty)) {
       throw const FormatException('Invalid repeat schedule');
     }
@@ -59,7 +61,9 @@ final class ScheduledDays {
       // another month. The editor must disclose this rule before saving.
       RepeatFrequency.monthly =>
         day.day == start.day &&
-        ((day.year - start.year) * 12 + day.month - start.month) % interval == 0,
+            ((day.year - start.year) * 12 + day.month - start.month) %
+                    interval ==
+                0,
     };
   }
 
@@ -72,7 +76,8 @@ final class ScheduledDays {
     return selected && weekOffset % interval == 0;
   }
 
-  Iterable<LocalDay> between(DayRange range) => calendarDays(range).where(includes);
+  Iterable<LocalDay> between(DayRange range) =>
+      calendarDays(range).where(includes);
 }
 
 /// The database already scopes occurrence identity by task ID. Key the date,

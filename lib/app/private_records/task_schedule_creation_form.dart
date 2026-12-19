@@ -141,7 +141,9 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
   }
 
   Future<void> _save() async {
-    if (_busy || _finished || !_checkLease() ||
+    if (_busy ||
+        _finished ||
+        !_checkLease() ||
         _form.currentState?.validate() != true) {
       return;
     }
@@ -162,7 +164,8 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
     );
     if (!mounted || !_checkLease()) return;
 
-    final editable = result == ScheduledEditorSave.invalidDraft ||
+    final editable =
+        result == ScheduledEditorSave.invalidDraft ||
         result == ScheduledEditorSave.busy;
     setState(() {
       _busy = false;
@@ -172,8 +175,7 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
         ScheduledEditorSave.invalidDraft =>
           'Check the title and repeat dates before saving.',
         ScheduledEditorSave.busy => 'A save is already in progress.',
-        ScheduledEditorSave.accessLost ||
-        ScheduledEditorSave.closed =>
+        ScheduledEditorSave.accessLost || ScheduledEditorSave.closed =>
           'Access ended. Reopen Planner to check the record before retrying.',
         ScheduledEditorSave.conflictReload =>
           'This record changed. Reopen Planner before trying again.',
@@ -210,7 +212,10 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
             message: 'Reopen Planner to check the record before retrying.',
           )
         else if (_finished && _message == null)
-          const LifeOsNotice(title: 'Task saved', message: 'The repeat schedule was saved.')
+          const LifeOsNotice(
+            title: 'Task saved',
+            message: 'The repeat schedule was saved.',
+          )
         else if (!_finished)
           Form(
             key: _form,
@@ -228,7 +233,8 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
                   validator: (value) {
                     final title = value?.trim() ?? '';
                     if (title.isEmpty) return 'Enter a task title.';
-                    if (title.length > 160 || RegExp(r'[\x00-\x1F\x7F]').hasMatch(title)) {
+                    if (title.length > 160 ||
+                        RegExp(r'[\x00-\x1F\x7F]').hasMatch(title)) {
                       return 'Enter a single-line title of no more than 160 characters.';
                     }
                     return null;
@@ -259,9 +265,11 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
                   validator: (value) {
                     if ((value ?? '').trim().isEmpty) return null;
                     final end = _parseDay(value!);
-                    if (end == null) return 'Enter a valid date in YYYY-MM-DD format.';
+                    if (end == null)
+                      return 'Enter a valid date in YYYY-MM-DD format.';
                     final start = _parseDay(_start.text);
-                    if (start != null && end.iso8601.compareTo(start.iso8601) < 0) {
+                    if (start != null &&
+                        end.iso8601.compareTo(start.iso8601) < 0) {
                       return 'Last date must be on or after the first date.';
                     }
                     return null;
@@ -281,27 +289,34 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
                           RepeatFrequency.weekly => 'Weekly',
                           RepeatFrequency.monthly => 'Monthly',
                         }),
-                        onSelected: _busy ? null : (selected) {
-                          if (selected) setState(() => _frequency = frequency);
-                        },
+                        onSelected: _busy
+                            ? null
+                            : (selected) {
+                                if (selected)
+                                  setState(() => _frequency = frequency);
+                              },
                       ),
                   ],
                 ),
                 Text(switch (_frequency) {
                   RepeatFrequency.daily => 'Repeats from the first date.',
-                  RepeatFrequency.weekly => 'Repeats on the first date’s weekday.',
-                  RepeatFrequency.monthly => 'Months without that calendar date are skipped.',
+                  RepeatFrequency.weekly =>
+                    'Repeats on the first date’s weekday.',
+                  RepeatFrequency.monthly =>
+                    'Months without that calendar date are skipped.',
                 }),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _interval,
                   enabled: !_busy,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: switch (_frequency) {
-                    RepeatFrequency.daily => 'Repeat every N days',
-                    RepeatFrequency.weekly => 'Repeat every N weeks',
-                    RepeatFrequency.monthly => 'Repeat every N months',
-                  }),
+                  decoration: InputDecoration(
+                    labelText: switch (_frequency) {
+                      RepeatFrequency.daily => 'Repeat every N days',
+                      RepeatFrequency.weekly => 'Repeat every N weeks',
+                      RepeatFrequency.monthly => 'Repeat every N months',
+                    },
+                  ),
                   validator: (value) => _parseInterval(value ?? '') == null
                       ? 'Enter a whole number from 1 to 366.'
                       : null,

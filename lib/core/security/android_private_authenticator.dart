@@ -10,7 +10,9 @@ import 'private_session.dart';
 /// No route or provider instantiates it yet.
 final class AndroidPrivateAuthenticator implements PrivateAuthenticator {
   const AndroidPrivateAuthenticator({
-    MethodChannel channel = const MethodChannel('lifeos.security/private_auth.v1'),
+    MethodChannel channel = const MethodChannel(
+      'lifeos.security/private_auth.v1',
+    ),
   }) : _channel = channel; // ignore: prefer_initializing_formals
 
   final MethodChannel _channel;

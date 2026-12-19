@@ -74,7 +74,10 @@ class LifeOsNotice extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
-                child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               const SizedBox(height: 8),
               Text(message),
@@ -82,10 +85,7 @@ class LifeOsNotice extends StatelessWidget {
                 const SizedBox(height: 12),
                 LinearProgressIndicator(semanticsLabel: title),
               ],
-              if (action != null) ...[
-                const SizedBox(height: 8),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(height: 8), action!],
             ],
           ),
         ),

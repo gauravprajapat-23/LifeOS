@@ -129,7 +129,11 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
 
   // Retrying a source supersedes its callbacks without resetting the other
   // card, the viewed day, or the approved private session.
-  void _watchPlanner(Object generation, LocalDay day, PrivateAccessLease lease) {
+  void _watchPlanner(
+    Object generation,
+    LocalDay day,
+    PrivateAccessLease lease,
+  ) {
     final source = Object();
     _plannerGeneration = source;
     final previous = _planner;
@@ -356,7 +360,10 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
                 'A complete task count is unavailable.',
                 'सभी कामों की गिनती उपलब्ध नहीं है।',
               ),
-              loading: copy('Reading saved tasks…', 'सेव किए गए काम पढ़ रहे हैं…'),
+              loading: copy(
+                'Reading saved tasks…',
+                'सेव किए गए काम पढ़ रहे हैं…',
+              ),
               retryLabel: copy('Retry tasks', 'काम फिर से लोड करें'),
               retry: () => _retry(generation, day, lease, planner: true),
             ),
@@ -374,7 +381,10 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
                 'A complete habit count is unavailable.',
                 'सभी आदतों की गिनती उपलब्ध नहीं है।',
               ),
-              loading: copy('Reading saved habits…', 'सेव की गई आदतें पढ़ रहे हैं…'),
+              loading: copy(
+                'Reading saved habits…',
+                'सेव की गई आदतें पढ़ रहे हैं…',
+              ),
               retryLabel: copy('Retry habits', 'आदतें फिर से लोड करें'),
               retry: () => _retry(generation, day, lease, planner: false),
             ),

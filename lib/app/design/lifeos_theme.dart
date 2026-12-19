@@ -13,32 +13,33 @@ abstract final class LifeOsTheme {
         : dark
         ? const Color(0xFF15131A)
         : const Color(0xFFFAF9FC);
-    final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF4D357E),
-      brightness: brightness,
-    ).copyWith(
-      primary: primary,
-      onPrimary: dark ? const Color(0xFF281842) : Colors.white,
-      secondary: dark ? const Color(0xFF82D7C7) : const Color(0xFF156A60),
-      onSecondary: dark ? const Color(0xFF00382F) : Colors.white,
-      surface: amoled
-          ? const Color(0xFF101014)
-          : dark
-          ? const Color(0xFF201E27)
-          : Colors.white,
-      surfaceContainer: amoled
-          ? const Color(0xFF1A1720)
-          : dark
-          ? const Color(0xFF302C37)
-          : const Color(0xFFF1ECF8),
-      onSurface: dark ? const Color(0xFFF5F3F9) : const Color(0xFF202124),
-      onSurfaceVariant: dark
-          ? const Color(0xFFC6C2D0)
-          : const Color(0xFF494852),
-      error: dark ? const Color(0xFFFFB3BC) : const Color(0xFFA92535),
-      onError: dark ? const Color(0xFF510015) : Colors.white,
-      outline: dark ? const Color(0xFF8B849A) : const Color(0xFF726C7C),
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: const Color(0xFF4D357E),
+          brightness: brightness,
+        ).copyWith(
+          primary: primary,
+          onPrimary: dark ? const Color(0xFF281842) : Colors.white,
+          secondary: dark ? const Color(0xFF82D7C7) : const Color(0xFF156A60),
+          onSecondary: dark ? const Color(0xFF00382F) : Colors.white,
+          surface: amoled
+              ? const Color(0xFF101014)
+              : dark
+              ? const Color(0xFF201E27)
+              : Colors.white,
+          surfaceContainer: amoled
+              ? const Color(0xFF1A1720)
+              : dark
+              ? const Color(0xFF302C37)
+              : const Color(0xFFF1ECF8),
+          onSurface: dark ? const Color(0xFFF5F3F9) : const Color(0xFF202124),
+          onSurfaceVariant: dark
+              ? const Color(0xFFC6C2D0)
+              : const Color(0xFF494852),
+          error: dark ? const Color(0xFFFFB3BC) : const Color(0xFFA92535),
+          onError: dark ? const Color(0xFF510015) : Colors.white,
+          outline: dark ? const Color(0xFF8B849A) : const Color(0xFF726C7C),
+        );
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
     return base.copyWith(
       scaffoldBackgroundColor: background,

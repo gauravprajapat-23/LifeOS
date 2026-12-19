@@ -168,19 +168,16 @@ class _WaterQuickAddPanelState extends State<WaterQuickAddPanel>
 
     final status = switch (controller.state) {
       WaterQuickAddState.locked || WaterQuickAddState.ready => null,
-      WaterQuickAddState.invalidAmount =>
-        'Enter a positive amount: whole mL or litres with up to 3 decimal places.',
+      WaterQuickAddState.invalidAmount => 'Enter a positive amount: whole mL or litres with up to 3 decimal places.',
       WaterQuickAddState.unavailable =>
         'Could not prepare a new entry. You can try again.',
       WaterQuickAddState.saving => 'Saving water entry…',
       WaterQuickAddState.unconfirmed =>
         'The previous save is unconfirmed. Check it before adding another.',
-      WaterQuickAddState.conflictingEntry =>
-        'The previous entry could not be matched. Check it before adding another.',
+      WaterQuickAddState.conflictingEntry => 'The previous entry could not be matched. Check it before adding another.',
       WaterQuickAddState.checking => 'Checking the previous entry…',
       WaterQuickAddState.saved => 'Water entry saved.',
-      WaterQuickAddState.existingEntry =>
-        'An entry exists for the previous attempt. Check your history before adding another.',
+      WaterQuickAddState.existingEntry => 'An entry exists for the previous attempt. Check your history before adding another.',
       WaterQuickAddState.notRecorded =>
         'No entry was found for the previous attempt. You can add it again.',
     };
@@ -188,8 +185,7 @@ class _WaterQuickAddPanelState extends State<WaterQuickAddPanel>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Log water', style: Theme.of(context).textTheme.titleMedium),
-        if (status != null)
-          Semantics(liveRegion: true, child: Text(status)),
+        if (status != null) Semantics(liveRegion: true, child: Text(status)),
         if (!controller.hasUnconfirmedEntry && !controller.isBusy) ...[
           Wrap(
             spacing: 8,

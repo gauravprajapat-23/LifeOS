@@ -90,8 +90,7 @@ class _SleepEntryPanelState extends State<SleepEntryPanel>
 
   void _onEntryChanged() {
     if (!mounted) return;
-    if (!_entry.hasApprovedAccess ||
-        _entry.status == SleepEntryStatus.saving) {
+    if (!_entry.hasApprovedAccess || _entry.status == SleepEntryStatus.saving) {
       _forgetInput();
       _inputMessage = null;
     }
@@ -121,13 +120,17 @@ class _SleepEntryPanelState extends State<SleepEntryPanel>
       start = ManualSleepEndpoint.parse(_start.text);
       end = ManualSleepEndpoint.parse(_end.text);
     } on FormatException {
-      setState(() => _inputMessage =
-          'Enter a valid date, time, and UTC offset for both times.');
+      setState(
+        () => _inputMessage =
+            'Enter a valid date, time, and UTC offset for both times.',
+      );
       return;
     }
     if (!end.utc.isAfter(start.utc)) {
-      setState(() => _inputMessage =
-          'The end must be after the start, including their UTC offsets.');
+      setState(
+        () => _inputMessage =
+            'The end must be after the start, including their UTC offsets.',
+      );
       return;
     }
     try {
@@ -151,16 +154,20 @@ class _SleepEntryPanelState extends State<SleepEntryPanel>
     try {
       await entry.save();
     } catch (_) {
-      if (mounted && identical(_entry, entry) &&
-          _foreground && entry.hasApprovedAccess) {
+      if (mounted &&
+          identical(_entry, entry) &&
+          _foreground &&
+          entry.hasApprovedAccess) {
         setState(() => _inputMessage = 'Could not confirm the save.');
       }
     }
   }
 
   void _reportPreparationFailure(SleepEntryController entry) {
-    if (mounted && identical(_entry, entry) &&
-        _foreground && entry.hasApprovedAccess) {
+    if (mounted &&
+        identical(_entry, entry) &&
+        _foreground &&
+        entry.hasApprovedAccess) {
       setState(() => _inputMessage = 'Could not prepare this entry.');
     }
   }
@@ -198,7 +205,10 @@ class _SleepEntryPanelState extends State<SleepEntryPanel>
   @override
   Widget build(BuildContext context) {
     final entry = _entry;
-    final title = Text('Log sleep', style: Theme.of(context).textTheme.titleMedium);
+    final title = Text(
+      'Log sleep',
+      style: Theme.of(context).textTheme.titleMedium,
+    );
     if (!_foreground || _unlocking || !entry.hasApprovedAccess) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,30 +226,27 @@ class _SleepEntryPanelState extends State<SleepEntryPanel>
 
     final status = entry.status;
     final message = switch (status) {
-      SleepEntryStatus.idle || SleepEntryStatus.staged ||
+      SleepEntryStatus.idle ||
+      SleepEntryStatus.staged ||
       SleepEntryStatus.locked => null,
       SleepEntryStatus.saving => 'Saving sleep entry…',
       SleepEntryStatus.saved => 'Sleep entry saved.',
       SleepEntryStatus.retryRequired =>
         'The save is unconfirmed. Retry the same entry before adding another.',
-      SleepEntryStatus.conflict =>
-        'This time overlaps a saved entry, or the entry already differs. Check Sleep history.',
-      SleepEntryStatus.capacity =>
-        'The current Sleep history limit was reached. This entry was not added.',
+      SleepEntryStatus.conflict => 'This time overlaps a saved entry, or the entry already differs. Check Sleep history.',
+      SleepEntryStatus.capacity => 'The current Sleep history limit was reached. This entry was not added.',
       SleepEntryStatus.reconciliationRequired =>
         'The previous save is unconfirmed. Check it before adding another.',
       SleepEntryStatus.reconciling => 'Checking the previous entry…',
       SleepEntryStatus.recordFound =>
         'A saved entry was found. Check Sleep history before adding it again.',
-      SleepEntryStatus.recordAbsent =>
-        'No saved entry was found for the previous attempt. You can enter it again.',
+      SleepEntryStatus.recordAbsent => 'No saved entry was found for the previous attempt. You can enter it again.',
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         title,
-        if (message != null)
-          Semantics(liveRegion: true, child: Text(message)),
+        if (message != null) Semantics(liveRegion: true, child: Text(message)),
         if (_inputMessage != null)
           Semantics(liveRegion: true, child: Text(_inputMessage!)),
         if (entry.canStartEntry) ...[
@@ -253,7 +260,9 @@ class _SleepEntryPanelState extends State<SleepEntryPanel>
             children: [
               for (final option in SleepSessionKind.values)
                 ChoiceChip(
-                  label: Text(option == SleepSessionKind.main ? 'Main sleep' : 'Nap'),
+                  label: Text(
+                    option == SleepSessionKind.main ? 'Main sleep' : 'Nap',
+                  ),
                   selected: _kind == option,
                   onSelected: (selected) {
                     if (selected) setState(() => _kind = option);
@@ -263,7 +272,10 @@ class _SleepEntryPanelState extends State<SleepEntryPanel>
           ),
           _endpoint('Start', _start, _startFocus, true),
           _endpoint('End', _end, _endFocus, true),
-          FilledButton(onPressed: _submit, child: const Text('Save sleep entry')),
+          FilledButton(
+            onPressed: _submit,
+            child: const Text('Save sleep entry'),
+          ),
         ],
         if (status == SleepEntryStatus.retryRequired)
           OutlinedButton(

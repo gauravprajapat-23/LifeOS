@@ -94,16 +94,18 @@ final class HabitQuickLogAction {
     LocalDay day,
   ) async {
     lease.requireActive();
-    final row = await _db.customSelect(
-      'SELECT id, revision, effective_local_date, encrypted_payload '
-      'FROM habit_schedule_revisions WHERE habit_id = ? '
-      'AND effective_local_date <= ? '
-      'ORDER BY effective_local_date DESC, revision DESC LIMIT 1',
-      variables: [
-        Variable<String>(habitId.value),
-        Variable<String>(day.iso8601),
-      ],
-    ).getSingleOrNull();
+    final row = await _db
+        .customSelect(
+          'SELECT id, revision, effective_local_date, encrypted_payload '
+          'FROM habit_schedule_revisions WHERE habit_id = ? '
+          'AND effective_local_date <= ? '
+          'ORDER BY effective_local_date DESC, revision DESC LIMIT 1',
+          variables: [
+            Variable<String>(habitId.value),
+            Variable<String>(day.iso8601),
+          ],
+        )
+        .getSingleOrNull();
     lease.requireActive();
     if (row == null) return null;
     final scheduleId = RecordId(row.read<String>('id'));
@@ -241,7 +243,9 @@ final class HabitQuickLogAttempt {
     if (_submitted) return HabitQuickLogResult.reloadRequired;
     if (observed == null) return HabitQuickLogResult.missingObservation;
     if (observed < 0 ||
-        (_target.measure == HabitMeasure.binary && observed != 0 && observed != 1)) {
+        (_target.measure == HabitMeasure.binary &&
+            observed != 0 &&
+            observed != 1)) {
       return HabitQuickLogResult.invalidObservation;
     }
     _submitted = true;

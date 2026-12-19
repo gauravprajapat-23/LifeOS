@@ -37,37 +37,38 @@ final class EncryptedSleepStore {
   final RecordCrypto _crypto;
   final DateTime Function() _clock;
 
-  Future<SleepDayTotal> readDay(
-    PrivateAccessLease lease,
-    LocalDay day,
-  ) => _guard(lease, () => _db.transaction(() async {
-    final sessions = await _snapshot(lease);
-    lease.requireActive();
-    return summarizeRecordedSleepDay(day, sessions);
-  }));
+  Future<SleepDayTotal> readDay(PrivateAccessLease lease, LocalDay day) =>
+      _guard(
+        lease,
+        () => _db.transaction(() async {
+          final sessions = await _snapshot(lease);
+          lease.requireActive();
+          return summarizeRecordedSleepDay(day, sessions);
+        }),
+      );
 
   /// Verify one opaque record ID without scanning the encrypted history.
   /// An authenticated record's presence does not establish payload equality
   /// with a draft that the caller has already discarded.
-  Future<bool> containsRecordedSession(
-    PrivateAccessLease lease,
-    RecordId id,
-  ) => _guard(lease, () async {
-    final identity = _identity(id);
-    final row = await _db.customSelect(
-      'SELECT CASE WHEN length(encrypted_payload) <= ? '
-      'THEN encrypted_payload END AS envelope '
-      'FROM sleep_logs WHERE id = ?',
-      variables: [
-        Variable<int>(_maxEnvelopeBytes),
-        Variable<String>(id.value),
-      ],
-    ).getSingleOrNull();
-    lease.requireActive();
-    if (row == null) return false;
-    await _verifiedSession(lease, id, identity, row);
-    return true;
-  });
+  Future<bool> containsRecordedSession(PrivateAccessLease lease, RecordId id) =>
+      _guard(lease, () async {
+        final identity = _identity(id);
+        final row = await _db
+            .customSelect(
+              'SELECT CASE WHEN length(encrypted_payload) <= ? '
+              'THEN encrypted_payload END AS envelope '
+              'FROM sleep_logs WHERE id = ?',
+              variables: [
+                Variable<int>(_maxEnvelopeBytes),
+                Variable<String>(id.value),
+              ],
+            )
+            .getSingleOrNull();
+        lease.requireActive();
+        if (row == null) return false;
+        await _verifiedSession(lease, id, identity, row);
+        return true;
+      });
 
   /// Append one explicit interval. Retrying the same ID and exact authored
   /// payload is a no-op; a conflicting ID or distinct overlap is refused.
@@ -75,69 +76,74 @@ final class EncryptedSleepStore {
   Future<RecordedSleepSession> create(
     PrivateAccessLease lease,
     RecordedSleepSession session,
-  ) => _guard(lease, () => _db.transaction(() async {
-    final sessions = await _snapshot(lease);
-    lease.requireActive();
-    for (final previous in sessions) {
-      if (previous.id == session.id) {
-        if (!_samePayload(previous, session)) {
+  ) => _guard(
+    lease,
+    () => _db.transaction(() async {
+      final sessions = await _snapshot(lease);
+      lease.requireActive();
+      for (final previous in sessions) {
+        if (previous.id == session.id) {
+          if (!_samePayload(previous, session)) {
+            throw const SleepStorageConflict();
+          }
+          return previous;
+        }
+      }
+      if (sessions.length >= _maxSessions) {
+        throw const SleepDayCoverageExceeded();
+      }
+      for (final previous in sessions) {
+        if (session.startedUtc.isBefore(previous.endedUtc) &&
+            previous.startedUtc.isBefore(session.endedUtc)) {
           throw const SleepStorageConflict();
         }
-        return previous;
       }
-    }
-    if (sessions.length >= _maxSessions) {
-      throw const SleepDayCoverageExceeded();
-    }
-    for (final previous in sessions) {
-      if (session.startedUtc.isBefore(previous.endedUtc) &&
-          previous.startedUtc.isBefore(session.endedUtc)) {
-        throw const SleepStorageConflict();
+      final identity = _identity(session.id);
+      final clear = Uint8List.fromList(utf8.encode(jsonEncode(_body(session))));
+      try {
+        final sealed = await _crypto.seal(identity, clear);
+        lease.requireActive();
+        RecordEnvelope.validate(sealed);
+        if (sealed.length > _maxEnvelopeBytes ||
+            sealed.length != clear.length + RecordEnvelope.overheadBytes) {
+          throw const RedactedFailure(FailureCode.securityUnavailable);
+        }
+        final stamp = _clock().millisecondsSinceEpoch;
+        final count = await _db.customUpdate(
+          'INSERT INTO sleep_logs '
+          '(id, encrypted_payload, created_at_ms, updated_at_ms) '
+          'VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
+          variables: [
+            Variable<String>(session.id.value),
+            Variable<Uint8List>(sealed),
+            Variable<int>(stamp),
+            Variable<int>(stamp),
+          ],
+          updates: {_db.sleepLogs},
+          updateKind: UpdateKind.insert,
+        );
+        lease.requireActive();
+        if (count != 1) throw const SleepStorageConflict();
+        return session;
+      } finally {
+        clear.fillRange(0, clear.length, 0);
       }
-    }
-    final identity = _identity(session.id);
-    final clear = Uint8List.fromList(utf8.encode(jsonEncode(_body(session))));
-    try {
-      final sealed = await _crypto.seal(identity, clear);
-      lease.requireActive();
-      RecordEnvelope.validate(sealed);
-      if (sealed.length > _maxEnvelopeBytes ||
-          sealed.length != clear.length + RecordEnvelope.overheadBytes) {
-        throw const RedactedFailure(FailureCode.securityUnavailable);
-      }
-      final stamp = _clock().millisecondsSinceEpoch;
-      final count = await _db.customUpdate(
-        'INSERT INTO sleep_logs '
-        '(id, encrypted_payload, created_at_ms, updated_at_ms) '
-        'VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
-        variables: [
-          Variable<String>(session.id.value),
-          Variable<Uint8List>(sealed),
-          Variable<int>(stamp),
-          Variable<int>(stamp),
-        ],
-        updates: {_db.sleepLogs},
-        updateKind: UpdateKind.insert,
-      );
-      lease.requireActive();
-      if (count != 1) throw const SleepStorageConflict();
-      return session;
-    } finally {
-      clear.fillRange(0, clear.length, 0);
-    }
-  }));
+    }),
+  );
 
   Future<List<RecordedSleepSession>> _snapshot(PrivateAccessLease lease) async {
     lease.requireActive();
-    final rows = await _db.customSelect(
-      'SELECT id, CASE WHEN length(encrypted_payload) <= ? '
-      'THEN encrypted_payload END AS envelope '
-      'FROM sleep_logs ORDER BY id LIMIT ?',
-      variables: [
-        Variable<int>(_maxEnvelopeBytes),
-        Variable<int>(_maxSessions + 1),
-      ],
-    ).get();
+    final rows = await _db
+        .customSelect(
+          'SELECT id, CASE WHEN length(encrypted_payload) <= ? '
+          'THEN encrypted_payload END AS envelope '
+          'FROM sleep_logs ORDER BY id LIMIT ?',
+          variables: [
+            Variable<int>(_maxEnvelopeBytes),
+            Variable<int>(_maxSessions + 1),
+          ],
+        )
+        .get();
     lease.requireActive();
     if (rows.length > _maxSessions) throw const SleepDayCoverageExceeded();
     final result = <RecordedSleepSession>[];

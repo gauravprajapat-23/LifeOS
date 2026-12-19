@@ -64,9 +64,11 @@ final class WaterQuickAddController extends ChangeNotifier {
     if (_lease != null) return;
     try {
       _lease = _access.requireRecordsLease();
-      _set(_pendingId == null
-          ? WaterQuickAddState.ready
-          : WaterQuickAddState.unconfirmed);
+      _set(
+        _pendingId == null
+            ? WaterQuickAddState.ready
+            : WaterQuickAddState.unconfirmed,
+      );
     } catch (_) {
       _dropPrivateDraft();
     }
@@ -96,7 +98,11 @@ final class WaterQuickAddController extends ChangeNotifier {
       return;
     }
 
-    final entry = WaterLogEntry(id: id, recordedDay: recordedDay, amount: parsed);
+    final entry = WaterLogEntry(
+      id: id,
+      recordedDay: recordedDay,
+      amount: parsed,
+    );
     _pendingId = id;
     _draft = entry;
     await _save(lease, entry);
@@ -130,9 +136,11 @@ final class WaterQuickAddController extends ChangeNotifier {
       if (!_stillCurrent(lease)) return;
       _draft = null;
       _pendingId = null;
-      _set(stored == null
-          ? WaterQuickAddState.notRecorded
-          : WaterQuickAddState.existingEntry);
+      _set(
+        stored == null
+            ? WaterQuickAddState.notRecorded
+            : WaterQuickAddState.existingEntry,
+      );
     } catch (_) {
       if (_stillCurrent(lease)) _set(WaterQuickAddState.unconfirmed);
     } finally {

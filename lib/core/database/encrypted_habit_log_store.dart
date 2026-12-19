@@ -95,68 +95,77 @@ final class EncryptedHabitLogStore {
       throw const RedactedFailure(FailureCode.invalidInput);
     }
 
-    final saved = await _guard(() => _database.transaction(() async {
-      lease.requireActive();
-      final current = await _read(lease, habitId, day);
-      lease.requireActive();
-      if (current != null) {
-        if (current.id == id && current.observedUnits == observedUnits) {
-          return current;
+    final saved = await _guard(
+      () => _database.transaction(() async {
+        lease.requireActive();
+        final current = await _read(lease, habitId, day);
+        lease.requireActive();
+        if (current != null) {
+          if (current.id == id && current.observedUnits == observedUnits) {
+            return current;
+          }
+          throw const HabitLogConflict();
         }
-        throw const HabitLogConflict();
-      }
 
-      final row = await _database.customSelect(
-        'SELECT id, revision, effective_local_date, encrypted_payload '
-        'FROM habit_schedule_revisions WHERE habit_id = ? '
-        'AND effective_local_date <= ? '
-        'ORDER BY effective_local_date DESC, revision DESC LIMIT 1',
-        variables: [
-          Variable<String>(habitId.value),
-          Variable<String>(day.iso8601),
-        ],
-      ).getSingleOrNull();
-      lease.requireActive();
-      if (row == null) {
-        throw const RedactedFailure(FailureCode.invalidInput);
-      }
+        final row = await _database
+            .customSelect(
+              'SELECT id, revision, effective_local_date, encrypted_payload '
+              'FROM habit_schedule_revisions WHERE habit_id = ? '
+              'AND effective_local_date <= ? '
+              'ORDER BY effective_local_date DESC, revision DESC LIMIT 1',
+              variables: [
+                Variable<String>(habitId.value),
+                Variable<String>(day.iso8601),
+              ],
+            )
+            .getSingleOrNull();
+        lease.requireActive();
+        if (row == null) {
+          throw const RedactedFailure(FailureCode.invalidInput);
+        }
 
-      final scheduleId = RecordId(row.read<String>('id'));
-      await _requireScheduled(
-        lease, row, habitId, scheduleId, day, observedUnits,
-        failure: FailureCode.invalidInput,
-      );
-      final snapshot = HabitLogSnapshot(
-        id: id,
-        habitId: habitId,
-        scheduleId: scheduleId,
-        day: day,
-        observedUnits: observedUnits,
-      );
-      final ciphertext = await _encode(identity, snapshot);
-      lease.requireActive();
-      final stamp = now.millisecondsSinceEpoch;
-      final count = await _database.customUpdate(
-        'INSERT INTO habit_logs '
-        '(id, habit_id, schedule_revision_id, local_date, encrypted_payload, '
-        'created_at_ms, updated_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?) '
-        'ON CONFLICT DO NOTHING',
-        variables: [
-          Variable<String>(id.value),
-          Variable<String>(habitId.value),
-          Variable<String>(scheduleId.value),
-          Variable<String>(day.iso8601),
-          Variable<Uint8List>(ciphertext),
-          Variable<int>(stamp),
-          Variable<int>(stamp),
-        ],
-        updates: {_database.habitLogs},
-        updateKind: UpdateKind.insert,
-      );
-      lease.requireActive();
-      if (count != 1) throw const HabitLogConflict();
-      return snapshot;
-    }));
+        final scheduleId = RecordId(row.read<String>('id'));
+        await _requireScheduled(
+          lease,
+          row,
+          habitId,
+          scheduleId,
+          day,
+          observedUnits,
+          failure: FailureCode.invalidInput,
+        );
+        final snapshot = HabitLogSnapshot(
+          id: id,
+          habitId: habitId,
+          scheduleId: scheduleId,
+          day: day,
+          observedUnits: observedUnits,
+        );
+        final ciphertext = await _encode(identity, snapshot);
+        lease.requireActive();
+        final stamp = now.millisecondsSinceEpoch;
+        final count = await _database.customUpdate(
+          'INSERT INTO habit_logs '
+          '(id, habit_id, schedule_revision_id, local_date, encrypted_payload, '
+          'created_at_ms, updated_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?) '
+          'ON CONFLICT DO NOTHING',
+          variables: [
+            Variable<String>(id.value),
+            Variable<String>(habitId.value),
+            Variable<String>(scheduleId.value),
+            Variable<String>(day.iso8601),
+            Variable<Uint8List>(ciphertext),
+            Variable<int>(stamp),
+            Variable<int>(stamp),
+          ],
+          updates: {_database.habitLogs},
+          updateKind: UpdateKind.insert,
+        );
+        lease.requireActive();
+        if (count != 1) throw const HabitLogConflict();
+        return snapshot;
+      }),
+    );
     lease.requireActive();
     return saved;
   }
@@ -166,17 +175,19 @@ final class EncryptedHabitLogStore {
     RecordId habitId,
     LocalDay day,
   ) async {
-    final row = await _database.customSelect(
-      'SELECT l.id, l.schedule_revision_id, l.encrypted_payload AS log_cipher, '
-      's.revision, s.effective_local_date, s.encrypted_payload '
-      'FROM habit_logs l LEFT JOIN habit_schedule_revisions s '
-      'ON s.habit_id = l.habit_id AND s.id = l.schedule_revision_id '
-      'WHERE l.habit_id = ? AND l.local_date = ?',
-      variables: [
-        Variable<String>(habitId.value),
-        Variable<String>(day.iso8601),
-      ],
-    ).getSingleOrNull();
+    final row = await _database
+        .customSelect(
+          'SELECT l.id, l.schedule_revision_id, l.encrypted_payload AS log_cipher, '
+          's.revision, s.effective_local_date, s.encrypted_payload '
+          'FROM habit_logs l LEFT JOIN habit_schedule_revisions s '
+          'ON s.habit_id = l.habit_id AND s.id = l.schedule_revision_id '
+          'WHERE l.habit_id = ? AND l.local_date = ?',
+          variables: [
+            Variable<String>(habitId.value),
+            Variable<String>(day.iso8601),
+          ],
+        )
+        .getSingleOrNull();
     lease.requireActive();
     if (row == null) return null;
     if (row.readNullable<int>('revision') == null) {
@@ -199,7 +210,12 @@ final class EncryptedHabitLogStore {
     // Interpret the log against its authenticated original revision, not
     // whichever revision is effective today.
     await _requireScheduled(
-      lease, row, habitId, scheduleId, day, units,
+      lease,
+      row,
+      habitId,
+      scheduleId,
+      day,
+      units,
       failure: FailureCode.corruptData,
     );
     lease.requireActive();
@@ -282,13 +298,17 @@ final class EncryptedHabitLogStore {
     RecordIdentity identity,
     HabitLogSnapshot snapshot,
   ) async {
-    final plaintext = Uint8List.fromList(utf8.encode(jsonEncode({
-      'version': 1,
-      'habit': snapshot.habitId.value,
-      'schedule': snapshot.scheduleId.value,
-      'day': snapshot.day.iso8601,
-      'units': snapshot.observedUnits,
-    })));
+    final plaintext = Uint8List.fromList(
+      utf8.encode(
+        jsonEncode({
+          'version': 1,
+          'habit': snapshot.habitId.value,
+          'schedule': snapshot.scheduleId.value,
+          'day': snapshot.day.iso8601,
+          'units': snapshot.observedUnits,
+        }),
+      ),
+    );
     try {
       final result = await _crypto.seal(identity, plaintext);
       RecordEnvelope.validate(result);

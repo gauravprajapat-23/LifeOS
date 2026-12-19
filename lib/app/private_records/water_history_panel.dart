@@ -98,10 +98,15 @@ class _WaterHistoryPanelState extends State<WaterHistoryPanel>
   DayRange _window() {
     final end = widget.throughDay;
     // UTC is used only to walk calendar labels, never to re-bucket logs.
-    final start = DateTime.utc(end.year, end.month, end.day)
-        .subtract(Duration(days: _days - 1));
+    final start = DateTime.utc(
+      end.year,
+      end.month,
+      end.day,
+    ).subtract(Duration(days: _days - 1));
     return DayRange(
-      start.year < 1 ? LocalDay(1, 1, 1) : LocalDay(start.year, start.month, start.day),
+      start.year < 1
+          ? LocalDay(1, 1, 1)
+          : LocalDay(start.year, start.month, start.day),
       end,
     );
   }
@@ -128,7 +133,11 @@ class _WaterHistoryPanelState extends State<WaterHistoryPanel>
     var next = _WaterHistoryState.unavailable;
     List<WaterDaySummary>? rows;
     try {
-      rows = await store.readHistory(lease, window: window, userGoals: const {});
+      rows = await store.readHistory(
+        lease,
+        window: window,
+        userGoals: const {},
+      );
       next = _WaterHistoryState.ready;
     } on WaterHistoryCapacityExceeded {
       next = _WaterHistoryState.capacity;
@@ -176,12 +185,18 @@ class _WaterHistoryPanelState extends State<WaterHistoryPanel>
         ? _state
         : _WaterHistoryState.locked;
     final message = switch (state) {
-      _WaterHistoryState.locked =>
-        copy('Water history is locked.', 'पानी की एंट्री का इतिहास लॉक है।'),
-      _WaterHistoryState.loading =>
-        copy('Loading water history…', 'पानी की एंट्री का इतिहास खुल रहा है…'),
-      _WaterHistoryState.unavailable =>
-        copy('Water history could not be verified.', 'पानी की एंट्री की पुष्टि नहीं हो सकी।'),
+      _WaterHistoryState.locked => copy(
+        'Water history is locked.',
+        'पानी की एंट्री का इतिहास लॉक है।',
+      ),
+      _WaterHistoryState.loading => copy(
+        'Loading water history…',
+        'पानी की एंट्री का इतिहास खुल रहा है…',
+      ),
+      _WaterHistoryState.unavailable => copy(
+        'Water history could not be verified.',
+        'पानी की एंट्री की पुष्टि नहीं हो सकी।',
+      ),
       _WaterHistoryState.capacity => copy(
         'There are too many stored entries to verify this history. No totals are shown.',
         'इतिहास की पुष्टि के लिए बहुत ज़्यादा एंट्री हैं। कुल मात्रा नहीं दिखाई गई है।',
@@ -228,9 +243,11 @@ class _WaterHistoryPanelState extends State<WaterHistoryPanel>
                   ),
               OutlinedButton(
                 onPressed: busy ? null : () => _refresh(),
-                child: Text(state == _WaterHistoryState.ready
-                    ? copy('Refresh', 'दोबारा देखें')
-                    : copy('Retry', 'फिर कोशिश करें')),
+                child: Text(
+                  state == _WaterHistoryState.ready
+                      ? copy('Refresh', 'दोबारा देखें')
+                      : copy('Retry', 'फिर कोशिश करें'),
+                ),
               ),
             ],
           ),
@@ -238,10 +255,12 @@ class _WaterHistoryPanelState extends State<WaterHistoryPanel>
           for (final day in _history!.reversed)
             ListTile(
               title: Text(day.day.iso8601),
-              subtitle: Text(day.loggedMillilitres == null
-                  ? copy('No entry recorded', 'कोई एंट्री दर्ज नहीं है')
-                  : '${formatWaterMillilitres(day.loggedMillilitres!, _unit)} '
-                    '${_unit == WaterUnit.millilitres ? 'mL' : 'L'}'),
+              subtitle: Text(
+                day.loggedMillilitres == null
+                    ? copy('No entry recorded', 'कोई एंट्री दर्ज नहीं है')
+                    : '${formatWaterMillilitres(day.loggedMillilitres!, _unit)} '
+                          '${_unit == WaterUnit.millilitres ? 'mL' : 'L'}',
+              ),
             ),
       ],
     );

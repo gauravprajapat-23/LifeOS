@@ -25,7 +25,8 @@ final class PrivateSessionLifecycle extends WidgetsBindingObserver
   bool _disposed = false;
 
   @override
-  void addListener(VoidCallback listener) => _notifications.addListener(listener);
+  void addListener(VoidCallback listener) =>
+      _notifications.addListener(listener);
 
   @override
   void removeListener(VoidCallback listener) =>

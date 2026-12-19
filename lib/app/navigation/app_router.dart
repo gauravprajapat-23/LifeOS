@@ -28,7 +28,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (context, _) => Scaffold(
-      appBar: AppBar(title: Text(_copy(context, 'Page unavailable', 'पेज उपलब्ध नहीं है'))),
+      appBar: AppBar(
+        title: Text(_copy(context, 'Page unavailable', 'पेज उपलब्ध नहीं है')),
+      ),
       body: Center(
         child: FilledButton(
           onPressed: () => context.go('/'),
@@ -73,27 +75,53 @@ class LocalStorageScreen extends ConsumerWidget {
                     children: [
                       const LinearProgressIndicator(),
                       const SizedBox(height: 12),
-                      Text(_copy(context, 'Checking local storage…', 'स्थानीय स्टोरेज की जाँच हो रही है…')),
+                      Text(
+                        _copy(
+                          context,
+                          'Checking local storage…',
+                          'स्थानीय स्टोरेज की जाँच हो रही है…',
+                        ),
+                      ),
                     ],
                   ),
                   error: (_, __) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_copy(context, 'Local storage could not be opened.', 'स्थानीय स्टोरेज नहीं खुल सका।')),
                       Text(
-                        _copy(context, 'Your existing data has not been intentionally reset. '
-                        'Try opening it again; do not uninstall to recover data.', 'आपके मौजूदा डेटा को जानबूझकर रीसेट नहीं किया गया है। फिर से खोलने की कोशिश करें; डेटा वापस पाने के लिए ऐप अनइंस्टॉल न करें।'),
+                        _copy(
+                          context,
+                          'Local storage could not be opened.',
+                          'स्थानीय स्टोरेज नहीं खुल सका।',
+                        ),
+                      ),
+                      Text(
+                        _copy(
+                          context,
+                          'Your existing data has not been intentionally reset. '
+                              'Try opening it again; do not uninstall to recover data.',
+                          'आपके मौजूदा डेटा को जानबूझकर रीसेट नहीं किया गया है। फिर से खोलने की कोशिश करें; डेटा वापस पाने के लिए ऐप अनइंस्टॉल न करें।',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
                         onPressed: () => ref.invalidate(databaseProvider),
-                        child: Text(_copy(context, 'Retry storage check', 'स्टोरेज की जाँच फिर करें')),
+                        child: Text(
+                          _copy(
+                            context,
+                            'Retry storage check',
+                            'स्टोरेज की जाँच फिर करें',
+                          ),
+                        ),
                       ),
                     ],
                   ),
                   data: (_) => Text(
-                    _copy(context, 'Local database opened and checked. Private modules '
-                    'remain disabled until their security checks are complete.', 'स्थानीय डेटाबेस खोलकर जाँच लिया गया है। सुरक्षा जाँच पूरी होने तक निजी मॉड्यूल बंद रहेंगे।'),
+                    _copy(
+                      context,
+                      'Local database opened and checked. Private modules '
+                          'remain disabled until their security checks are complete.',
+                      'स्थानीय डेटाबेस खोलकर जाँच लिया गया है। सुरक्षा जाँच पूरी होने तक निजी मॉड्यूल बंद रहेंगे।',
+                    ),
                     key: const Key('storage-ready'),
                   ),
                 ),
@@ -102,16 +130,29 @@ class LocalStorageScreen extends ConsumerWidget {
                   const _KeyStatus(),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: () => context.push(setupDone ? '/settings' : '/setup'),
-                    child: Text(setupDone
-                        ? _copy(context, 'Settings', 'सेटिंग्स')
-                        : _copy(context, 'Set up LifeOS', 'LifeOS सेटअप करें')),
+                    onPressed: () =>
+                        context.push(setupDone ? '/settings' : '/setup'),
+                    child: Text(
+                      setupDone
+                          ? _copy(context, 'Settings', 'सेटिंग्स')
+                          : _copy(
+                              context,
+                              'Set up LifeOS',
+                              'LifeOS सेटअप करें',
+                            ),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 24),
                 OutlinedButton(
                   onPressed: () => context.push('/privacy'),
-                  child: Text(_copy(context, 'Storage and privacy information', 'स्टोरेज और निजता की जानकारी')),
+                  child: Text(
+                    _copy(
+                      context,
+                      'Storage and privacy information',
+                      'स्टोरेज और निजता की जानकारी',
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -130,15 +171,32 @@ class _KeyStatus extends ConsumerWidget {
     final state = ref.watch(cryptoStateProvider);
     return Text(
       state.when(
-        loading: () => _copy(context, 'Checking private key state…', 'निजी कुंजी की स्थिति जाँची जा रही है…'),
-        error: (_, __) => _copy(context, 'Private key state unavailable.', 'निजी कुंजी की स्थिति उपलब्ध नहीं है।'),
+        loading: () => _copy(
+          context,
+          'Checking private key state…',
+          'निजी कुंजी की स्थिति जाँची जा रही है…',
+        ),
+        error: (_, __) => _copy(
+          context,
+          'Private key state unavailable.',
+          'निजी कुंजी की स्थिति उपलब्ध नहीं है।',
+        ),
         data: (value) => switch (value) {
-          CryptoState.ready =>
-            _copy(context, 'Device key is accessible. Private features remain disabled.', 'डिवाइस की कुंजी उपलब्ध है। निजी सुविधाएँ अभी बंद हैं।'),
-          CryptoState.uninitialized =>
-            _copy(context, 'Private key setup has not been performed.', 'निजी कुंजी का सेटअप अभी नहीं हुआ है।'),
-          CryptoState.unavailable =>
-            _copy(context, 'Private key state unavailable; no reset performed.', 'निजी कुंजी की स्थिति उपलब्ध नहीं है; कोई रीसेट नहीं किया गया।'),
+          CryptoState.ready => _copy(
+            context,
+            'Device key is accessible. Private features remain disabled.',
+            'डिवाइस की कुंजी उपलब्ध है। निजी सुविधाएँ अभी बंद हैं।',
+          ),
+          CryptoState.uninitialized => _copy(
+            context,
+            'Private key setup has not been performed.',
+            'निजी कुंजी का सेटअप अभी नहीं हुआ है।',
+          ),
+          CryptoState.unavailable => _copy(
+            context,
+            'Private key state unavailable; no reset performed.',
+            'निजी कुंजी की स्थिति उपलब्ध नहीं है; कोई रीसेट नहीं किया गया।',
+          ),
         },
       ),
     );
@@ -151,21 +209,37 @@ class PrivacyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_copy(context, 'Storage and privacy', 'स्टोरेज और निजता'))),
+      appBar: AppBar(
+        title: Text(_copy(context, 'Storage and privacy', 'स्टोरेज और निजता')),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text(_copy(context, 'LifeOS is designed to keep core records on this device.', 'LifeOS मुख्य रिकॉर्ड इसी डिवाइस पर रखने के लिए बनाया गया है।')),
-            const SizedBox(height: 12),
             Text(
-              _copy(context, 'This foundation build does not collect personal records, '
-              'require an account, advertise or sell subscriptions.', 'यह बुनियादी संस्करण निजी रिकॉर्ड इकट्ठा नहीं करता, खाते की ज़रूरत नहीं है, विज्ञापन नहीं दिखाता और सब्सक्रिप्शन नहीं बेचता।'),
+              _copy(
+                context,
+                'LifeOS is designed to keep core records on this device.',
+                'LifeOS मुख्य रिकॉर्ड इसी डिवाइस पर रखने के लिए बनाया गया है।',
+              ),
             ),
             const SizedBox(height: 12),
             Text(
-              _copy(context, 'Encrypted private storage and portable recovery require '
-              'additional Android device verification before use.', 'एन्क्रिप्टेड निजी स्टोरेज और डेटा की पोर्टेबल रिकवरी इस्तेमाल करने से पहले Android डिवाइस पर अतिरिक्त जाँच ज़रूरी है।'),
+              _copy(
+                context,
+                'This foundation build does not collect personal records, '
+                    'require an account, advertise or sell subscriptions.',
+                'यह बुनियादी संस्करण निजी रिकॉर्ड इकट्ठा नहीं करता, खाते की ज़रूरत नहीं है, विज्ञापन नहीं दिखाता और सब्सक्रिप्शन नहीं बेचता।',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _copy(
+                context,
+                'Encrypted private storage and portable recovery require '
+                    'additional Android device verification before use.',
+                'एन्क्रिप्टेड निजी स्टोरेज और डेटा की पोर्टेबल रिकवरी इस्तेमाल करने से पहले Android डिवाइस पर अतिरिक्त जाँच ज़रूरी है।',
+              ),
             ),
           ],
         ),

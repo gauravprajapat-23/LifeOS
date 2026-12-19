@@ -103,10 +103,12 @@ final class EncryptedHabitScheduleStore {
       if (effective.iso8601.compareTo(today.iso8601) < 0) {
         throw const HabitScheduleConflict();
       }
-      final parent = await _db.customSelect(
-        'SELECT 1 AS found FROM habits WHERE id = ?',
-        variables: [Variable<String>(habitId.value)],
-      ).getSingleOrNull();
+      final parent = await _db
+          .customSelect(
+            'SELECT 1 AS found FROM habits WHERE id = ?',
+            variables: [Variable<String>(habitId.value)],
+          )
+          .getSingleOrNull();
       lease.requireActive();
       if (parent == null) {
         throw const RedactedFailure(FailureCode.invalidInput);
@@ -117,14 +119,16 @@ final class EncryptedHabitScheduleStore {
               current.effective.iso8601.compareTo(effective.iso8601) >= 0)) {
         throw const HabitScheduleConflict();
       }
-      final logOverlap = await _db.customSelect(
-        'SELECT 1 AS found FROM habit_logs '
-        'WHERE habit_id = ? AND local_date >= ? LIMIT 1',
-        variables: [
-          Variable<String>(habitId.value),
-          Variable<String>(effective.iso8601),
-        ],
-      ).getSingleOrNull();
+      final logOverlap = await _db
+          .customSelect(
+            'SELECT 1 AS found FROM habit_logs '
+            'WHERE habit_id = ? AND local_date >= ? LIMIT 1',
+            variables: [
+              Variable<String>(habitId.value),
+              Variable<String>(effective.iso8601),
+            ],
+          )
+          .getSingleOrNull();
       lease.requireActive();
       if (logOverlap != null) throw const HabitScheduleConflict();
 
@@ -157,12 +161,14 @@ final class EncryptedHabitScheduleStore {
     RecordId habitId,
   ) async {
     lease.requireActive();
-    final row = await _db.customSelect(
-      'SELECT id, revision, effective_local_date, encrypted_payload '
-      'FROM habit_schedule_revisions WHERE habit_id = ? '
-      'ORDER BY revision DESC LIMIT 1',
-      variables: [Variable<String>(habitId.value)],
-    ).getSingleOrNull();
+    final row = await _db
+        .customSelect(
+          'SELECT id, revision, effective_local_date, encrypted_payload '
+          'FROM habit_schedule_revisions WHERE habit_id = ? '
+          'ORDER BY revision DESC LIMIT 1',
+          variables: [Variable<String>(habitId.value)],
+        )
+        .getSingleOrNull();
     lease.requireActive();
     if (row == null) return null;
     final id = RecordId(row.read<String>('id'));

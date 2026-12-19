@@ -84,7 +84,8 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
     if (_locked) return false;
     try {
       final original = _lease;
-      if (original != null && identical(original, widget.runtime.requireRecordsLease())) {
+      if (original != null &&
+          identical(original, widget.runtime.requireRecordsLease())) {
         return true;
       }
       _lock();
@@ -134,7 +135,8 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
       if (opening == null) {
         setState(() {
           _finished = true;
-          _message = 'The task or its repeating schedule is no longer available.';
+          _message =
+              'The task or its repeating schedule is no longer available.';
         });
         return;
       }
@@ -163,10 +165,15 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
 
   static LocalDay? _day(String text) {
     final value = text.trim();
-    final match = RegExp(r'^([0-9]{4})-([0-9]{2})-([0-9]{2})$').firstMatch(value);
+    final match = RegExp(r'^([0-9]{4})-([0-9]{2})-([0-9]{2})$')
+        .firstMatch(value);
     if (match == null || match.end != value.length) return null;
     try {
-      return LocalDay(int.parse(match.group(1)!), int.parse(match.group(2)!), int.parse(match.group(3)!));
+      return LocalDay(
+        int.parse(match.group(1)!),
+        int.parse(match.group(2)!),
+        int.parse(match.group(3)!),
+      );
     } on FormatException {
       return null;
     }
@@ -181,8 +188,11 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
   }
 
   Future<void> _save() async {
-    if (!_checkAccess() || _saving || _finished ||
-        _form.currentState?.validate() != true) return;
+    if (!_checkAccess() ||
+        _saving ||
+        _finished ||
+        _form.currentState?.validate() != true)
+      return;
     final session = _session;
     if (session == null) return;
     setState(() {
@@ -206,7 +216,8 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
       return;
     }
 
-    final retryable = status == ScheduledEditorSave.invalidDraft ||
+    final retryable =
+        status == ScheduledEditorSave.invalidDraft ||
         status == ScheduledEditorSave.busy;
     if (!retryable) _clear();
     setState(() {
@@ -214,14 +225,13 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
       _finished = !retryable;
       _message = switch (status) {
         ScheduledEditorSave.saved => 'Task schedule saved.',
-        ScheduledEditorSave.invalidDraft =>
-          'Choose a valid effective date today or later, after the current revision, and no later than the saved end date.',
+        ScheduledEditorSave.invalidDraft => 'Choose a valid effective date today or later, after the current revision, and no later than the saved end date.',
         ScheduledEditorSave.busy => 'A save is already in progress.',
-        ScheduledEditorSave.conflictReload =>
-          'The schedule changed or overlaps existing occurrences. Reopen the task before retrying.',
+        ScheduledEditorSave.conflictReload => 'The schedule changed or overlaps existing occurrences. Reopen the task before retrying.',
         ScheduledEditorSave.closed || ScheduledEditorSave.outcomeNeedsReload =>
           'The save could not be confirmed. Reopen the task before retrying.',
-        ScheduledEditorSave.accessLost || ScheduledEditorSave.savedWhileLocked => null,
+        ScheduledEditorSave.accessLost ||
+        ScheduledEditorSave.savedWhileLocked => null,
       };
     });
     if (status == ScheduledEditorSave.saved) widget.onSaved();
@@ -268,14 +278,21 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Semantics(header: true, child: Text('Saved repeat settings')),
+                const Semantics(
+                  header: true,
+                  child: Text('Saved repeat settings'),
+                ),
                 Text('Frequency: ${rule.frequency.name}'),
                 Text('First date: ${rule.start.iso8601}'),
                 Text('End date: ${rule.end?.iso8601 ?? 'No end date'}'),
                 if (rule.frequency == RepeatFrequency.weekly)
                   Text('Weekdays: ${_weekdays(rule)}'),
-                Text('Current revision took effect: ${_previousEffective!.iso8601}'),
-                const Text('These settings and prior occurrences are retained.'),
+                Text(
+                  'Current revision took effect: ${_previousEffective!.iso8601}',
+                ),
+                const Text(
+                  'These settings and prior occurrences are retained.',
+                ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _title,
@@ -286,7 +303,8 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
                   decoration: const InputDecoration(labelText: 'Task title'),
                   validator: (value) {
                     final title = value?.trim() ?? '';
-                    if (title.isEmpty || title.length > 160 ||
+                    if (title.isEmpty ||
+                        title.length > 160 ||
                         RegExp(r'[\x00-\x1f\x7f]').hasMatch(title)) {
                       return 'Enter a single-line title of 1 to 160 characters.';
                     }
@@ -297,11 +315,13 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
                   controller: _interval,
                   enabled: !_saving,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: switch (rule.frequency) {
-                    RepeatFrequency.daily => 'Repeat every N days',
-                    RepeatFrequency.weekly => 'Repeat every N weeks',
-                    RepeatFrequency.monthly => 'Repeat every N months',
-                  }),
+                  decoration: InputDecoration(
+                    labelText: switch (rule.frequency) {
+                      RepeatFrequency.daily => 'Repeat every N days',
+                      RepeatFrequency.weekly => 'Repeat every N weeks',
+                      RepeatFrequency.monthly => 'Repeat every N months',
+                    },
+                  ),
                   validator: (value) => _repeatEvery(value ?? '') == null
                       ? 'Enter a whole number from 1 to 366.'
                       : null,
@@ -323,11 +343,18 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
         if (!_locked && _message != null)
           LifeOsNotice(title: 'Schedule status', message: _message!),
         if (!_locked && _saving)
-          const LifeOsNotice(title: 'Saving schedule', message: 'Please wait.', busy: true),
+          const LifeOsNotice(
+            title: 'Saving schedule',
+            message: 'Please wait.',
+            busy: true,
+          ),
       ],
       actions: [
         if (!_locked && !_loading && !_finished && rule != null)
-          FilledButton(onPressed: _saving ? null : _save, child: const Text('Save changes')),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: const Text('Save changes'),
+          ),
       ],
     );
   }

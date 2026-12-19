@@ -112,9 +112,11 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
       }
     }
     if (observed == null) {
-      setState(() => _notice = target.measure == HabitMeasure.binary
-          ? 'Choose Yes or No. Nothing was recorded.'
-          : 'Enter an observed amount. Enter 0 only if you observed zero.');
+      setState(
+        () => _notice = target.measure == HabitMeasure.binary
+            ? 'Choose Yes or No. Nothing was recorded.'
+            : 'Enter an observed amount. Enter 0 only if you observed zero.',
+      );
       return;
     }
 
@@ -142,7 +144,8 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
       _lock();
       return;
     }
-    final retryable = result == HabitQuickLogResult.missingObservation ||
+    final retryable =
+        result == HabitQuickLogResult.missingObservation ||
         result == HabitQuickLogResult.invalidObservation;
     if (!retryable) _clear();
     setState(() {
@@ -153,8 +156,7 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
         HabitQuickLogResult.missingObservation => 'Enter an observation first.',
         HabitQuickLogResult.invalidObservation =>
           'Enter a value that matches this habit’s observation format.',
-        HabitQuickLogResult.reloadRequired =>
-          'The schedule or observation changed. Reopen the habit before retrying.',
+        HabitQuickLogResult.reloadRequired => 'The schedule or observation changed. Reopen the habit before retrying.',
         HabitQuickLogResult.outcomeNeedsReload =>
           'The save could not be confirmed. Reopen the habit before retrying.',
         HabitQuickLogResult.accessLost ||
@@ -182,7 +184,8 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
         children: [
           LifeOsNotice(
             title: 'Habit logging locked',
-            message: 'Reopen the habit to check the observation before retrying.',
+            message:
+                'Reopen the habit to check the observation before retrying.',
           ),
         ],
       );
@@ -191,7 +194,10 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
       title: 'Record a habit',
       children: [
         if (target != null && !_finished) ...[
-          Semantics(header: true, child: Text('Observation for ${widget.attempt.day.iso8601}')),
+          Semantics(
+            header: true,
+            child: Text('Observation for ${widget.attempt.day.iso8601}'),
+          ),
           const SizedBox(height: 12),
           if (target.measure == HabitMeasure.binary) ...[
             const Text('Did you do this habit?'),
@@ -203,9 +209,11 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
                   ChoiceChip(
                     selected: _binary == value,
                     label: Text(value == 1 ? 'Yes' : 'No'),
-                    onSelected: _busy ? null : (selected) {
-                      setState(() => _binary = selected ? value : null);
-                    },
+                    onSelected: _busy
+                        ? null
+                        : (selected) {
+                            setState(() => _binary = selected ? value : null);
+                          },
                   ),
               ],
             ),
@@ -215,7 +223,9 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
               HabitMeasure.atMost => 'Limit: at most ${target.target}.',
               HabitMeasure.binary => '',
             }),
-            const Text('Record what you observed, even if you did not meet the target.'),
+            const Text(
+              'Record what you observed, even if you did not meet the target.',
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: _input,

@@ -215,7 +215,8 @@ ReminderPlan reconcileReminders({
     if (item.fireAtEpochMs <= nowEpochMs) {
       // Retain an already-registered inexact delivery inside the configured
       // grace; never schedule a catch-up alarm for an elapsed candidate.
-      if (same && nowEpochMs - item.fireAtEpochMs <= retainScheduledLatenessMs) {
+      if (same &&
+          nowEpochMs - item.fireAtEpochMs <= retainScheduledLatenessMs) {
         eligible.add(id);
       }
       continue;

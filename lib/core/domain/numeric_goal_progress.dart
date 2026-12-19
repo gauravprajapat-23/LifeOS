@@ -24,8 +24,7 @@ final class NumericGoalTarget {
     required this.startDay,
     this.deadline,
   }) {
-    if (deadline != null &&
-        deadline!.iso8601.compareTo(startDay.iso8601) < 0) {
+    if (deadline != null && deadline!.iso8601.compareTo(startDay.iso8601) < 0) {
       throw const FormatException('Goal deadline precedes start');
     }
   }

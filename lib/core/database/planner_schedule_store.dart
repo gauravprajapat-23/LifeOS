@@ -55,7 +55,6 @@ final class PlannerOccurrence {
   bool get isCompleted => completedAtMs != null;
 }
 
-
 /// An authenticated snapshot for the chosen task and local day. A due day
 /// need not have a materialized occurrence yet.
 final class PlannerCompletionTarget {
@@ -110,12 +109,14 @@ final class PlannerScheduleStore {
     required RecordId taskId,
   }) => _guarded(lease, () async {
     _identity('tasks', taskId);
-    final row = await _db.customSelect(
-      'SELECT id, revision, effective_local_date, encrypted_payload '
-      'FROM task_schedule_revisions WHERE task_id = ? '
-      'ORDER BY revision DESC LIMIT 1',
-      variables: [Variable<String>(taskId.value)],
-    ).getSingleOrNull();
+    final row = await _db
+        .customSelect(
+          'SELECT id, revision, effective_local_date, encrypted_payload '
+          'FROM task_schedule_revisions WHERE task_id = ? '
+          'ORDER BY revision DESC LIMIT 1',
+          variables: [Variable<String>(taskId.value)],
+        )
+        .getSingleOrNull();
     lease.requireActive();
     if (row == null) return null;
     final rule = await _checkedRule(lease, taskId, row);
@@ -153,31 +154,37 @@ final class PlannerScheduleStore {
     final revision = expectedPrevious + 1;
     return _db.transaction(() async {
       lease.requireActive();
-      final latest = await _db.customSelect(
-        'SELECT id, revision, effective_local_date, encrypted_payload '
-        'FROM task_schedule_revisions WHERE task_id = ? '
-        'ORDER BY revision DESC LIMIT 1',
-        variables: [Variable<String>(taskId.value)],
-      ).getSingleOrNull();
+      final latest = await _db
+          .customSelect(
+            'SELECT id, revision, effective_local_date, encrypted_payload '
+            'FROM task_schedule_revisions WHERE task_id = ? '
+            'ORDER BY revision DESC LIMIT 1',
+            variables: [Variable<String>(taskId.value)],
+          )
+          .getSingleOrNull();
       lease.requireActive();
       if ((latest?.read<int>('revision') ?? 0) != expectedPrevious) {
         throw const PlannerScheduleConflict();
       }
       if (latest != null) {
         await _checkedRule(lease, taskId, latest);
-        if (latest.read<String>('effective_local_date')
-                .compareTo(effectiveFrom.iso8601) >= 0) {
+        if (latest
+                .read<String>('effective_local_date')
+                .compareTo(effectiveFrom.iso8601) >=
+            0) {
           throw const PlannerScheduleConflict();
         }
       }
-      final overlapping = await _db.customSelect(
-        'SELECT 1 AS found FROM task_occurrences '
-        'WHERE task_id = ? AND local_date >= ? LIMIT 1',
-        variables: [
-          Variable<String>(taskId.value),
-          Variable<String>(effectiveFrom.iso8601),
-        ],
-      ).getSingleOrNull();
+      final overlapping = await _db
+          .customSelect(
+            'SELECT 1 AS found FROM task_occurrences '
+            'WHERE task_id = ? AND local_date >= ? LIMIT 1',
+            variables: [
+              Variable<String>(taskId.value),
+              Variable<String>(effectiveFrom.iso8601),
+            ],
+          )
+          .getSingleOrNull();
       lease.requireActive();
       if (overlapping != null) throw const PlannerScheduleConflict();
       final weekdays = rule.weekdays.toList()..sort();
@@ -231,12 +238,17 @@ final class PlannerScheduleStore {
       lease.requireActive();
       final existing = await _existing(lease, taskId, day, key);
       if (existing != null) return existing;
-      final effective = await _db.customSelect(
-        'SELECT id, revision, effective_local_date, encrypted_payload '
-        'FROM task_schedule_revisions WHERE task_id = ? '
-        'AND effective_local_date <= ? ORDER BY revision DESC LIMIT 1',
-        variables: [Variable<String>(taskId.value), Variable<String>(day.iso8601)],
-      ).getSingleOrNull();
+      final effective = await _db
+          .customSelect(
+            'SELECT id, revision, effective_local_date, encrypted_payload '
+            'FROM task_schedule_revisions WHERE task_id = ? '
+            'AND effective_local_date <= ? ORDER BY revision DESC LIMIT 1',
+            variables: [
+              Variable<String>(taskId.value),
+              Variable<String>(day.iso8601),
+            ],
+          )
+          .getSingleOrNull();
       lease.requireActive();
       if (effective == null) return null;
       final rule = await _checkedRule(lease, taskId, effective);
@@ -285,9 +297,10 @@ final class PlannerScheduleStore {
     PrivateAccessLease lease, {
     required RecordId taskId,
     required LocalDay day,
-  }) => _guarded(lease, () => _db.transaction(
-    () => _completionTarget(lease, taskId, day),
-  ));
+  }) => _guarded(
+    lease,
+    () => _db.transaction(() => _completionTarget(lease, taskId, day)),
+  );
 
   /// Apply an explicit chosen state, not a toggle of whatever is current.
   /// Compare the original due slot and row inside the write transaction.
@@ -297,43 +310,54 @@ final class PlannerScheduleStore {
     required PlannerCompletionTarget expected,
     required bool completed,
     RecordId? newOccurrenceId,
-  }) => _guarded(lease, () => _db.transaction(() async {
-    final target = await _completionTarget(lease, expected.taskId, expected.day);
-    if (target == null || !expected._sameAs(target)) {
-      throw const PlannerScheduleConflict();
-    }
-    if (target.isCompleted == completed) return target;
-    var occurrence = target.occurrence;
-    if (occurrence == null) {
-      if (!completed || newOccurrenceId == null) {
-        throw const RedactedFailure(FailureCode.invalidInput);
-      }
-      occurrence = await ensureOccurrence(
+  }) => _guarded(
+    lease,
+    () => _db.transaction(() async {
+      final target = await _completionTarget(
         lease,
-        taskId: target.taskId,
-        newOccurrenceId: newOccurrenceId,
-        day: target.day,
+        expected.taskId,
+        expected.day,
       );
-      if (occurrence == null ||
-          occurrence.id != newOccurrenceId ||
-          occurrence.revisionId != target.scheduleId ||
-          occurrence.stateRevision != 0) {
+      if (target == null || !expected._sameAs(target)) {
         throw const PlannerScheduleConflict();
       }
-    }
-    final saved = await setOccurrenceCompleted(
-      lease,
-      taskId: target.taskId,
-      occurrenceId: occurrence.id,
-      day: target.day,
-      expectedStateRevision: occurrence.stateRevision,
-      completed: completed,
-    );
-    lease.requireActive();
-    return PlannerCompletionTarget._(
-      target.taskId, target.day, target.scheduleId, target.scheduleRevision, saved,
-    );
-  }));
+      if (target.isCompleted == completed) return target;
+      var occurrence = target.occurrence;
+      if (occurrence == null) {
+        if (!completed || newOccurrenceId == null) {
+          throw const RedactedFailure(FailureCode.invalidInput);
+        }
+        occurrence = await ensureOccurrence(
+          lease,
+          taskId: target.taskId,
+          newOccurrenceId: newOccurrenceId,
+          day: target.day,
+        );
+        if (occurrence == null ||
+            occurrence.id != newOccurrenceId ||
+            occurrence.revisionId != target.scheduleId ||
+            occurrence.stateRevision != 0) {
+          throw const PlannerScheduleConflict();
+        }
+      }
+      final saved = await setOccurrenceCompleted(
+        lease,
+        taskId: target.taskId,
+        occurrenceId: occurrence.id,
+        day: target.day,
+        expectedStateRevision: occurrence.stateRevision,
+        completed: completed,
+      );
+      lease.requireActive();
+      return PlannerCompletionTarget._(
+        target.taskId,
+        target.day,
+        target.scheduleId,
+        target.scheduleRevision,
+        saved,
+      );
+    }),
+  );
 
   Future<PlannerCompletionTarget?> _completionTarget(
     PrivateAccessLease lease,
@@ -342,29 +366,39 @@ final class PlannerScheduleStore {
   ) async {
     _identity('tasks', taskId);
     final key = plannerOccurrenceKey(day);
-    final effective = await _db.customSelect(
-      'SELECT id, revision, effective_local_date, '
-      'CASE WHEN length(encrypted_payload) <= $_maxPayloadBytes '
-      'THEN encrypted_payload END AS encrypted_payload '
-      'FROM task_schedule_revisions WHERE task_id = ? '
-      'AND EXISTS (SELECT 1 FROM tasks WHERE tasks.id = task_schedule_revisions.task_id) '
-      'AND effective_local_date <= ? ORDER BY revision DESC LIMIT 1',
-      variables: [Variable<String>(taskId.value), Variable<String>(day.iso8601)],
-    ).getSingleOrNull();
+    final effective = await _db
+        .customSelect(
+          'SELECT id, revision, effective_local_date, '
+          'CASE WHEN length(encrypted_payload) <= $_maxPayloadBytes '
+          'THEN encrypted_payload END AS encrypted_payload '
+          'FROM task_schedule_revisions WHERE task_id = ? '
+          'AND EXISTS (SELECT 1 FROM tasks WHERE tasks.id = task_schedule_revisions.task_id) '
+          'AND effective_local_date <= ? ORDER BY revision DESC LIMIT 1',
+          variables: [
+            Variable<String>(taskId.value),
+            Variable<String>(day.iso8601),
+          ],
+        )
+        .getSingleOrNull();
     lease.requireActive();
-    final coordinates = await _db.customSelect(
-      'SELECT id, occurrence_key, local_date FROM task_occurrences '
-      'WHERE task_id = ? AND (local_date = ? OR occurrence_key = ?) LIMIT 2',
-      variables: [
-        Variable<String>(taskId.value),
-        Variable<String>(day.iso8601),
-        Variable<String>(key),
-      ],
-    ).get();
+    final coordinates = await _db
+        .customSelect(
+          'SELECT id, occurrence_key, local_date FROM task_occurrences '
+          'WHERE task_id = ? AND (local_date = ? OR occurrence_key = ?) LIMIT 2',
+          variables: [
+            Variable<String>(taskId.value),
+            Variable<String>(day.iso8601),
+            Variable<String>(key),
+          ],
+        )
+        .get();
     lease.requireActive();
     if (coordinates.length > 1 ||
-        coordinates.any((row) => row.read<String>('occurrence_key') != key ||
-            row.read<String>('local_date') != day.iso8601)) {
+        coordinates.any(
+          (row) =>
+              row.read<String>('occurrence_key') != key ||
+              row.read<String>('local_date') != day.iso8601,
+        )) {
       throw const RedactedFailure(FailureCode.corruptData);
     }
     if (effective == null ||
@@ -390,7 +424,11 @@ final class PlannerScheduleStore {
     }
     lease.requireActive();
     return PlannerCompletionTarget._(
-      taskId, day, scheduleId, scheduleRevision, occurrence,
+      taskId,
+      day,
+      scheduleId,
+      scheduleRevision,
+      occurrence,
     );
   }
 
@@ -484,19 +522,21 @@ final class PlannerScheduleStore {
   ) async => (await _readStoredOccurrence(lease, taskId, day, key))?.occurrence;
 
   Future<({PlannerOccurrence occurrence, Uint8List envelope})?>
-      _readStoredOccurrence(
+  _readStoredOccurrence(
     PrivateAccessLease lease,
     RecordId taskId,
     LocalDay day,
     String key,
   ) async {
-    final row = await _db.customSelect(
-      'SELECT id, schedule_revision_id, local_date, '
-      'CASE WHEN length(encrypted_payload) <= $_maxPayloadBytes '
-      'THEN encrypted_payload END AS encrypted_payload '
-      'FROM task_occurrences WHERE task_id = ? AND occurrence_key = ?',
-      variables: [Variable<String>(taskId.value), Variable<String>(key)],
-    ).getSingleOrNull();
+    final row = await _db
+        .customSelect(
+          'SELECT id, schedule_revision_id, local_date, '
+          'CASE WHEN length(encrypted_payload) <= $_maxPayloadBytes '
+          'THEN encrypted_payload END AS encrypted_payload '
+          'FROM task_occurrences WHERE task_id = ? AND occurrence_key = ?',
+          variables: [Variable<String>(taskId.value), Variable<String>(key)],
+        )
+        .getSingleOrNull();
     lease.requireActive();
     if (row == null) return null;
     final id = RecordId(row.read<String>('id'));
@@ -580,13 +620,21 @@ final class PlannerScheduleStore {
   static LocalDay _day(String value) {
     final parts = value.split('-');
     if (parts.length != 3) throw const FormatException('Invalid date');
-    final day = LocalDay(int.parse(parts[0]), int.parse(parts[1]), int.parse(parts[2]));
+    final day = LocalDay(
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+      int.parse(parts[2]),
+    );
     if (day.iso8601 != value) throw const FormatException('Invalid date');
     return day;
   }
 
   static RecordIdentity _identity(String namespace, RecordId id) =>
-      RecordIdentity(namespace: namespace, recordId: id.value, field: 'encrypted_payload');
+      RecordIdentity(
+        namespace: namespace,
+        recordId: id.value,
+        field: 'encrypted_payload',
+      );
 
   Future<Uint8List> _seal(
     PrivateAccessLease lease,
@@ -641,7 +689,10 @@ final class PlannerScheduleStore {
     }
   }
 
-  Future<T> _guarded<T>(PrivateAccessLease lease, Future<T> Function() work) async {
+  Future<T> _guarded<T>(
+    PrivateAccessLease lease,
+    Future<T> Function() work,
+  ) async {
     lease.requireActive();
     try {
       final result = await work();

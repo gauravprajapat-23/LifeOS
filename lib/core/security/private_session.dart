@@ -122,8 +122,7 @@ final class PrivateSession {
     _foreground = next;
     if (next == PrivateForegroundState.background) {
       lock();
-    } else if (next == PrivateForegroundState.inactive &&
-        _generation != null) {
+    } else if (next == PrivateForegroundState.inactive && _generation != null) {
       lock();
     }
     // An OS prompt can temporarily make the app inactive. No lease exists

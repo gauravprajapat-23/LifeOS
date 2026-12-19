@@ -21,28 +21,35 @@ abstract final class HabitSchedulePayload {
   }) {
     if (revision <= 0 ||
         restDays.length > 366 ||
-        restDays.any((day) => day.iso8601.compareTo(effective.iso8601) < 0 ||
-            !schedule.includes(day))) {
+        restDays.any(
+          (day) =>
+              day.iso8601.compareTo(effective.iso8601) < 0 ||
+              !schedule.includes(day),
+        )) {
       throw const RedactedFailure(FailureCode.invalidInput);
     }
     final weekdays = schedule.weekdays.toList()..sort();
     final rests = restDays.map((day) => day.iso8601).toList()..sort();
-    return Uint8List.fromList(utf8.encode(jsonEncode({
-      'v': 1,
-      'habit': habitId.value,
-      'schedule': scheduleId.value,
-      'revision': revision,
-      'effective': effective.iso8601,
-      'start': schedule.start.iso8601,
-      'end': schedule.end?.iso8601,
-      'frequency': schedule.frequency.name,
-      'interval': schedule.interval,
-      'weekdays': weekdays,
-      'measure': target.measure.name,
-      'target': target.target,
-      'rest': rests,
-      'paused': paused,
-    })));
+    return Uint8List.fromList(
+      utf8.encode(
+        jsonEncode({
+          'v': 1,
+          'habit': habitId.value,
+          'schedule': scheduleId.value,
+          'revision': revision,
+          'effective': effective.iso8601,
+          'start': schedule.start.iso8601,
+          'end': schedule.end?.iso8601,
+          'frequency': schedule.frequency.name,
+          'interval': schedule.interval,
+          'weekdays': weekdays,
+          'measure': target.measure.name,
+          'target': target.target,
+          'rest': rests,
+          'paused': paused,
+        }),
+      ),
+    );
   }
 
   /// Suitable for EncryptedHabitLogStore's decodeRule only after the stored
@@ -92,8 +99,11 @@ abstract final class HabitSchedulePayload {
       if (rawRest.length > 366) throw const FormatException();
       final rests = rawRest.map((item) => _parseDay(item as String)).toSet();
       if (rests.length != rawRest.length ||
-          rests.any((rest) => rest.iso8601.compareTo(effective.iso8601) < 0 ||
-              !schedule.includes(rest))) {
+          rests.any(
+            (rest) =>
+                rest.iso8601.compareTo(effective.iso8601) < 0 ||
+                !schedule.includes(rest),
+          )) {
         throw const FormatException();
       }
       if (map['paused'] == true ||

@@ -21,7 +21,9 @@ class LifeOsCopyScope extends StatefulWidget {
   /// Allows Setup's draft System option to preview the device language even
   /// while the persisted application language is explicitly set.
   static bool deviceUsesHindi(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_CopyLanguage>()?.deviceHindi ??
+      context
+          .dependOnInheritedWidgetOfExactType<_CopyLanguage>()
+          ?.deviceHindi ??
       (WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'hi');
 
   @override

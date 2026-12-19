@@ -56,10 +56,12 @@ final class EncryptedHabitDayReader implements HabitSummaryRepository {
     _lease.requireActive();
     // Listen only for committed updates, then resolve a fresh, consistent
     // snapshot rather than aggregating stale rows from the notification.
-    final changes = _db.customSelect(
-      'SELECT 1 AS ready',
-      readsFrom: {_db.habits, _db.habitLogs, _db.habitScheduleRevisions},
-    ).watch();
+    final changes = _db
+        .customSelect(
+          'SELECT 1 AS ready',
+          readsFrom: {_db.habits, _db.habitLogs, _db.habitScheduleRevisions},
+        )
+        .watch();
     await for (final _ in changes) {
       _lease.requireActive();
       final summary = await readDay(day);
@@ -81,8 +83,9 @@ final class EncryptedHabitDayReader implements HabitSummaryRepository {
         // Use the immutable log revision when observed; otherwise use the
         // revision effective on the requested day. A missing original revision
         // is a hard failure, not a fallback to the current schedule.
-        final rows = await _db.customSelect(
-          '''
+        final rows = await _db
+            .customSelect(
+              '''
 SELECT h.id AS habit_id, l.id AS log_id, s.id AS schedule_id,
        s.revision, s.effective_local_date,
        CASE WHEN length(s.encrypted_payload) <= ? THEN s.encrypted_payload END
@@ -100,13 +103,14 @@ LEFT JOIN habit_schedule_revisions s ON s.habit_id = h.id AND s.id =
 ORDER BY h.id
 LIMIT ?
 ''',
-          variables: [
-            Variable<int>(_maxScheduleBytes),
-            Variable<String>(day.iso8601),
-            Variable<String>(day.iso8601),
-            Variable<int>(_maxHabits + 1),
-          ],
-        ).get();
+              variables: [
+                Variable<int>(_maxScheduleBytes),
+                Variable<String>(day.iso8601),
+                Variable<String>(day.iso8601),
+                Variable<int>(_maxHabits + 1),
+              ],
+            )
+            .get();
         _lease.requireActive();
         if (rows.length > _maxHabits) {
           throw const HabitDayCoverageExceeded();
@@ -138,13 +142,15 @@ LIMIT ?
               observedUnits = log.observedUnits;
             }
           }
-          contributions.add(CommittedHabitDay.fromRule(
-            habitId: habitId,
-            day: day,
-            today: today,
-            rule: rule,
-            observedUnits: observedUnits,
-          ));
+          contributions.add(
+            CommittedHabitDay.fromRule(
+              habitId: habitId,
+              day: day,
+              today: today,
+              rule: rule,
+              observedUnits: observedUnits,
+            ),
+          );
         }
         _lease.requireActive();
         return projectCommittedHabitDay(day, contributions);

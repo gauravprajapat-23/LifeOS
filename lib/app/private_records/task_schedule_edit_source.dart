@@ -171,11 +171,13 @@ final class TaskScheduleEditSession {
     } on FormatException {
       return ScheduledEditorSave.invalidDraft;
     }
-    final status = await _controller.save(TaskEditorDraft(
-      effective: effective,
-      schedule: preserved,
-      title: newTitle,
-    ));
+    final status = await _controller.save(
+      TaskEditorDraft(
+        effective: effective,
+        schedule: preserved,
+        title: newTitle,
+      ),
+    );
     if (status != ScheduledEditorSave.busy &&
         status != ScheduledEditorSave.invalidDraft) {
       close();

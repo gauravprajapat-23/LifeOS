@@ -27,21 +27,31 @@ class SetupScreen extends ConsumerWidget {
         settings: settings,
       ),
       loading: () => LifeOsScreen(
-        title: settings ? copy('Settings', 'सेटिंग्स') : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
+        title: settings
+            ? copy('Settings', 'सेटिंग्स')
+            : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
         children: [
           LifeOsNotice(
             title: copy('Loading preferences', 'प्राथमिकताएँ खुल रही हैं'),
-            message: copy('Opening local settings on this device.', 'इस डिवाइस पर स्थानीय सेटिंग्स खोली जा रही हैं।'),
+            message: copy(
+              'Opening local settings on this device.',
+              'इस डिवाइस पर स्थानीय सेटिंग्स खोली जा रही हैं।',
+            ),
             busy: true,
           ),
         ],
       ),
       error: (_, __) => LifeOsScreen(
-        title: settings ? copy('Settings', 'सेटिंग्स') : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
+        title: settings
+            ? copy('Settings', 'सेटिंग्स')
+            : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
         children: [
           LifeOsNotice(
             title: copy('Settings unavailable', 'सेटिंग्स उपलब्ध नहीं हैं'),
-            message: copy('Your settings have not been reset.', 'आपकी सेटिंग्स रीसेट नहीं की गई हैं।'),
+            message: copy(
+              'Your settings have not been reset.',
+              'आपकी सेटिंग्स रीसेट नहीं की गई हैं।',
+            ),
             action: OutlinedButton(
               onPressed: () {
                 if (ref.read(databaseProvider).hasError) {
@@ -63,11 +73,7 @@ class SetupScreen extends ConsumerWidget {
 }
 
 class _SetupForm extends ConsumerStatefulWidget {
-  const _SetupForm({
-    super.key,
-    required this.initial,
-    required this.settings,
-  });
+  const _SetupForm({super.key, required this.initial, required this.settings});
 
   final AppPreferences initial;
   final bool settings;
@@ -80,15 +86,16 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
   late ThemePreference _theme = widget.initial.theme;
   late LocalePreference _locale = widget.initial.locale;
   late final _modules = Map<PersonalModule, bool>.of(widget.initial.modules);
-  late int _step = widget.initial.onboarding == OnboardingState.inProgress ? 1 : 0;
+  late int _step = widget.initial.onboarding == OnboardingState.inProgress
+      ? 1
+      : 0;
   bool _busy = false;
   bool _failed = false;
 
   bool get _hindi => switch (_locale) {
     LocalePreference.en => false,
     LocalePreference.hi => true,
-    LocalePreference.system =>
-      LifeOsCopyScope.deviceUsesHindi(context),
+    LocalePreference.system => LifeOsCopyScope.deviceUsesHindi(context),
   };
 
   String _text(String english, String hindi) => _hindi ? hindi : english;
@@ -106,12 +113,14 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
     try {
       final repository = await ref.read(preferencesRepositoryProvider.future);
       final current = await repository.read();
-      await repository.save(AppPreferences(
-        theme: includeChoices ? _theme : current.theme,
-        locale: includeChoices ? _locale : current.locale,
-        modules: includeChoices ? _modules : current.modules,
-        onboarding: onboarding ?? current.onboarding,
-      ));
+      await repository.save(
+        AppPreferences(
+          theme: includeChoices ? _theme : current.theme,
+          locale: includeChoices ? _locale : current.locale,
+          modules: includeChoices ? _modules : current.modules,
+          onboarding: onboarding ?? current.onboarding,
+        ),
+      );
       if (mounted) afterSave();
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -165,7 +174,10 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
             if (_busy)
               LifeOsNotice(
                 title: _text('Saving', 'सहेज रहे हैं'),
-                message: _text('Writing local preferences.', 'स्थानीय प्राथमिकताएँ सहेजी जा रही हैं।'),
+                message: _text(
+                  'Writing local preferences.',
+                  'स्थानीय प्राथमिकताएँ सहेजी जा रही हैं।',
+                ),
                 busy: true,
               ),
             if (_failed)
@@ -185,38 +197,47 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
               ),
             if (!settings)
               TextButton(
-                onPressed: _busy ? null : () => _save(
-                  onboarding: OnboardingState.skipped,
-                  includeChoices: false,
-                  afterSave: () => context.go('/'),
-                ),
+                onPressed: _busy
+                    ? null
+                    : () => _save(
+                        onboarding: OnboardingState.skipped,
+                        includeChoices: false,
+                        afterSave: () => context.go('/'),
+                      ),
                 child: Text(_text('Skip setup', 'सेटअप छोड़ें')),
               ),
             FilledButton(
-              onPressed: _busy ? null : () async {
-                if (settings || _step == 4) {
-                  await _save(
-                    onboarding: settings ? null : OnboardingState.completed,
-                    includeChoices: true,
-                    afterSave: () => context.go('/'),
-                  );
-                } else if (_step == 0) {
-                  if (widget.initial.onboarding == OnboardingState.notStarted) {
-                    await _save(
-                      onboarding: OnboardingState.inProgress,
-                      includeChoices: false,
-                      afterSave: () => setState(() => _step = 1),
-                    );
-                  } else {
-                    setState(() => _step = 1);
-                  }
-                } else {
-                  setState(() => _step++);
-                }
-              },
-              child: Text(settings || _step == 4
-                  ? _text('Save', 'सहेजें')
-                  : _text('Continue', 'आगे बढ़ें')),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      if (settings || _step == 4) {
+                        await _save(
+                          onboarding: settings
+                              ? null
+                              : OnboardingState.completed,
+                          includeChoices: true,
+                          afterSave: () => context.go('/'),
+                        );
+                      } else if (_step == 0) {
+                        if (widget.initial.onboarding ==
+                            OnboardingState.notStarted) {
+                          await _save(
+                            onboarding: OnboardingState.inProgress,
+                            includeChoices: false,
+                            afterSave: () => setState(() => _step = 1),
+                          );
+                        } else {
+                          setState(() => _step = 1);
+                        }
+                      } else {
+                        setState(() => _step++);
+                      }
+                    },
+              child: Text(
+                settings || _step == 4
+                    ? _text('Save', 'सहेजें')
+                    : _text('Continue', 'आगे बढ़ें'),
+              ),
             ),
           ],
         ),
@@ -233,7 +254,10 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
     for (final option in ThemePreference.values)
       ListTile(
         title: Text(switch (option) {
-          ThemePreference.system => _text('System appearance', 'डिवाइस जैसा रूप'),
+          ThemePreference.system => _text(
+            'System appearance',
+            'डिवाइस जैसा रूप',
+          ),
           ThemePreference.light => _text('Light', 'लाइट'),
           ThemePreference.dark => _text('Dark', 'डार्क'),
           ThemePreference.amoled => 'AMOLED',
@@ -281,7 +305,9 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
           PersonalModule.recap => _text('Recap', 'सारांश'),
         }),
         value: _modules[module] ?? false,
-        onChanged: _busy ? null : (enabled) => setState(() => _modules[module] = enabled),
+        onChanged: _busy
+            ? null
+            : (enabled) => setState(() => _modules[module] = enabled),
       ),
   ];
 

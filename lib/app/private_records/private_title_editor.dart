@@ -141,7 +141,10 @@ class _PrivateTitleEditorState extends State<PrivateTitleEditor>
 
   Future<void> _save() async {
     _checkAccess();
-    if (_locked || _busy || _loadFailed || _form.currentState?.validate() != true) {
+    if (_locked ||
+        _busy ||
+        _loadFailed ||
+        _form.currentState?.validate() != true) {
       return;
     }
     if (widget.editExisting && _revision == null) return;
@@ -177,7 +180,10 @@ class _PrivateTitleEditorState extends State<PrivateTitleEditor>
       if (!mounted) return;
       _checkAccess();
       if (!_locked) {
-        setState(() => _message = 'This record changed. Close and reopen it before saving.');
+        setState(
+          () => _message =
+              'This record changed. Close and reopen it before saving.',
+        );
       }
     } catch (_) {
       if (!mounted) return;

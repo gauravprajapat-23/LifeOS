@@ -78,10 +78,12 @@ final class EncryptedTitleStore {
     lease.requireActive();
     final identity = _identity(id);
     try {
-      final row = await _database.customSelect(
-        'SELECT encrypted_payload, updated_at_ms FROM ${_kind.table} WHERE id = ?',
-        variables: [Variable<String>(id.value)],
-      ).getSingleOrNull();
+      final row = await _database
+          .customSelect(
+            'SELECT encrypted_payload, updated_at_ms FROM ${_kind.table} WHERE id = ?',
+            variables: [Variable<String>(id.value)],
+          )
+          .getSingleOrNull();
       lease.requireActive();
       if (row == null) return null;
       final envelope = row.read<Uint8List>('encrypted_payload');
@@ -210,10 +212,9 @@ final class EncryptedTitleStore {
   }
 
   Future<Uint8List> _encode(RecordIdentity identity, String title) async {
-    final plaintext = Uint8List.fromList(utf8.encode(jsonEncode({
-      'version': 1,
-      'title': title,
-    })));
+    final plaintext = Uint8List.fromList(
+      utf8.encode(jsonEncode({'version': 1, 'title': title})),
+    );
     try {
       final result = await _crypto.seal(identity, plaintext);
       RecordEnvelope.validate(result);

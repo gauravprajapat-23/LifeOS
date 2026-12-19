@@ -91,5 +91,9 @@ DailyHabitSummary projectCommittedHabitDay(
     if (contribution.completed) completed++;
   }
 
-  return DailyHabitSummary(day: day, applicable: applicable, completed: completed);
+  return DailyHabitSummary(
+    day: day,
+    applicable: applicable,
+    completed: completed,
+  );
 }

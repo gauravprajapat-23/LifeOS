@@ -114,17 +114,23 @@ final class ScheduledEditorController {
     _busy = true;
     try {
       await _write(draft);
-      return _finish(_hasAccess()
-          ? ScheduledEditorSave.saved
-          : ScheduledEditorSave.savedWhileLocked);
+      return _finish(
+        _hasAccess()
+            ? ScheduledEditorSave.saved
+            : ScheduledEditorSave.savedWhileLocked,
+      );
     } on ScheduleCreationNeedsRecheck catch (error) {
-      return _finish(error.visibility == ScheduleCreationVisibility.committedButLocked
-          ? ScheduledEditorSave.savedWhileLocked
-          : ScheduledEditorSave.outcomeNeedsReload);
+      return _finish(
+        error.visibility == ScheduleCreationVisibility.committedButLocked
+            ? ScheduledEditorSave.savedWhileLocked
+            : ScheduledEditorSave.outcomeNeedsReload,
+      );
     } on ScheduleEditNeedsReload catch (error) {
-      return _finish(error.outcome == ScheduleEditOutcome.committedButLocked
-          ? ScheduledEditorSave.savedWhileLocked
-          : ScheduledEditorSave.outcomeNeedsReload);
+      return _finish(
+        error.outcome == ScheduleEditOutcome.committedButLocked
+            ? ScheduledEditorSave.savedWhileLocked
+            : ScheduledEditorSave.outcomeNeedsReload,
+      );
     } on PrivateTitleConflict {
       return _conflict();
     } on PlannerScheduleConflict {
@@ -144,9 +150,11 @@ final class ScheduledEditorController {
     }
   }
 
-  ScheduledEditorSave _conflict() => _finish(_hasAccess()
-      ? ScheduledEditorSave.conflictReload
-      : ScheduledEditorSave.accessLost);
+  ScheduledEditorSave _conflict() => _finish(
+    _hasAccess()
+        ? ScheduledEditorSave.conflictReload
+        : ScheduledEditorSave.accessLost,
+  );
 
   ScheduledEditorSave _finish(ScheduledEditorSave result) {
     _closed = true;
@@ -169,14 +177,24 @@ final class ScheduledEditorController {
       switch (draft) {
         case TaskEditorDraft():
           await creation.createTask(
-            _lease, taskId: recordId, scheduleId: scheduleId,
-            title: draft.title!, effective: draft.effective, schedule: draft.schedule,
+            _lease,
+            taskId: recordId,
+            scheduleId: scheduleId,
+            title: draft.title!,
+            effective: draft.effective,
+            schedule: draft.schedule,
           );
         case HabitEditorDraft():
           await creation.createHabit(
-            _lease, habitId: recordId, scheduleId: scheduleId,
-            title: draft.title!, effective: draft.effective, schedule: draft.schedule,
-            target: draft.target, restDays: draft.restDays, paused: draft.paused,
+            _lease,
+            habitId: recordId,
+            scheduleId: scheduleId,
+            title: draft.title!,
+            effective: draft.effective,
+            schedule: draft.schedule,
+            target: draft.target,
+            restDays: draft.restDays,
+            paused: draft.paused,
           );
       }
       return;
@@ -186,14 +204,26 @@ final class ScheduledEditorController {
     switch (draft) {
       case TaskEditorDraft():
         await editing.editTask(
-          _lease, taskId: recordId, newScheduleId: scheduleId, expected: expected,
-          effective: draft.effective, schedule: draft.schedule, newTitle: draft.title,
+          _lease,
+          taskId: recordId,
+          newScheduleId: scheduleId,
+          expected: expected,
+          effective: draft.effective,
+          schedule: draft.schedule,
+          newTitle: draft.title,
         );
       case HabitEditorDraft():
         await editing.editHabit(
-          _lease, habitId: recordId, newScheduleId: scheduleId, expected: expected,
-          effective: draft.effective, schedule: draft.schedule, newTitle: draft.title,
-          target: draft.target, restDays: draft.restDays, paused: draft.paused,
+          _lease,
+          habitId: recordId,
+          newScheduleId: scheduleId,
+          expected: expected,
+          effective: draft.effective,
+          schedule: draft.schedule,
+          newTitle: draft.title,
+          target: draft.target,
+          restDays: draft.restDays,
+          paused: draft.paused,
         );
     }
   }

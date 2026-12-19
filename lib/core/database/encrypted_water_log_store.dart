@@ -67,43 +67,41 @@ final class EncryptedWaterLogStore {
   /// Retrying the same generated ID and identical input is a no-op even
   /// after process death. The caller must retain that ID across retries.
   /// Different IDs are different logs; no amount/time heuristics merge them.
-  Future<WaterLogEntry> create(
-    PrivateAccessLease lease,
-    WaterLogEntry entry,
-  ) => _guarded(lease, () async {
-    final identity = _identity(entry.id);
-    return _db.transaction(() async {
-      final current = await _find(lease, entry.id);
-      if (current != null) return _match(entry, current);
-      final encrypted = await _seal(lease, identity, entry);
-      lease.requireActive();
+  Future<WaterLogEntry> create(PrivateAccessLease lease, WaterLogEntry entry) =>
+      _guarded(lease, () async {
+        final identity = _identity(entry.id);
+        return _db.transaction(() async {
+          final current = await _find(lease, entry.id);
+          if (current != null) return _match(entry, current);
+          final encrypted = await _seal(lease, identity, entry);
+          lease.requireActive();
 
-      final createdAt = _clock().millisecondsSinceEpoch;
-      if (createdAt < 1) {
-        throw const RedactedFailure(FailureCode.invalidInput);
-      }
-      final rows = await _db.customUpdate(
-        'INSERT INTO water_logs (id, encrypted_payload, created_at_ms, '
-        'updated_at_ms) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
-        variables: [
-          Variable<String>(entry.id.value),
-          Variable<Uint8List>(encrypted),
-          Variable<int>(createdAt),
-          Variable<int>(createdAt),
-        ],
-        updates: {_db.waterLogs},
-        updateKind: UpdateKind.insert,
-      );
-      lease.requireActive();
-      if (rows == 1) return entry;
-      if (rows != 0) {
-        throw const RedactedFailure(FailureCode.ioFailure);
-      }
-      final committed = await _find(lease, entry.id);
-      if (committed == null) throw const WaterLogConflict();
-      return _match(entry, committed);
-    });
-  });
+          final createdAt = _clock().millisecondsSinceEpoch;
+          if (createdAt < 1) {
+            throw const RedactedFailure(FailureCode.invalidInput);
+          }
+          final rows = await _db.customUpdate(
+            'INSERT INTO water_logs (id, encrypted_payload, created_at_ms, '
+            'updated_at_ms) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
+            variables: [
+              Variable<String>(entry.id.value),
+              Variable<Uint8List>(encrypted),
+              Variable<int>(createdAt),
+              Variable<int>(createdAt),
+            ],
+            updates: {_db.waterLogs},
+            updateKind: UpdateKind.insert,
+          );
+          lease.requireActive();
+          if (rows == 1) return entry;
+          if (rows != 0) {
+            throw const RedactedFailure(FailureCode.ioFailure);
+          }
+          final committed = await _find(lease, entry.id);
+          if (committed == null) throw const WaterLogConflict();
+          return _match(entry, committed);
+        });
+      });
 
   Future<WaterLogEntry?> read(PrivateAccessLease lease, RecordId id) =>
       _guarded(lease, () => _find(lease, id));
@@ -120,16 +118,18 @@ final class EncryptedWaterLogStore {
       throw const RedactedFailure(FailureCode.invalidInput);
     }
     if (after != null) _identity(after);
-    final rows = await _db.customSelect(
-      after == null
-          ? 'SELECT id, $_boundedCipher FROM water_logs ORDER BY id LIMIT ?'
-          : 'SELECT id, $_boundedCipher FROM water_logs '
-            'WHERE id > ? ORDER BY id LIMIT ?',
-      variables: [
-        if (after != null) Variable<String>(after.value),
-        Variable<int>(maximum + 1),
-      ],
-    ).get();
+    final rows = await _db
+        .customSelect(
+          after == null
+              ? 'SELECT id, $_boundedCipher FROM water_logs ORDER BY id LIMIT ?'
+              : 'SELECT id, $_boundedCipher FROM water_logs '
+                    'WHERE id > ? ORDER BY id LIMIT ?',
+          variables: [
+            if (after != null) Variable<String>(after.value),
+            Variable<int>(maximum + 1),
+          ],
+        )
+        .get();
     lease.requireActive();
     final entries = <WaterLogEntry>[];
     for (final row in rows.take(maximum)) {
@@ -163,10 +163,12 @@ final class EncryptedWaterLogStore {
       final goal = userGoals[day];
       if (goal != null) goals[day] = goal;
     }
-    final rows = await _db.customSelect(
-      'SELECT id, $_boundedCipher FROM water_logs ORDER BY id LIMIT ?',
-      variables: [Variable<int>(_maxHistoryRows + 1)],
-    ).get();
+    final rows = await _db
+        .customSelect(
+          'SELECT id, $_boundedCipher FROM water_logs ORDER BY id LIMIT ?',
+          variables: [Variable<int>(_maxHistoryRows + 1)],
+        )
+        .get();
     lease.requireActive();
     if (rows.length > _maxHistoryRows) {
       throw const WaterHistoryCapacityExceeded();
@@ -190,16 +192,15 @@ final class EncryptedWaterLogStore {
     );
   });
 
-  Future<WaterLogEntry?> _find(
-    PrivateAccessLease lease,
-    RecordId id,
-  ) async {
+  Future<WaterLogEntry?> _find(PrivateAccessLease lease, RecordId id) async {
     _identity(id);
     lease.requireActive();
-    final row = await _db.customSelect(
-      'SELECT $_boundedCipher FROM water_logs WHERE id = ?',
-      variables: [Variable<String>(id.value)],
-    ).getSingleOrNull();
+    final row = await _db
+        .customSelect(
+          'SELECT $_boundedCipher FROM water_logs WHERE id = ?',
+          variables: [Variable<String>(id.value)],
+        )
+        .getSingleOrNull();
     lease.requireActive();
     if (row == null) return null;
     return _open(lease, id, row);
@@ -219,12 +220,16 @@ final class EncryptedWaterLogStore {
     RecordIdentity identity,
     WaterLogEntry entry,
   ) async {
-    final clear = Uint8List.fromList(utf8.encode(jsonEncode({
-      'v': 1,
-      'id': entry.id.value,
-      'recordedDay': entry.recordedDay.iso8601,
-      'millilitres': entry.amount.millilitres,
-    })));
+    final clear = Uint8List.fromList(
+      utf8.encode(
+        jsonEncode({
+          'v': 1,
+          'id': entry.id.value,
+          'recordedDay': entry.recordedDay.iso8601,
+          'millilitres': entry.amount.millilitres,
+        }),
+      ),
+    );
     try {
       if (clear.length + RecordEnvelope.overheadBytes > _maxEnvelopeBytes) {
         throw const RedactedFailure(FailureCode.invalidInput);

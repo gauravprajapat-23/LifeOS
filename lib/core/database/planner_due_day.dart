@@ -40,8 +40,9 @@ extension PlannerDueDayRead on PlannerScheduleStore {
     try {
       final result = await _db.transaction(() async {
         lease.requireActive();
-        final rows = await _db.customSelect(
-          '''
+        final rows = await _db
+            .customSelect(
+              '''
 SELECT t.id AS task_id, s.id, s.revision, s.effective_local_date,
        CASE WHEN length(s.encrypted_payload) <= ? THEN s.encrypted_payload END
          AS encrypted_payload,
@@ -57,14 +58,15 @@ LEFT JOIN task_occurrences o ON o.task_id = t.id
 ORDER BY t.id
 LIMIT ?
 ''',
-          variables: [
-            Variable<int>(maxScheduleBytes),
-            Variable<String>(date),
-            Variable<String>(date),
-            Variable<String>(occurrenceKey),
-            Variable<int>(maxTasks + 1),
-          ],
-        ).get();
+              variables: [
+                Variable<int>(maxScheduleBytes),
+                Variable<String>(date),
+                Variable<String>(date),
+                Variable<String>(occurrenceKey),
+                Variable<int>(maxTasks + 1),
+              ],
+            )
+            .get();
         lease.requireActive();
         if (rows.length > maxTasks) throw const PlannerDayCoverageExceeded();
 
@@ -122,8 +124,9 @@ LIMIT ?
             completed: completed,
           ),
           unmaterialized: unmaterialized,
-          overdueOutstanding:
-              date.compareTo(today.iso8601) < 0 ? scheduled - completed : 0,
+          overdueOutstanding: date.compareTo(today.iso8601) < 0
+              ? scheduled - completed
+              : 0,
         );
       });
       lease.requireActive();
@@ -152,10 +155,12 @@ final class PlannerDueDayRepository implements PlannerSummaryRepository {
   Stream<DailyTaskSummary> watchDay(LocalDay day) async* {
     _lease.requireActive();
     final db = _planner._db;
-    final changes = db.customSelect(
-      'SELECT 1 AS ready',
-      readsFrom: {db.tasks, db.taskScheduleRevisions, db.taskOccurrences},
-    ).watch();
+    final changes = db
+        .customSelect(
+          'SELECT 1 AS ready',
+          readsFrom: {db.tasks, db.taskScheduleRevisions, db.taskOccurrences},
+        )
+        .watch();
     await for (final _ in changes) {
       final result = await _planner.readDueDay(_lease, day);
       _lease.requireActive();

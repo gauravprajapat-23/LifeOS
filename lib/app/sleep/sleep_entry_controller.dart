@@ -8,8 +8,18 @@ import '../../core/errors/redacted_failure.dart';
 import '../bootstrap/private_access_runtime.dart';
 
 enum SleepEntryStatus {
-  idle, staged, saving, saved, retryRequired, locked, conflict, capacity,
-  reconciliationRequired, reconciling, recordFound, recordAbsent,
+  idle,
+  staged,
+  saving,
+  saved,
+  retryRequired,
+  locked,
+  conflict,
+  capacity,
+  reconciliationRequired,
+  reconciling,
+  recordFound,
+  recordAbsent,
 }
 
 /// Staged Sleep entry controller. The caller must provide actual UTC instants
@@ -96,7 +106,8 @@ final class SleepEntryController extends ChangeNotifier {
     if (_inFlight) return SleepEntryStatus.saving;
     final draft = _draft;
     final lease = _lease;
-    if (draft == null || lease == null ||
+    if (draft == null ||
+        lease == null ||
         (_status != SleepEntryStatus.staged &&
             _status != SleepEntryStatus.retryRequired)) {
       return _status;
@@ -186,7 +197,9 @@ final class SleepEntryController extends ChangeNotifier {
       _inFlight = false;
     }
     if (_disposed) return SleepEntryStatus.locked;
-    if (_pendingId != id || !identical(_lease, lease) || !_stillApproved(lease)) {
+    if (_pendingId != id ||
+        !identical(_lease, lease) ||
+        !_stillApproved(lease)) {
       _clearLocked();
       return SleepEntryStatus.locked;
     }

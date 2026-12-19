@@ -131,7 +131,11 @@ final class ScheduledRecordCreation {
   }) {
     final selectedRestDays = Set<LocalDay>.unmodifiable(restDays);
     return _create(lease, () async {
-      final record = await _habitTitles.create(lease, id: habitId, title: title);
+      final record = await _habitTitles.create(
+        lease,
+        id: habitId,
+        title: title,
+      );
       final head = await _habitSchedules.append(
         lease,
         habitId: habitId,

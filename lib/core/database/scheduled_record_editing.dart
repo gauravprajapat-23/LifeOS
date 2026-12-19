@@ -112,7 +112,11 @@ final class ScheduledRecordEditing {
     String? newTitle,
   }) => _edit(lease, () async {
     final titleRev = await _applyTitle(
-      lease, _taskTitles, taskId, expected.titleRevision, newTitle,
+      lease,
+      _taskTitles,
+      taskId,
+      expected.titleRevision,
+      newTitle,
     );
     final scheduleRev = await _plannerSchedules.appendRevision(
       lease,
@@ -148,7 +152,11 @@ final class ScheduledRecordEditing {
     final rests = Set<LocalDay>.unmodifiable(restDays);
     return _edit(lease, () async {
       final titleRev = await _applyTitle(
-        lease, _habitTitles, habitId, expected.titleRevision, newTitle,
+        lease,
+        _habitTitles,
+        habitId,
+        expected.titleRevision,
+        newTitle,
       );
       final head = await _habitSchedules.append(
         lease,
@@ -214,7 +222,9 @@ final class ScheduledRecordEditing {
       });
     } catch (failure) {
       if (commitBoundaryReached) {
-        throw const ScheduleEditNeedsReload(ScheduleEditOutcome.commitUnconfirmed);
+        throw const ScheduleEditNeedsReload(
+          ScheduleEditOutcome.commitUnconfirmed,
+        );
       }
       if (failure is RedactedFailure ||
           failure is PrivateTitleConflict ||
@@ -227,7 +237,9 @@ final class ScheduledRecordEditing {
     try {
       lease.requireActive();
     } catch (_) {
-      throw const ScheduleEditNeedsReload(ScheduleEditOutcome.committedButLocked);
+      throw const ScheduleEditNeedsReload(
+        ScheduleEditOutcome.committedButLocked,
+      );
     }
     return result;
   }

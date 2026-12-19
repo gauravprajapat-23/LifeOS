@@ -36,13 +36,24 @@ final class ManualSleepEndpoint {
       throw const FormatException('Invalid sleep date, time or UTC offset');
     }
     final offset = (sign == '-' ? -1 : 1) * (offsetHour * 60 + offsetMinute);
-    final wall = DateTime.utc(day.year, day.month, day.day, wallHour, wallMinute);
+    final wall = DateTime.utc(
+      day.year,
+      day.month,
+      day.day,
+      wallHour,
+      wallMinute,
+    );
     // UTC±HHmm is a fixed-offset label matching the existing zone syntax,
     // not an assertion of a named area's DST rules.
     final zone = RecordedSleepZone(
-      zoneId: offset == 0 ? 'UTC' : 'UTC$sign${match.group(7)}${match.group(8)}',
+      zoneId: offset == 0
+          ? 'UTC'
+          : 'UTC$sign${match.group(7)}${match.group(8)}',
       offsetSeconds: offset * 60,
     );
-    return ManualSleepEndpoint._(wall.subtract(Duration(minutes: offset)), zone);
+    return ManualSleepEndpoint._(
+      wall.subtract(Duration(minutes: offset)),
+      zone,
+    );
   }
 }
