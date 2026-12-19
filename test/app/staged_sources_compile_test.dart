@@ -14,41 +14,45 @@ void main() {
     expect(_statefulWidgetType<TaskScheduleEditForm>(), TaskScheduleEditForm);
   });
 
-  test('stale reminder plan exits without writes or platform dispatch', () async {
-    final plan = reconcileReminders(
-      nowEpochMs: 1,
-      snapshotGeneration: 2,
-      platformEpoch: 3,
-      notificationsGranted: false,
-      exactAlarmsGranted: false,
-      desired: const [],
-      owned: [
-        ReminderRegistration(
-          notificationId: 1,
-          revision: 1,
-          fireAtEpochMs: 2,
-          platformEpoch: 3,
-          precision: ReminderPrecision.inexact,
-        ),
-      ],
-    );
-    expect(plan.cancel, [1]);
+  test(
+    'stale reminder plan exits without writes or platform dispatch',
+    () async {
+      final plan = reconcileReminders(
+        nowEpochMs: 1,
+        snapshotGeneration: 2,
+        platformEpoch: 3,
+        notificationsGranted: false,
+        exactAlarmsGranted: false,
+        desired: const [],
+        owned: [
+          ReminderRegistration(
+            notificationId: 1,
+            revision: 1,
+            fireAtEpochMs: 2,
+            platformEpoch: 3,
+            precision: ReminderPrecision.inexact,
+          ),
+        ],
+      );
+      expect(plan.cancel, [1]);
 
-    final ports = _NoMutationPorts();
-    final run = await ReminderCommandRunner(
-      journal: ports,
-      driver: ports,
-    ).apply(plan);
-    expect(run.state, ReminderCommandRunState.stale);
-    expect(run.acknowledged, 0);
-  });
+      final ports = _NoMutationPorts();
+      final run = await ReminderCommandRunner(
+        journal: ports,
+        driver: ports,
+      ).apply(plan);
+      expect(run.state, ReminderCommandRunState.stale);
+      expect(run.acknowledged, 0);
+    },
+  );
 }
 
 // The type bound forces both intentionally unrouted widgets through host
 // compilation and ensures neither is accidentally replaced by a stub type.
 Type _statefulWidgetType<T extends StatefulWidget>() => T;
 
-class _NoMutationPorts implements ReminderCommandJournal, ReminderCommandDriver {
+class _NoMutationPorts
+    implements ReminderCommandJournal, ReminderCommandDriver {
   @override
   Future<T> exclusively<T>(Future<T> Function() run) => run();
 
