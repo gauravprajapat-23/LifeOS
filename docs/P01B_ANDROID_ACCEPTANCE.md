@@ -4,7 +4,7 @@
 
 - Owner Windows evidence at `3fcc927`: Gradle produced a debug APK, ADB installed it, and the owner reached setup/settings. That clears the previous local build failure **on the owner's machine for that commit**; it does not verify the current APK or the other Android gates.
 - At `4bd075d` the owner reports all tests passed. Follow-up checks: strict Flutter analysis clean; 40 Flutter host tests and 39 Python tooling tests passed. The device suite now also exercises Skip Setup → Home → Settings → enable Planner preference → Save → Home, and verifies that preferences do not initialize Keystore. This new path has not run on Android.
-- The current cloud session has no Android SDK/platform tools or disposable emulator. The guarded Android runner exited 2 without an install. Packaged manifest and backup rules, native database/Keystore acceptance, cold restart, and key-loss handling remain unverified. P01B-08 remains open. Private routes, CI, release signing, deployment and main are untouched.
+- At `e795411`, 41 Python host checks passed, including the read-only emulator-B guard. The current cloud session has no Android SDK/platform tools or disposable emulator. The guarded Android runner exited 2 without an install. Packaged manifest and backup rules, native database/Keystore acceptance, cold restart, and key-loss handling remain unverified. P01B-08 remains open. Private routes, CI, release signing, deployment and main are untouched.
 
 ### Next Windows verification run
 
@@ -12,7 +12,12 @@ Use a clean checkout of the current `development/lifeos-app` commit. Start a **f
 
 ~~~powershell
 git log -1 --oneline
-git status --short
+if ($LASTEXITCODE -ne 0) { throw 'Could not identify the current candidate' }
+$dirty = git status --porcelain
+if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Use a clean candidate checkout before verification' }
+$emulatorA = 'emulator-5554'  # Replace with the actual serial for A.
+python tools/run_android_acceptance.py --device $emulatorA --disposable-emulator --preflight-only
+if ($LASTEXITCODE -ne 0) { throw 'Integration emulator preflight failed; do not build yet' }
 flutter pub get --enforce-lockfile
 if ($LASTEXITCODE -ne 0) { throw 'Dependency setup failed' }
 flutter build apk --debug --no-pub
@@ -38,7 +43,8 @@ Get-FileHash -LiteralPath $normalApk -Algorithm SHA256
 Compare this hash with the manifest verifier's output. Run the guarded integration suite on disposable emulator A; substitute its actual serial:
 
 ~~~powershell
-python tools/run_android_acceptance.py --device emulator-5554 --disposable-emulator
+python tools/run_android_acceptance.py --device $emulatorA --disposable-emulator
+if ($LASTEXITCODE -ne 0) { throw 'Disposable Android integration did not pass' }
 ~~~
 
 Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. The Flutter integration run builds a test entry point and Flutter can uninstall that test app at the end. Do not use it for the normal launcher restart check. On a **different fresh disposable emulator B**, install the saved normal APK using its explicit serial (replace `emulator-5556` with the actual serial for B):
@@ -52,6 +58,19 @@ if ($LASTEXITCODE -ne 0) { throw 'Normal APK install failed' }
 ~~~
 
 Launch from the app icon, skip setup, turn on Planner in Settings and save. Confirm Home shows one selection. Force-stop LifeOS on emulator B and open it again from the launcher without clearing app data. Confirm Home and the saved selection persist. This checks preference persistence across process restart, not native Keystore restart or key loss. Key-loss acceptance is separate, on an isolated fixture only. Do not clear an existing installation or call P01B verified from host results. Once P01B is signed off, the next slice is Today → Planner → Habits with app-lock gating and persisted task completion and habit logs.
+
+### Evidence required to close P01B-08
+
+Track each result independently against the same candidate SHA. Record only the command result, synthetic case name, app version, emulator API and artifact checksum. Do not share auth material, signing keys or personal records.
+
+| Evidence | Current result |
+| --- | --- |
+| Standard debug APK built and manifest/backup resources verified; APK SHA-256 recorded | Owner APK at `3fcc927` only; current candidate manifest and hash not supplied |
+| Emulator A guarded integration: startup/Home, SQLite create/reopen/rollback and actual native Keystore behavior | Pending on a fresh disposable emulator |
+| Emulator B saved normal APK: launcher start, save preference, force-stop, open from launcher and confirm persistence | Pending on a separate fresh disposable emulator |
+| Isolated native Keystore restart/key-loss and recovery behavior | Pending; do not run destructive checks on an existing installation |
+
+Do not advance P02 when only the build, Android Home smoke check or host suite has passed.
 
 ## Historical baseline — 2026-12-17
 

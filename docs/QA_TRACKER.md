@@ -50,6 +50,16 @@ The original TEST_PLAN.md defines the test strategy. This register transcribes a
 | tools/verify_android_manifest.py | 7 synthetic cases, 2 binary resource-only fixture APKs pass | Not actual LifeOS APK |
 | tools/run_android_acceptance.py --device <serial> --disposable-emulator | Preflight exits 2, no ADB device | No app install or native crypto test |
 
+## Development-branch evidence (2026-12-19)
+
+| Candidate | Observed | Does not establish |
+| --- | --- | --- |
+| `3fcc927` | Owner Windows debug APK built, installed and opened to setup/settings | Current candidate APK, packaged manifest/backup rules, disposable native integration or restart/key-loss |
+| `4bd075d` | Flutter 3.47.4 strict analysis clean and 40 host Flutter tests passed | Android acceptance for the newer public Home flow |
+| `e795411` | 41 Python host checks passed, including read-only emulator preflight and retained app-data rejection | Actual emulator preflight success, APK install or native result |
+
+The historical failure above is not a failure of the owner's later Windows APK. The [P01B runbook](P01B_ANDROID_ACCEPTANCE.md) tracks what still needs an exact candidate. All 28 release QA scenarios remain pending.
+
 ## Test evidence record (fill per run)
 
 | QA/task | Candidate SHA | Device model/API/build variant | Preconditions and synthetic fixture version | Commands/steps | Expected | Actual/log link | Result | Tester/date | Defect ID |

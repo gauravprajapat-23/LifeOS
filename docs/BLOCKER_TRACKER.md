@@ -2,7 +2,7 @@
 
 Planning snapshot: 17 December 2026 (IST) | Branch: `development/lifeos-foundation` | [Source commit](https://github.com/gauravprajapat-23/LifeOS/commit/c1c0148880dbfa04cd55a87febd7ea9bd7ebbd2e).
 
-Original B/D identifiers and statuses preserved. Current critical path: B-04 → actual debug APK → B-05 → native acceptance → P01B-08 → P02, subject to P00 approval. B-02 prevents public release; no assumptions of legal clearance.
+Original B/D identifiers are preserved. Current critical path on `development/lifeos-app`: rebuild the exact candidate and verify its packaged manifest, then run B-05 native acceptance on fresh disposable emulators before P01B-08 or P02. The old SDK/license failure remains relevant to a new environment without the licensed tools, but it did not prevent the owner's Windows build at `3fcc927`. B-02 still prevents public release.
 | ID | Issue | Resolution / owner in source | Status |
 | --- | --- | --- | --- |
 | D-01 | Name, pricing, score weights and screen count provisional | Product owner validation | OPEN |
@@ -15,15 +15,15 @@ Original B/D identifiers and statuses preserved. Current critical path: B-04 →
 | D-06 | Direct Git TLS error; repository connector accessible | Use Git data API and a dedicated branch, no forced update or CI | RESOLVED |
 | D-07 | Owner requests P01 source despite unresolved P00 tooling | Implement source and host tests, retain P00/P01 phase gates; do not enable personal features or claim native verification | RESOLVED |
 | B-03 | Missing native shell, lockfile and generated Drift source | Actual Flutter create, dependency resolution and Drift codegen succeeded; generated files committed | RESOLVED |
-| B-04 | SDK Platform 35 required by locked JNI plugin; SDK license not accepted | Owner review and explicit acceptance, install required Android platform and CMake normally, retry debug build | BLOCKED |
-| B-05 | ADB has no Android device or emulator; no emulator/system image or KVM available | Run prepared integration suite on fresh disposable emulator and conduct key-loss/restart acceptance | BLOCKED |
+| B-04 | Earlier cloud build blocked by missing licensed SDK Platform 35/CMake | The owner built and opened the APK at `3fcc927` on Windows. Rebuild the exact candidate on the licensed owner machine; the current cloud still lacks the Android toolchain | OWNER BUILD EVIDENCED AT `3fcc927`; CANDIDATE BUILD PENDING |
+| B-05 | No fresh disposable emulator is available in the cloud | Run the guarded integration suite on emulator A, the normal candidate launcher/restart on emulator B, and isolated key-loss acceptance per the [runbook](P01B_ANDROID_ACCEPTANCE.md) | BLOCKED |
 
 ## Actionable blocker follow-up
 
 | Blocker | Responsible role (proposed) | Next action | Closure evidence | Due |
 |---|---|---|---|---|
-| B-04 | Product owner + Android lead | Owner reviews/accepts applicable SDK terms; install SDK Platform 35 and required CMake 3.22.1 normally; rerun doctor and actual build | Accepted licenses recorded locally; APK build exit 0; artifact hash and SDK inventory | Before P01B-03 |
-| B-05 | QA + Android lead | Provide fresh disposable booted emulator (not a real user device); select serial explicitly; run prepared acceptance and isolated restart/key-loss tests | ADB inventory, per-case actual native result, logs, device/API, no data reset of real device | Before P01B-08 |
+| B-04 | Product owner + Android lead | On the already licensed owner machine, verify SDK inventory and build a fresh standard debug APK from the candidate. If a different environment requires SDK terms, the owner reviews/accepts them and installs the components normally | Exact candidate SHA, build exit 0, APK SHA-256 and SDK inventory | Before P01B-03 |
+| B-05 | QA + Android lead | Provide fresh booted disposable emulators, select each serial explicitly and follow the runbook. Do not clear an existing installation | Per-case native/SQLite/Keystore evidence, manifest result for the exact APK, normal launcher restart and isolated key-loss evidence | Before P01B-08 |
 | B-02 | Product owner | Review product name/trademark and namespace; choose final identity before permanent store registration | Owner/legal clearance and approved final package ID | Before P21 release |
 | D-01 | Product owner | Review provisional prices, weights, names and 103 views | Explicit decision record; PRD amendment if changed | Before affected features |
 | D-02 | Product owner + billing reviewer | Accept backend-free fraud/revocation risks or authorize architecture change | Signed decision and entitlement acceptance tests | Before P17 release |
