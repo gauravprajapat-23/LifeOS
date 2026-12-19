@@ -1,0 +1,304 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/domain/repositories.dart';
+import '../bootstrap/database_provider.dart';
+import '../bootstrap/preferences_provider.dart';
+import '../design/lifeos_screen.dart';
+import '../design/lifeos_theme.dart';
+import '../localization/lifeos_copy_scope.dart';
+
+class SetupScreen extends ConsumerWidget {
+  const SetupScreen({super.key, this.settings = false});
+
+  final bool settings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(appPreferencesProvider);
+    final hindi = LifeOsCopyScope.usesHindi(context);
+    String copy(String en, String hi) => hindi ? hi : en;
+    return state.when(
+      skipLoadingOnRefresh: false,
+      data: (preferences) => _SetupForm(
+        key: ValueKey(settings),
+        initial: preferences,
+        settings: settings,
+      ),
+      loading: () => LifeOsScreen(
+        title: settings ? copy('Settings', 'सेटिंग्स') : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
+        children: [
+          LifeOsNotice(
+            title: copy('Loading preferences', 'प्राथमिकताएँ खुल रही हैं'),
+            message: copy('Opening local settings on this device.', 'इस डिवाइस पर स्थानीय सेटिंग्स खोली जा रही हैं।'),
+            busy: true,
+          ),
+        ],
+      ),
+      error: (_, __) => LifeOsScreen(
+        title: settings ? copy('Settings', 'सेटिंग्स') : copy('Set up LifeOS', 'LifeOS सेटअप करें'),
+        children: [
+          LifeOsNotice(
+            title: copy('Settings unavailable', 'सेटिंग्स उपलब्ध नहीं हैं'),
+            message: copy('Your settings have not been reset.', 'आपकी सेटिंग्स रीसेट नहीं की गई हैं।'),
+            action: OutlinedButton(
+              onPressed: () {
+                if (ref.read(databaseProvider).hasError) {
+                  // The preferences provider depends on this open attempt.
+                  // Reloading preferences alone would reuse the failed database.
+                  ref.invalidate(databaseProvider);
+                } else {
+                  // Keep the open database when only the preferences read failed.
+                  ref.invalidate(appPreferencesProvider);
+                }
+              },
+              child: Text(copy('Retry', 'फिर कोशिश करें')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SetupForm extends ConsumerStatefulWidget {
+  const _SetupForm({
+    super.key,
+    required this.initial,
+    required this.settings,
+  });
+
+  final AppPreferences initial;
+  final bool settings;
+
+  @override
+  ConsumerState<_SetupForm> createState() => _SetupFormState();
+}
+
+class _SetupFormState extends ConsumerState<_SetupForm> {
+  late ThemePreference _theme = widget.initial.theme;
+  late LocalePreference _locale = widget.initial.locale;
+  late final _modules = Map<PersonalModule, bool>.of(widget.initial.modules);
+  late int _step = widget.initial.onboarding == OnboardingState.inProgress ? 1 : 0;
+  bool _busy = false;
+  bool _failed = false;
+
+  bool get _hindi => switch (_locale) {
+    LocalePreference.en => false,
+    LocalePreference.hi => true,
+    LocalePreference.system =>
+      LifeOsCopyScope.deviceUsesHindi(context),
+  };
+
+  String _text(String english, String hindi) => _hindi ? hindi : english;
+
+  Future<void> _save({
+    OnboardingState? onboarding,
+    required bool includeChoices,
+    required VoidCallback afterSave,
+  }) async {
+    if (_busy) return;
+    setState(() {
+      _failed = false;
+      _busy = true;
+    });
+    try {
+      final repository = await ref.read(preferencesRepositoryProvider.future);
+      final current = await repository.read();
+      await repository.save(AppPreferences(
+        theme: includeChoices ? _theme : current.theme,
+        locale: includeChoices ? _locale : current.locale,
+        modules: includeChoices ? _modules : current.modules,
+        onboarding: onboarding ?? current.onboarding,
+      ));
+      if (mounted) afterSave();
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = switch (_theme) {
+      ThemePreference.light => LifeOsTheme.light,
+      ThemePreference.dark => LifeOsTheme.dark,
+      ThemePreference.amoled => LifeOsTheme.amoled,
+      ThemePreference.system =>
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark
+            ? LifeOsTheme.dark
+            : LifeOsTheme.light,
+    };
+    final settings = widget.settings;
+    return PopScope(
+      canPop: !_busy,
+      child: Theme(
+        data: preview,
+        child: LifeOsScreen(
+          title: settings
+              ? _text('Settings', 'सेटिंग्स')
+              : _text('Set up LifeOS', 'LifeOS सेटअप'),
+          children: [
+            if (!settings)
+              Text(_text('Step ${_step + 1} of 5', 'चरण ${_step + 1} / 5')),
+            if (settings || _step == 0)
+              LifeOsNotice(
+                title: _text('A quieter way to plan', 'दिन की योजना, आसानी से'),
+                message: _text(
+                  'Choose how LifeOS looks and which modules you want. No account or internet is needed.',
+                  'LifeOS का रूप और अपने मॉड्यूल चुनें। खाते या इंटरनेट की ज़रूरत नहीं है।',
+                ),
+              ),
+            if (settings || _step == 1) ..._appearance(),
+            if (settings || _step == 2) ..._moduleChoices(),
+            if (settings || _step == 3) ..._privacy(),
+            if (!settings && _step == 4)
+              LifeOsNotice(
+                title: _text('Save your setup', 'सेटअप सहेजें'),
+                message: _text(
+                  'These preferences are stored on this device. Personal records cannot be created yet.',
+                  'ये प्राथमिकताएँ इस डिवाइस पर रहेंगी। निजी रिकॉर्ड अभी नहीं बनाए जा सकते।',
+                ),
+              ),
+            if (_busy)
+              LifeOsNotice(
+                title: _text('Saving', 'सहेज रहे हैं'),
+                message: _text('Writing local preferences.', 'स्थानीय प्राथमिकताएँ सहेजी जा रही हैं।'),
+                busy: true,
+              ),
+            if (_failed)
+              LifeOsNotice(
+                title: _text('Could not save', 'सहेजा नहीं जा सका'),
+                message: _text(
+                  'Your selections are still here. Use the same action to retry.',
+                  'आपके चयन यहीं हैं। दोबारा कोशिश के लिए वही बटन दबाएँ।',
+                ),
+              ),
+          ],
+          actions: [
+            if (!settings && _step > 0)
+              OutlinedButton(
+                onPressed: _busy ? null : () => setState(() => _step--),
+                child: Text(_text('Previous', 'पिछला')),
+              ),
+            if (!settings)
+              TextButton(
+                onPressed: _busy ? null : () => _save(
+                  onboarding: OnboardingState.skipped,
+                  includeChoices: false,
+                  afterSave: () => context.go('/'),
+                ),
+                child: Text(_text('Skip setup', 'सेटअप छोड़ें')),
+              ),
+            FilledButton(
+              onPressed: _busy ? null : () async {
+                if (settings || _step == 4) {
+                  await _save(
+                    onboarding: settings ? null : OnboardingState.completed,
+                    includeChoices: true,
+                    afterSave: () => context.go('/'),
+                  );
+                } else if (_step == 0) {
+                  if (widget.initial.onboarding == OnboardingState.notStarted) {
+                    await _save(
+                      onboarding: OnboardingState.inProgress,
+                      includeChoices: false,
+                      afterSave: () => setState(() => _step = 1),
+                    );
+                  } else {
+                    setState(() => _step = 1);
+                  }
+                } else {
+                  setState(() => _step++);
+                }
+              },
+              child: Text(settings || _step == 4
+                  ? _text('Save', 'सहेजें')
+                  : _text('Continue', 'आगे बढ़ें')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _appearance() => [
+    Semantics(
+      header: true,
+      child: Text(_text('Appearance and language', 'रूप और भाषा')),
+    ),
+    const SizedBox(height: 8),
+    for (final option in ThemePreference.values)
+      ListTile(
+        title: Text(switch (option) {
+          ThemePreference.system => _text('System appearance', 'डिवाइस जैसा रूप'),
+          ThemePreference.light => _text('Light', 'लाइट'),
+          ThemePreference.dark => _text('Dark', 'डार्क'),
+          ThemePreference.amoled => 'AMOLED',
+        }),
+        selected: _theme == option,
+        trailing: _theme == option ? const Icon(Icons.check) : null,
+        onTap: _busy ? null : () => setState(() => _theme = option),
+      ),
+    for (final option in LocalePreference.values)
+      ListTile(
+        title: Text(switch (option) {
+          LocalePreference.system => _text('System language', 'डिवाइस की भाषा'),
+          LocalePreference.en => 'English',
+          LocalePreference.hi => 'हिन्दी',
+        }),
+        selected: _locale == option,
+        trailing: _locale == option ? const Icon(Icons.check) : null,
+        onTap: _busy ? null : () => setState(() => _locale = option),
+      ),
+  ];
+
+  List<Widget> _moduleChoices() => [
+    LifeOsNotice(
+      title: _text('Your modules', 'आपके मॉड्यूल'),
+      message: _text(
+        'These choices are preferences, not access to unfinished modules. You can change them later.',
+        'ये सिर्फ प्राथमिकताएँ हैं। अधूरे मॉड्यूल अभी नहीं खुलेंगे। इन्हें बाद में बदल सकते हैं।',
+      ),
+    ),
+    for (final module in PersonalModule.values)
+      SwitchListTile(
+        title: Text(switch (module) {
+          PersonalModule.planner => _text('Planner', 'प्लानर'),
+          PersonalModule.habits => _text('Habits', 'आदतें'),
+          PersonalModule.diary => _text('Diary', 'डायरी'),
+          PersonalModule.mood => _text('Mood', 'मूड'),
+          PersonalModule.finance => _text('Finance', 'खर्च और पैसे'),
+          PersonalModule.goals => _text('Goals', 'लक्ष्य'),
+          PersonalModule.events => _text('Important dates', 'ज़रूरी तारीखें'),
+          PersonalModule.vault => _text('Document vault', 'दस्तावेज़'),
+          PersonalModule.water => _text('Water', 'पानी'),
+          PersonalModule.sleep => _text('Sleep', 'नींद'),
+          PersonalModule.lifeScore => _text('Life score', 'लाइफ़ स्कोर'),
+          PersonalModule.insights => _text('Insights', 'जानकारी'),
+          PersonalModule.recap => _text('Recap', 'सारांश'),
+        }),
+        value: _modules[module] ?? false,
+        onChanged: _busy ? null : (enabled) => setState(() => _modules[module] = enabled),
+      ),
+  ];
+
+  List<Widget> _privacy() => [
+    LifeOsNotice(
+      title: _text('Local storage and privacy', 'स्थानीय स्टोरेज और निजता'),
+      message: _text(
+        'Setup stays on this device. Losing or resetting the device can remove local data. A portable backup is not available yet.',
+        'सेटअप इसी डिवाइस पर रहता है। डिवाइस खोने या रीसेट करने पर डेटा मिट सकता है। पोर्टेबल बैकअप अभी उपलब्ध नहीं है।',
+      ),
+    ),
+    LifeOsNotice(
+      title: _text('Permissions are optional', 'अनुमतियाँ वैकल्पिक हैं'),
+      message: _text(
+        'Setup does not request permissions. If reminders become available, you can choose whether to allow notifications.',
+        'सेटअप कोई अनुमति नहीं माँगता। रिमाइंडर उपलब्ध होने पर नोटिफ़िकेशन की अनुमति देना आपकी पसंद होगी।',
+      ),
+    ),
+  ];
+}

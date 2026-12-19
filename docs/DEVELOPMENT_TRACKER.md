@@ -16,11 +16,11 @@ Status: PENDING → IN_PROGRESS → IMPLEMENTED → VERIFIED. FAILED denotes an 
 |---|---|---|---|---|
 | LOS-P00 | Product foundation | None | Approve scope and repository documentation | IN_PROGRESS |
 | LOS-P01 | Flutter and database | P00 | Local build, migration and encryption foundation | IN_PROGRESS |
-| LOS-P02 | Design system | P01 | Accessible reusable components | PENDING |
-| LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | PENDING |
-| LOS-P04 | Planner/reminders | P01, P02, P03 | Persistent tasks and reliable scheduling | PENDING |
-| LOS-P05 | Habits | P01, P02, P03 | Schedule-aware streaks | PENDING |
-| LOS-P06 | Dashboard | P04, P05 | Reactive core dashboard; later cards gated by their modules | PENDING |
+| LOS-P02 | Design system | P01 | Accessible reusable components | IN_PROGRESS |
+| LOS-P03 | Onboarding/navigation | P01, P02 | Offline first-success flow | IN_PROGRESS |
+| LOS-P04 | Planner/reminders | P01, P02, P03 | Persistent tasks and reliable scheduling | IN_PROGRESS |
+| LOS-P05 | Habits | P01, P02, P03 | Schedule-aware streaks | IN_PROGRESS |
+| LOS-P06 | Dashboard | P04, P05 | Reactive core dashboard; later cards gated by their modules | IN_PROGRESS |
 | LOS-P07 | Diary/mood | P01, P02, P03 | Private encrypted journal | PENDING |
 | LOS-P08 | Finance | P01, P02, P03 | Exact financial arithmetic | PENDING |
 | LOS-P09 | Goals/events | P04, P05, P08 | Linked progress and annual reminders | PENDING |
@@ -79,32 +79,32 @@ Every row additionally requires applicable validation, persistence, offline oper
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| P02-01 | Define Material 3 tokens and themes | P01 | Define Material 3 tokens and themes completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
-| P02-02 | Build reusable buttons inputs cards dialogs and navigation | P01 | Build reusable buttons inputs cards dialogs and navigation completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
-| P02-03 | Implement empty loading error denied and recovery components | P01 | Implement empty loading error denied and recovery components completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
+| P02-01 | Define Material 3 tokens and themes | P01 | Define Material 3 tokens and themes completed with reviewable evidence; applicable phase gate: Accessible reusable components | IMPLEMENTED | P1 |
+| P02-02 | Build reusable buttons inputs cards dialogs and navigation | P01 | Build reusable buttons inputs cards dialogs and navigation completed with reviewable evidence; applicable phase gate: Accessible reusable components | IN_PROGRESS | P1 |
+| P02-03 | Implement empty loading error denied and recovery components | P01 | Implement empty loading error denied and recovery components completed with reviewable evidence; applicable phase gate: Accessible reusable components | IN_PROGRESS | P1 |
 | P02-04 | Test contrast text scaling and adaptive layouts | P01 | Test contrast text scaling and adaptive layouts completed with reviewable evidence; applicable phase gate: Accessible reusable components | PENDING | P1 |
 
 ### LOS-P03 — Onboarding/navigation
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| P03-01 | Skippable onboarding and module selection | P01, P02 | Skippable onboarding and module selection completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
-| P03-02 | Persist preferences and first activity | P01, P02 | Persist preferences and first activity completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
-| P03-03 | Implement navigation and back behavior | P01, P02 | Implement navigation and back behavior completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
-| P03-04 | Implement settings and permission education | P01, P02 | Implement settings and permission education completed with reviewable evidence; applicable phase gate: Offline first-success flow | PENDING | P1 |
+| P03-01 | Skippable onboarding and module selection | P01, P02 | Skippable onboarding and module selection completed with reviewable evidence; applicable phase gate: Offline first-success flow | IMPLEMENTED | P1 |
+| P03-02 | Persist preferences and first activity | P01, P02 | Persist preferences and first activity completed with reviewable evidence; applicable phase gate: Offline first-success flow | IN_PROGRESS | P1 |
+| P03-03 | Implement navigation and back behavior | P01, P02 | Implement navigation and back behavior completed with reviewable evidence; applicable phase gate: Offline first-success flow | IN_PROGRESS | P1 |
+| P03-04 | Implement settings and permission education | P01, P02 | Implement settings and permission education completed with reviewable evidence; applicable phase gate: Offline first-success flow | IMPLEMENTED | P1 |
 
 ### LOS-P04 — Planner/reminders
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| P04-01 | Implement notification scheduler with stable IDs | P01, P02, P03 | Implement notification scheduler with stable IDs completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
-| P04-02 | Reconcile reboot timezone and permission changes | P01, P02, P03 | Reconcile reboot timezone and permission changes completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
+| P04-01 | Implement notification scheduler with stable IDs | P01, P02, P03 | Implement notification scheduler with stable IDs completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | IN_PROGRESS | P1 |
+| P04-02 | Reconcile reboot timezone and permission changes | P01, P02, P03 | Reconcile reboot timezone and permission changes completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | IN_PROGRESS | P1 |
 | P04-03 | Test quiet hours and notification cancellation | P01, P02, P03 | Test quiet hours and notification cancellation completed with reviewable evidence; applicable phase gate: Persistent tasks and reliable scheduling | PENDING | P1 |
-| LOS-F02-01 | Task CRUD and duplicate. | P01, P02, P03 | Demonstrate Task CRUD and duplicate with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-01 | Task CRUD and duplicate. | P01, P02, P03 | Demonstrate Task CRUD and duplicate with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F02-02 | day/week/month calendar. | P01, P02, P03 | Demonstrate day/week/month calendar with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-03 | priorities. | P01, P02, P03 | Demonstrate priorities with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-04 | subtasks. | P01, P02, P03 | Demonstrate subtasks with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F02-05 | recurrence. | P01, P02, P03 | Demonstrate recurrence with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-05 | recurrence. | P01, P02, P03 | Demonstrate recurrence with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F02-06 | categories/tags/colors. | P01, P02, P03 | Demonstrate categories/tags/colors with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-07 | due dates. | P01, P02, P03 | Demonstrate due dates with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-08 | local notifications. | P01, P02, P03 | Demonstrate local notifications with real records or platform behavior; verify module gate below | PENDING | P1 |
@@ -112,7 +112,7 @@ Every row additionally requires applicable validation, persistence, offline oper
 | LOS-F02-10 | snooze/reschedule. | P01, P02, P03 | Demonstrate snooze/reschedule with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-11 | notes/attachments. | P01, P02, P03 | Demonstrate notes/attachments with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-12 | search/filter/sort. | P01, P02, P03 | Demonstrate search/filter/sort with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F02-13 | completion history. | P01, P02, P03 | Demonstrate completion history with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F02-13 | completion history. | P01, P02, P03 | Demonstrate completion history with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F02-14 | reports. | P01, P02, P03 | Demonstrate reports with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-15 | drag scheduling. | P01, P02, P03 | Demonstrate drag scheduling with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F02-16 | optional device calendar. | P01, P02, P03 | Demonstrate optional device calendar with real records or platform behavior; verify module gate below | PENDING | P2 |
@@ -124,18 +124,18 @@ Every row additionally requires applicable validation, persistence, offline oper
 
 | Task ID | Work | Dependencies | Acceptance criterion | Status | Priority |
 |---|---|---|---|---|---|
-| LOS-F03-01 | Custom habits. | P01, P02, P03 | Demonstrate Custom habits with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-01 | Custom habits. | P01, P02, P03 | Demonstrate Custom habits with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-02 | templates. | P01, P02, P03 | Demonstrate templates with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-03 | custom frequency. | P01, P02, P03 | Demonstrate custom frequency with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-04 | positive/reduction habits. | P01, P02, P03 | Demonstrate positive/reduction habits with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-05 | numeric and binary tracking. | P01, P02, P03 | Demonstrate numeric and binary tracking with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-06 | current/longest streak. | P01, P02, P03 | Demonstrate current/longest streak with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-03 | custom frequency. | P01, P02, P03 | Demonstrate custom frequency with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F03-04 | positive/reduction habits. | P01, P02, P03 | Demonstrate positive/reduction habits with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F03-05 | numeric and binary tracking. | P01, P02, P03 | Demonstrate numeric and binary tracking with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F03-06 | current/longest streak. | P01, P02, P03 | Demonstrate current/longest streak with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-07 | heatmap. | P01, P02, P03 | Demonstrate heatmap with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-08 | completion rate. | P01, P02, P03 | Demonstrate completion rate with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-08 | completion rate. | P01, P02, P03 | Demonstrate completion rate with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-09 | reminders. | P01, P02, P03 | Demonstrate reminders with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-10 | badges. | P01, P02, P03 | Demonstrate badges with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-11 | pause/archive. | P01, P02, P03 | Demonstrate pause/archive with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F03-12 | rest days. | P01, P02, P03 | Demonstrate rest days with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F03-12 | rest days. | P01, P02, P03 | Demonstrate rest days with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F03-13 | monthly reports. | P01, P02, P03 | Demonstrate monthly reports with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F03-14 | recovery suggestions. | P01, P02, P03 | Demonstrate recovery suggestions with real records or platform behavior; verify module gate below | PENDING | P1 |
 
@@ -150,8 +150,8 @@ Every row additionally requires applicable validation, persistence, offline oper
 | P06-02 | Gate unavailable modules without fake data | P04, P05 | Gate unavailable modules without fake data completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING | P1 |
 | P06-03 | Integrate remaining cards as their dependencies complete | P04, P05 | Integrate remaining cards as their dependencies complete completed with reviewable evidence; applicable phase gate: Reactive core dashboard; later cards gated by their modules | PENDING | P1 |
 | LOS-F01-01 | Greeting/date. | P04, P05 | Demonstrate Greeting/date with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F01-02 | task summary. | P04, P05 | Demonstrate task summary with real records or platform behavior; verify module gate below | PENDING | P1 |
-| LOS-F01-03 | habit summary. | P04, P05 | Demonstrate habit summary with real records or platform behavior; verify module gate below | PENDING | P1 |
+| LOS-F01-02 | task summary. | P04, P05 | Demonstrate task summary with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
+| LOS-F01-03 | habit summary. | P04, P05 | Demonstrate habit summary with real records or platform behavior; verify module gate below | IN_PROGRESS | P1 |
 | LOS-F01-04 | life score. | P04, P05; integration P12 | Demonstrate life score with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F01-05 | water/sleep summary. | P04, P05; integration P11 | Demonstrate water/sleep summary with real records or platform behavior; verify module gate below | PENDING | P1 |
 | LOS-F01-06 | expense/budget summary. | P04, P05; integration P08 | Demonstrate expense/budget summary with real records or platform behavior; verify module gate below | PENDING | P1 |
@@ -620,3 +620,124 @@ The tracker above preserves historical evidence. The introduction reflects the l
 | VERIFIED | 14 |
 
 Use [PHASE_EXECUTION_PLAN.md](PHASE_EXECUTION_PLAN.md) for refined task-level gates and [QA_TRACKER.md](QA_TRACKER.md) for executable verification scenarios. Counts are not an estimate of product completion.
+
+## P02/P03 source batch — design and offline preferences (2026-12-18 IST)
+
+Owner directed source implementation to continue while Android verification is deferred. P01B/B-04/B-05 remain open and no phase is marked verified on that basis.
+
+- P02-01: Material 3 Light/Dark/AMOLED palettes and System selection wired to persisted preferences. P02-02/03: responsive safe-area scaffold with bottom actions and shared status/notice component; complete form, dialog and navigation component coverage is pending.
+- P03-01/04: skippable setup and settings, persisted presentation and module preferences using the existing Drift repository; setup provides optional-permission education without requesting permissions. English/Hindi setup copy present; full localization and accessibility remain open.
+- P03-02/03: saved setup progress and return navigation are wired. Real first task/habit, product navigation shell and device/deep-link acceptance remain pending. No private module routes, ad or billing SDK, backend or schema changes.
+- Source diff reviewed/whitespace checked. Flutter analysis, widget suite, Android runs, debug APK and CI not run during this development-only batch.
+
+## P04/P05 source batch — local-day recurrence and habit progress (2026-12-18 IST)
+
+- F02-05: bounded pure daily/weekly/monthly recurrence, Monday-anchored weekly intervals, local day keys stable across revisions. Missing monthly days are skipped. No repository insert or revision handling yet.
+- F03-03/04/05/06/08/12: binary and integer threshold rules (positive and reduction), schedule-aware current/longest streak and completion-rate reducer. Rest dates are neutral; absent numeric logs are never treated as zero; elapsed-date rules are supplied per revision by future repository wiring. Incomplete current day is reported separately from elapsed misses.
+- These engines are not yet called by the app. Private record storage, editable UI, first activity, reminders and Android verification remain pending. No tests, APK or CI run in this batch.
+
+## P04/P05 source batch — encrypted title persistence (2026-12-18 IST)
+
+- F02-01/F03-01: source adapter to create, read and rename task/habit titles in the existing tables using authenticated record envelopes, fixed table/record/field identities, session-lease checks, and compare-and-swap updates. Rejects duplicate IDs, stale edits and invalid or unsupported stored payloads; it cannot initialize a key.
+- Not exposed to app routes or providers. Production lease implementation, schedule/log transactions, editor wiring, delete/duplicate/archive and recovery are pending. No schema/package changes, plaintext fallback or automatic activation.
+- Source whitespace reviewed. No runtime tests, Android build, APK or CI executed.
+
+## Parallel source batch — app lock, Planner, Habits and editor (2026-12-18 IST)
+
+| Track | Source delivered | What still gates completion |
+| --- | --- | --- |
+| App lock / F19 | Generation-scoped leases, timeout, lifecycle revocation, stale prompt rejection and records/vault separation. | Real OS authenticator, screen/recents protection and acceptance. |
+| Planner / F02-05 | Authenticated append-only schedule revisions and repeatable single-day occurrence insertion. | Reconciliation, editor wiring and reminders. |
+| Habits / F03-05/06/12 | Encrypted observations, immutable original revision reads, v1 schedule payload codec. | Schedule revision writer, corrections and screens. |
+| Editor / F02-01, F03-01 | Source-only task/habit title form with guarded read/save, save retry, conflict message and draft clearing on lock. | Private route/provider composition and full task/habit fields. |
+
+Status: source in progress only. Private screens are not routable; no bypass, fake authenticator, generated key or plaintext fallbacks. Android acceptance, tests, APK and CI were not run per current instruction.
+
+## Parallel source batch — completion, Habit revisions and Android auth port
+
+- F02-13: read existing occurrences and explicitly mark complete/reopen; encrypted v2 status/revision, v1 pending compatibility and stale-write guard. Older development builds cannot read new occurrence v2 records, and this storage must remain unreachable until verified.
+- F03-03: guarded encrypted Habit schedule edits, append-only revisions with expected-head checking; reject changes that would rewrite logged dates.
+- F19: Android 11+ system BiometricPrompt bridge and Dart adapter source; fail closed below API 30, during backgrounding, or when permission is missing. No manifest/feature activation; integration and device verification remain open.
+- Source integration only. Android/device tests, APK, CI, app route exposure and main changes were not performed.
+
+## P04–P06 parallel source batch — atomic creation, reminder rules, and daily summaries
+
+- F02-01/F03-01: source use case saves a private task/habit title and its first encrypted schedule revision in one shared Drift transaction. The caller must retain opaque IDs and reconcile if commit status is unknown or a session locked immediately after commit. Editors and routes are not wired.
+- P04-01/P04-02: pure reminder reconciliation with stable Android IDs, a generation fence, duplicate-safe commands, exact-to-inexact fallback, and quiet hours spanning midnight. No notification content, durable command worker, permission UI, reboot/timezone listeners or native alarms yet. P04-03 stays pending because no tests were run.
+- F01-02/F01-03: core daily Planner/Habit projections require a complete authenticated input snapshot; duplicates and wrong dates fail closed. Missing observations are not assumed to be zero. Database summary ports and cards remain unwired.
+- Source-only work; no schema, route or permission changes. No Flutter/Android testing, APK, CI, publishing or main changes.
+
+
+## P04–P06 / F19 source batch — schedule edits, Habit dashboard reads, private access
+
+- F02-01/F02-05 and F03-01/F03-03: editing an existing schedule and optionally renaming its task or habit now share a single database transaction. Stale revisions reject the edit; an uncertain commit or lease loss requires reloading before any retry. No scheduling UI or reminder side effects are connected.
+- F01-03/F01-12: encrypted Habit summary reader uses a bounded consistent day snapshot and the original schedule revision for recorded observations. Missing observations are not zero; coverage overflow is unavailable, not a partial total. Planner summary enumeration and dashboard providers/cards remain open.
+- F19: staged composition requires a live system-auth session and an existing ready Keystore before granting a record lease. Vault authentication is separate and cannot issue a data lease. Nothing is registered in startup, native app, or router.
+- Source-only batch. No Flutter or Android verification, APK, CI, main changes or private data routes. All Android/security acceptance gates remain open.
+
+
+## P04–P06 source batch — Planner day reads, editor actions and reminder commands
+
+- F01-02/F01-12: authenticated Planner day queries count due recurrences even before a pending occurrence is materialized. Past-day outstanding counts are for that date, not all-history. Coverage overflow or bad data makes the result unavailable; dashboard cards, local-date rollover and Android acceptance remain open.
+- F02-01/F03-01: an inactive Task/Habit editor controller submits immutable drafts using the encrypted create/edit operations and original lease. Duplicate taps are blocked and conflict or uncertain commit requires reload. Forms, routes and end-to-end behavior remain unwired.
+- P04-01/P04-02: source-only reminder command runner uses a required journal port before OS mutations, checks generation/epoch and retains ambiguous ID ownership for recovery. Concrete journal, Android alarm driver, permissions, startup/reboot recovery and tests remain open.
+- Source and branch diff reviewed. No app routes enabled, schema changed, Flutter/Android tests run, APK built or GitHub Actions triggered. Main unmodified; acceptance statuses stay pending.
+
+
+## P04/P06/P11 source batch — private dashboard, recurring task form and Water totals
+
+- F01-01/02/03/12: staged Today screen binds the existing Planner/Habit readers to the approved private-access runtime, clears counts on lock, backgrounding or date rollover, and displays loading/unavailable distinctly from a real zero. Not attached to navigation or an active provider.
+- F02-01/F02-05: staged create-only repeating-task form validates local dates and daily/weekly/monthly intervals. It submits the task and first schedule in one transaction and clears the form on lock. Existing task editing, Habit form and route integration remain separate.
+- F09-04/F09-06/F09-07: domain source converts exact integer mL/litres and derives bounded local-day totals from actual logs, with optional user-set goals and no recommended intake. Storage, history UI, reminders and Android acceptance remain pending.
+- Reminder delivery is still inactive: current schema has no durable command/ownership journal, so this batch does not repurpose encrypted reminder payloads or add an unverified migration. No routes enabled, tests/build/APK/CI run or main changed.
+
+
+## P05/P09/P11 source batch — secure quick logging, Water storage and numeric goals
+
+- F03-05/F03-12: staged Habit quick-log action locks each attempt to the original authenticated effective schedule revision and protects the save with an outer write transaction. Blank is not zero. Conflict, lease loss or uncertain outcome requires reopening rather than replay. No Habit form or route connected.
+- F09-02/F09-06: staged Water storage encrypts amount and original local date in the existing table, authenticates bounded pages, and supports exact same-ID retries only when saved values match. Opaque ID pages are not chronological history; full historical summaries, edits, goals and UI remain open.
+- F06-03/F06-05: exact manual numeric-goal projection totals actual committed entries with stable source deduplication and inclusive local deadlines. No synthetic progress, currency mixing, persisted goals, savings linkage or UI.
+- No release paths, schema, permissions or private routes enabled. Source reviewed; no Flutter/Android tests, APK, Actions or main changes.
+
+
+## Overnight handoff — Habit form, complete bounded Water history and Sleep duration
+
+- F03-05/F03-12: staged Habit quick-log form accepts an explicit binary answer or non-negative integer, keeps blank distinct from zero, clears the draft on lock, and requires a new read after conflicting or uncertain outcomes. Uses the prepared authenticated action; no route or new write path.
+- F09-06/F09-07: encrypted Water history authenticates one consistent, bounded SQLite snapshot for exact local-day totals. More than 500 candidate rows returns unavailable rather than partial totals; no date index exposing wellness metadata. Per-day goals are supplied by the caller and are not yet stored.
+- F10-01/F10-02/F10-06/F10-08: pure Sleep interval duration uses explicit UTC endpoints and recorded offsets, groups by recorded wake day, distinguishes naps, and rejects conflicting duplicate or overlapping entries. No timezone resolution, persistence, UI or medical interpretation.
+- Overnight source scope includes offline settings/setup, staged private access, encrypted Planner/Habit data and the staged Today screen, offline reminder planning, Water history and numeric-goal calculation. Private routes, alarm driver/journal, additional app modules, portable recovery, and end-to-end security/product validation remain open. Source-only status, not APK or release readiness.
+- Next safe integration gate: exact current-head Flutter checks and P01B Android acceptance after verification is authorized; on a disposable environment verify startup, SQLite, Keystore and manifest. Validate Planner/Habit/app lock separately before enabling routes. No tests/build/APK/CI or main change in this batch.
+
+
+## P04/P11 source batch — existing-task editing, Water quick-add and encrypted Sleep storage
+
+- F02-01/F02-05: load an existing task title and authenticated schedule head in one database snapshot. The staged edit source keeps original revision tokens and preserves frequency, weekday selection, end and recurrence anchor; only title, interval and effective date can be changed through this slice. Edit form/navigation and on-device behavior are still pending.
+- F09-02: staged Water Quick Add controller requires the approved private-access runtime, keeps only an opaque pending ID after lock, and checks existence before accepting a fresh save when the old result is uncertain. Exact retries under the same lease retain authored data and ID. Input form, process-death reconciliation and quantity/goal UI remain pending.
+- F10-01/F10-06/F10-08: existing-table Sleep source encrypts UTC intervals with original zone metadata, rejects overlap/conflicting retries, and reads bounded authenticated day totals. The 2,000-session cap fails explicitly instead of showing a partial total. No sleep editor, route or native/platform acceptance yet.
+- Source diff only. No migrations or changed permissions, no private routes enabled, no Flutter/Android tests, APK, CI or main changes.
+
+## P04/P11 staged entry screens — 2026-12-18
+
+- LOS-F02-01/F02-05: the existing repeating-task editor opens one authenticated title/schedule snapshot. It requires a new effective date, preserves frequency, anchor, end and weekdays, clears input on lock, and requires a fresh read after conflict or uncertain save. Existing recurrence data is not rewritten retroactively. Full Planner CRUD/navigation remains open.
+- LOS-F09-02/F09-04: the private Water Quick Add panel converts mL/L exactly, clears input on lock or background and distinguishes checking a previous write from retrying the same entry. Its controller must outlive a panel while a save is unconfirmed. Process-death recovery, goals, presets and live integration remain open.
+- LOS-F10-01/F10-06/F10-08: staged Sleep entry controller uses only an approved private lease, requires explicit UTC endpoints with independently resolved timezone metadata, clears the draft on lock and retries only the same immutable entry within an approved session. There is no Sleep input route, persisted draft recovery or device evidence; the 2,000-session source cap is unchanged.
+- Reviewed exact source and Git object scope only. No private routes/providers activated, no schema or permission changes, no Flutter/Android test, APK or CI. P01B and feature acceptance remain open.
+
+## P03/P11 source follow-up — shell language and interrupted Sleep save
+
+- LOS-F20/F23: persisted English/Hindi/System preference now controls custom text on the active device setup, privacy, unavailable-page, and setup recovery states. System mode observes platform locale changes without rebuilding the router. This is custom shell copy, not Flutter Material-wide or all-module localization.
+- LOS-F10-01/F10-08: a Sleep save interrupted by lock clears input and preserves only an opaque ID in the owner-scoped controller. A fresh approved lease can check one authenticated row; a found record establishes presence only, not a match to the discarded draft. Corrupt/unreadable results do not unblock a new save. No process-death recovery, schema change, route activation, new permissions, or verification of native protection. The existing capped scan for Sleep creation/day totals is unchanged.
+- Git source review and scope only. No Flutter or Android testing, APK, CI, or main changes. P01B, real device accessibility and feature acceptance remain open.
+
+## P04/P11 development handoff — selected Planner state, Water history, manual Sleep
+
+- LOS-F02-02/F02-05: staged Planner completion opens an authenticated snapshot for one chosen task/day, checks schedule and occurrence versions and uses an explicit complete or reopen action. First materialization and first completion share a transaction; rejected or uncertain actions require a fresh read. No calendar screen, general task CRUD, notification wiring or native transaction acceptance.
+- LOS-F09-04/F09-06: staged Water history shows 7 or 30 recorded local days in exact mL or L. Locked, unavailable, over-capacity and no-entry states are distinct. No goals or inferred intake; the existing 500-row whole-store limit remains. No navigation or real-device verification.
+- LOS-F10-01/F10-02/F10-08: staged private Sleep form takes explicit local date, time and numeric UTC offset at each endpoint, validates ordering as UTC, and chooses main sleep or nap. Offsets are fixed evidence, not a guessed named timezone; same-entry retry and post-unlock confirmation use the existing controller. No IANA picker, private route, goal/trend/notes or native validation.
+- Development only. Neither private activation nor Flutter/Android tests, APK, CI, deployment, or main change was performed. P01B still requires the licensed Android toolchain, a built APK, and disposable device startup/SQLite/Keystore/manifest evidence before wider rollout. P02 acceptance and the remaining PRD features stay open.
+
+## Source follow-up — setup recovery and Today cards
+
+- P02-03/P03: Setup and Settings now retry a failed database open separately from a failed preferences read. A healthy database remains open on a preferences-only retry. Widget cases for both scenarios were added but not run.
+- P06-01/P06-02: The staged Today screen retries Planner and Habits independently, retains the successful card, and rejects callbacks from superseded reads. App-owned card copy follows English/Hindi/System preference; the date still uses the app's Material locale.
+- Source review only. No private routes were enabled and no schema, key, or permission behavior changed. Flutter and Android checks, APK, CI, and deployment were not run. P01B and dashboard acceptance remain open.
