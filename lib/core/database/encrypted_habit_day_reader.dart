@@ -29,11 +29,10 @@ final class EncryptedHabitDayReader implements HabitSummaryRepository {
   EncryptedHabitDayReader({
     required LifeOsDatabase database,
     required RecordCrypto crypto,
-    required PrivateAccessLease lease,
+    required this._lease,
     DateTime Function()? clock,
   }) : _db = database,
        _crypto = crypto,
-       _lease = lease,
        _clock = clock ?? DateTime.now,
        _logs = EncryptedHabitLogStore(
          database: database,

@@ -201,21 +201,15 @@ final class HabitQuickLogAction {
 /// or making a replacement ID. The screen must discard this object on lock.
 final class HabitQuickLogAttempt {
   HabitQuickLogAttempt._({
-    required HabitQuickLogAction action,
+    required this._action,
     required PrivateAccessLease lease,
-    required RecordId logId,
-    required RecordId habitId,
+    required this._logId,
+    required this._habitId,
     required this.day,
-    required RecordId scheduleId,
-    required int scheduleRevision,
-    required HabitTarget target,
-  }) : _action = action,
-       _lease = lease,
-       _logId = logId,
-       _habitId = habitId,
-       _scheduleId = scheduleId,
-       _scheduleRevision = scheduleRevision,
-       _target = target;
+    required this._scheduleId,
+    required this._scheduleRevision,
+    required this._target,
+  }) : _lease = lease;
 
   final HabitQuickLogAction _action;
   final PrivateAccessLease _lease;

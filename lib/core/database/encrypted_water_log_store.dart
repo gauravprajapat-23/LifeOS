@@ -45,10 +45,9 @@ final class WaterLogPage {
 final class EncryptedWaterLogStore {
   EncryptedWaterLogStore({
     required LifeOsDatabase database,
-    required RecordCrypto crypto,
+    required this._crypto,
     DateTime Function()? clock,
   }) : _db = database,
-       _crypto = crypto,
        _clock = clock ?? DateTime.now;
 
   // Keep malformed or oversized legacy rows out of the Dart/Drift

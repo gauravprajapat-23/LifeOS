@@ -92,10 +92,9 @@ final class ReminderCommandRun {
 /// posting. This does not register any OS alarms by itself.
 final class ReminderCommandRunner {
   const ReminderCommandRunner({
-    required ReminderCommandJournal journal,
+    required this._journal,
     required ReminderCommandDriver driver,
-  }) : _journal = journal,
-       _driver = driver;
+  }) : _driver = driver;
 
   final ReminderCommandJournal _journal;
   final ReminderCommandDriver _driver;

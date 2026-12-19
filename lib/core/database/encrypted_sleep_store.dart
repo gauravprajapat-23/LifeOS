@@ -25,10 +25,9 @@ final class SleepStorageConflict implements Exception {
 final class EncryptedSleepStore {
   EncryptedSleepStore({
     required LifeOsDatabase database,
-    required RecordCrypto crypto,
+    required this._crypto,
     DateTime Function()? clock,
   }) : _db = database,
-       _crypto = crypto,
        _clock = clock ?? DateTime.now;
 
   static const _maxSessions = 2000;

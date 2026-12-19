@@ -29,12 +29,10 @@ enum WaterQuickAddState {
 /// in-flight draft on lock/background as well as at every awaited boundary.
 final class WaterQuickAddController extends ChangeNotifier {
   WaterQuickAddController({
-    required EncryptedWaterLogStore store,
+    required this._store,
     required PrivateAccessRuntime access,
-    required RecordId Function() newOpaqueId,
-  }) : _store = store,
-       _access = access,
-       _newOpaqueId = newOpaqueId {
+    required this._newOpaqueId,
+  }) : _access = access {
     _access.recordChanges.addListener(_checkLease);
   }
 

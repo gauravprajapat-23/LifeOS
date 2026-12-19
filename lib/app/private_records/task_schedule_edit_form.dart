@@ -191,8 +191,9 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
     if (!_checkAccess() ||
         _saving ||
         _finished ||
-        _form.currentState?.validate() != true)
+        _form.currentState?.validate() != true) {
       return;
+    }
     final session = _session;
     if (session == null) return;
     setState(() {
@@ -260,6 +261,13 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
     final rule = _original;
     return LifeOsScreen(
       title: 'Edit repeating task',
+      actions: [
+        if (!_locked && !_loading && !_finished && rule != null)
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: const Text('Save changes'),
+          ),
+      ],
       children: [
         if (_locked)
           const LifeOsNotice(
@@ -347,13 +355,6 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
             title: 'Saving schedule',
             message: 'Please wait.',
             busy: true,
-          ),
-      ],
-      actions: [
-        if (!_locked && !_loading && !_finished && rule != null)
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: const Text('Save changes'),
           ),
       ],
     );

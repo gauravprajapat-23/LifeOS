@@ -51,13 +51,11 @@ final class PrivateTitleConflict implements Exception {
 /// never initializes a key and never persists unencrypted user text.
 final class EncryptedTitleStore {
   EncryptedTitleStore({
-    required LifeOsDatabase database,
+    required this._database,
     required RecordCrypto crypto,
-    required PrivateTitleKind kind,
+    required this._kind,
     DateTime Function()? clock,
-  }) : _database = database,
-       _crypto = crypto,
-       _kind = kind,
+  }) : _crypto = crypto,
        _clock = clock ?? DateTime.now;
 
   final LifeOsDatabase _database;

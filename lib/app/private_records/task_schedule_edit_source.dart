@@ -85,16 +85,12 @@ final class TaskScheduleEditSource {
 /// unchanged. A conflict or uncertain result requires a fresh open.
 final class TaskScheduleEditSession {
   TaskScheduleEditSession._({
-    required PrivateAccessLease lease,
+    required this._lease,
     required DateTime Function() clock,
-    required PrivateTitleSnapshot title,
-    required PlannerScheduleHead head,
-    required ScheduledEditorController controller,
-  }) : _lease = lease,
-       _clock = clock,
-       _title = title,
-       _head = head,
-       _controller = controller;
+    required PrivateTitleSnapshot this._title,
+    required PlannerScheduleHead this._head,
+    required this._controller,
+  }) : _clock = clock;
 
   final PrivateAccessLease _lease;
   final DateTime Function() _clock;

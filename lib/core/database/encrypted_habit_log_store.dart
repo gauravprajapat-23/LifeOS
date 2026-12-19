@@ -54,13 +54,11 @@ final class HabitLogConflict implements Exception {
 /// record ID and observation is safe; corrections require a separate command.
 final class EncryptedHabitLogStore {
   EncryptedHabitLogStore({
-    required LifeOsDatabase database,
+    required this._database,
     required RecordCrypto crypto,
-    required DecodeHabitRule decodeRule,
+    required this._decodeRule,
     DateTime Function()? clock,
-  }) : _database = database,
-       _crypto = crypto,
-       _decodeRule = decodeRule,
+  }) : _crypto = crypto,
        _clock = clock ?? DateTime.now;
 
   final LifeOsDatabase _database;

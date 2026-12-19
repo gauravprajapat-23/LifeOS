@@ -34,10 +34,9 @@ final class HabitScheduleHead {
 final class EncryptedHabitScheduleStore {
   EncryptedHabitScheduleStore({
     required LifeOsDatabase database,
-    required RecordCrypto crypto,
+    required this._crypto,
     DateTime Function()? clock,
   }) : _db = database,
-       _crypto = crypto,
        _clock = clock ?? DateTime.now;
 
   final LifeOsDatabase _db;

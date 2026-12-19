@@ -192,6 +192,13 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
     }
     return LifeOsScreen(
       title: 'Record a habit',
+      actions: [
+        if (target != null && !_finished)
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: const Text('Save observation'),
+          ),
+      ],
       children: [
         if (target != null && !_finished) ...[
           Semantics(
@@ -243,13 +250,6 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
             title: 'Saving observation',
             message: 'Please wait.',
             busy: true,
-          ),
-      ],
-      actions: [
-        if (target != null && !_finished)
-          FilledButton(
-            onPressed: _busy ? null : _save,
-            child: const Text('Save observation'),
           ),
       ],
     );

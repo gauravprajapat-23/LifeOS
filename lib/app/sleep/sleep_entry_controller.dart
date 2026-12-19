@@ -29,10 +29,9 @@ enum SleepEntryStatus {
 /// The controller does not publish the draft or saved record to subscribers.
 final class SleepEntryController extends ChangeNotifier {
   SleepEntryController({
-    required PrivateAccessRuntime access,
+    required this._access,
     required EncryptedSleepStore store,
-  }) : _access = access,
-       _store = store {
+  }) : _store = store {
     _access.recordChanges.addListener(_onAccessChanged);
   }
 

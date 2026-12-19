@@ -24,12 +24,10 @@ enum PlannerCompletionState {
 /// No schedule data is exposed while a private lease is unavailable.
 final class PlannerCompletionController extends ChangeNotifier {
   PlannerCompletionController({
-    required PrivateAccessRuntime access,
+    required this._access,
     required PlannerScheduleStore store,
-    required RecordId Function() newOpaqueId,
-  }) : _access = access,
-       _store = store,
-       _newOpaqueId = newOpaqueId {
+    required this._newOpaqueId,
+  }) : _store = store {
     _access.recordChanges.addListener(_checkApproval);
   }
 

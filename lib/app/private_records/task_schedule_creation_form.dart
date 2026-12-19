@@ -205,6 +205,13 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
   Widget build(BuildContext context) {
     return LifeOsScreen(
       title: 'New repeating task',
+      actions: [
+        if (!_locked && !_finished)
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: const Text('Save repeating task'),
+          ),
+      ],
       children: [
         if (_locked)
           const LifeOsNotice(
@@ -331,13 +338,6 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
             title: 'Saving task',
             message: 'The task and repeat schedule are being saved together.',
             busy: true,
-          ),
-      ],
-      actions: [
-        if (!_locked && !_finished)
-          FilledButton(
-            onPressed: _busy ? null : _save,
-            child: const Text('Save repeating task'),
           ),
       ],
     );

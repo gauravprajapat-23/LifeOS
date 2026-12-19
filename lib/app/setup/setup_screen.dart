@@ -149,46 +149,6 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
           title: settings
               ? _text('Settings', 'सेटिंग्स')
               : _text('Set up LifeOS', 'LifeOS सेटअप'),
-          children: [
-            if (!settings)
-              Text(_text('Step ${_step + 1} of 5', 'चरण ${_step + 1} / 5')),
-            if (settings || _step == 0)
-              LifeOsNotice(
-                title: _text('A quieter way to plan', 'दिन की योजना, आसानी से'),
-                message: _text(
-                  'Choose how LifeOS looks and which modules you want. No account or internet is needed.',
-                  'LifeOS का रूप और अपने मॉड्यूल चुनें। खाते या इंटरनेट की ज़रूरत नहीं है।',
-                ),
-              ),
-            if (settings || _step == 1) ..._appearance(),
-            if (settings || _step == 2) ..._moduleChoices(),
-            if (settings || _step == 3) ..._privacy(),
-            if (!settings && _step == 4)
-              LifeOsNotice(
-                title: _text('Save your setup', 'सेटअप सहेजें'),
-                message: _text(
-                  'These preferences are stored on this device. Personal records cannot be created yet.',
-                  'ये प्राथमिकताएँ इस डिवाइस पर रहेंगी। निजी रिकॉर्ड अभी नहीं बनाए जा सकते।',
-                ),
-              ),
-            if (_busy)
-              LifeOsNotice(
-                title: _text('Saving', 'सहेज रहे हैं'),
-                message: _text(
-                  'Writing local preferences.',
-                  'स्थानीय प्राथमिकताएँ सहेजी जा रही हैं।',
-                ),
-                busy: true,
-              ),
-            if (_failed)
-              LifeOsNotice(
-                title: _text('Could not save', 'सहेजा नहीं जा सका'),
-                message: _text(
-                  'Your selections are still here. Use the same action to retry.',
-                  'आपके चयन यहीं हैं। दोबारा कोशिश के लिए वही बटन दबाएँ।',
-                ),
-              ),
-          ],
           actions: [
             if (!settings && _step > 0)
               OutlinedButton(
@@ -239,6 +199,46 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
                     : _text('Continue', 'आगे बढ़ें'),
               ),
             ),
+          ],
+          children: [
+            if (!settings)
+              Text(_text('Step ${_step + 1} of 5', 'चरण ${_step + 1} / 5')),
+            if (settings || _step == 0)
+              LifeOsNotice(
+                title: _text('A quieter way to plan', 'दिन की योजना, आसानी से'),
+                message: _text(
+                  'Choose how LifeOS looks and which modules you want. No account or internet is needed.',
+                  'LifeOS का रूप और अपने मॉड्यूल चुनें। खाते या इंटरनेट की ज़रूरत नहीं है।',
+                ),
+              ),
+            if (settings || _step == 1) ..._appearance(),
+            if (settings || _step == 2) ..._moduleChoices(),
+            if (settings || _step == 3) ..._privacy(),
+            if (!settings && _step == 4)
+              LifeOsNotice(
+                title: _text('Save your setup', 'सेटअप सहेजें'),
+                message: _text(
+                  'These preferences are stored on this device. Personal records cannot be created yet.',
+                  'ये प्राथमिकताएँ इस डिवाइस पर रहेंगी। निजी रिकॉर्ड अभी नहीं बनाए जा सकते।',
+                ),
+              ),
+            if (_busy)
+              LifeOsNotice(
+                title: _text('Saving', 'सहेज रहे हैं'),
+                message: _text(
+                  'Writing local preferences.',
+                  'स्थानीय प्राथमिकताएँ सहेजी जा रही हैं।',
+                ),
+                busy: true,
+              ),
+            if (_failed)
+              LifeOsNotice(
+                title: _text('Could not save', 'सहेजा नहीं जा सका'),
+                message: _text(
+                  'Your selections are still here. Use the same action to retry.',
+                  'आपके चयन यहीं हैं। दोबारा कोशिश के लिए वही बटन दबाएँ।',
+                ),
+              ),
           ],
         ),
       ),

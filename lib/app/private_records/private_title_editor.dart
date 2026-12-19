@@ -247,6 +247,13 @@ class _PrivateTitleEditorState extends State<PrivateTitleEditor>
       },
       child: LifeOsScreen(
         title: widget.editExisting ? 'Edit $_label' : 'New $_label',
+        actions: [
+          if (!_locked && !_loadFailed && !_loading)
+            FilledButton(
+              onPressed: _busy ? null : _save,
+              child: const Text('Save'),
+            ),
+        ],
         children: [
           if (_locked)
             const LifeOsNotice(
@@ -309,13 +316,6 @@ class _PrivateTitleEditorState extends State<PrivateTitleEditor>
             ),
           if (!_locked && !_loadFailed && _message != null)
             LifeOsNotice(title: 'Save not completed', message: _message!),
-        ],
-        actions: [
-          if (!_locked && !_loadFailed && !_loading)
-            FilledButton(
-              onPressed: _busy ? null : _save,
-              child: const Text('Save'),
-            ),
         ],
       ),
     );

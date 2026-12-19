@@ -31,11 +31,10 @@ enum PrivateForegroundState { foreground, inactive, background }
 /// A new process (or a newly created coordinator) always starts locked.
 final class PrivateSession {
   PrivateSession({
-    required PrivateAuthenticator authenticator,
+    required this._authenticator,
     required PrivateSessionScope scope,
     required Duration lifetime,
-  }) : _authenticator = authenticator,
-       _scope = scope,
+  }) : _scope = scope,
        _lifetime = lifetime {
     if (lifetime <= Duration.zero) {
       throw ArgumentError.value(lifetime, 'lifetime', 'Must be positive');

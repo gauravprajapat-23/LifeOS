@@ -65,26 +65,23 @@ final class HabitEditorDraft extends ScheduledEditorDraft {
 final class ScheduledEditorController {
   ScheduledEditorController.forCreate({
     required ScheduledRecordCreation service,
-    required PrivateAccessLease lease,
+    required this._lease,
     required this.kind,
     required this.recordId,
     required this.scheduleId,
   }) : _creation = service,
        _editing = null,
-       _lease = lease,
        _expected = null;
 
   ScheduledEditorController.forEdit({
     required ScheduledRecordEditing service,
-    required PrivateAccessLease lease,
+    required this._lease,
     required this.kind,
     required this.recordId,
     required this.scheduleId,
-    required ScheduleEditVersion expected,
+    required ScheduleEditVersion this._expected,
   }) : _creation = null,
-       _editing = service,
-       _lease = lease,
-       _expected = expected;
+       _editing = service;
 
   final ScheduledRecordCreation? _creation;
   final ScheduledRecordEditing? _editing;
