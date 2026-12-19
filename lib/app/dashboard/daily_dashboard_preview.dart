@@ -10,6 +10,7 @@ import '../../core/domain/repositories.dart';
 import '../../core/security/life_os_crypto_channel.dart';
 import '../bootstrap/private_access_runtime.dart';
 import '../design/lifeos_screen.dart';
+import '../localization/lifeos_copy_scope.dart';
 
 /// Staged source-only dashboard. The composition root must supply an already
 /// verified private-access runtime, including existing Keystore approval.
@@ -36,6 +37,8 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
   PrivateAccessLease? _lease;
   LocalDay? _day;
   Object? _generation;
+  Object? _plannerGeneration;
+  Object? _habitGeneration;
   StreamSubscription<DailyTaskSummary>? _planner;
   StreamSubscription<DailyHabitSummary>? _habits;
   DailyTaskSummary? _tasks;
@@ -117,6 +120,22 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
       _habitUnavailable = false;
     });
 
+    _watchPlanner(generation, day, lease);
+    _watchHabits(generation, day, lease);
+    _armMidnight(now);
+    // Date/timezone edits while foregrounded can move the next boundary.
+    _zoneCheck = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
+  }
+
+  // Retrying a source supersedes its callbacks without resetting the other
+  // card, the viewed day, or the approved private session.
+  void _watchPlanner(Object generation, LocalDay day, PrivateAccessLease lease) {
+    final source = Object();
+    _plannerGeneration = source;
+    final previous = _planner;
+    _planner = null;
+    if (previous != null) unawaited(previous.cancel());
+
     final tasks = PlannerDueDayRepository(
       PlannerScheduleStore(
         database: widget.database,
@@ -125,45 +144,110 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
       ),
       lease,
     );
+    _planner = _listen<DailyTaskSummary>(
+      tasks.watchDay(day),
+      generation,
+      source,
+      day,
+      lease,
+      planner: true,
+      dayOf: (summary) => summary.day,
+      receive: (summary) {
+        _tasks = summary;
+        _plannerUnavailable = false;
+      },
+    );
+  }
+
+  void _watchHabits(Object generation, LocalDay day, PrivateAccessLease lease) {
+    final source = Object();
+    _habitGeneration = source;
+    final previous = _habits;
+    _habits = null;
+    if (previous != null) unawaited(previous.cancel());
+
     final habits = EncryptedHabitDayReader(
       database: widget.database,
       crypto: widget.crypto,
       lease: lease,
       clock: _now,
     );
-    _planner = tasks.watchDay(day).listen((summary) {
-      if (!_active(generation, day, lease)) return;
-      if (summary.day != day) {
-        _sourceUnavailable(generation, day, lease, planner: true);
-        return;
-      }
-      setState(() {
-        _tasks = summary;
-        _plannerUnavailable = false;
-      });
-    }, onError: (Object _, StackTrace __) {
-      _sourceUnavailable(generation, day, lease, planner: true);
-    }, onDone: () {
-      _sourceUnavailable(generation, day, lease, planner: true);
-    });
-    _habits = habits.watchDay(day).listen((summary) {
-      if (!_active(generation, day, lease)) return;
-      if (summary.day != day) {
-        _sourceUnavailable(generation, day, lease, planner: false);
-        return;
-      }
-      setState(() {
+    _habits = _listen<DailyHabitSummary>(
+      habits.watchDay(day),
+      generation,
+      source,
+      day,
+      lease,
+      planner: false,
+      dayOf: (summary) => summary.day,
+      receive: (summary) {
         _habit = summary;
         _habitUnavailable = false;
+      },
+    );
+  }
+
+  StreamSubscription<T> _listen<T>(
+    Stream<T> stream,
+    Object generation,
+    Object source,
+    LocalDay day,
+    PrivateAccessLease lease, {
+    required bool planner,
+    required LocalDay Function(T) dayOf,
+    required void Function(T) receive,
+  }) {
+    bool sourceCurrent() =>
+        identical(planner ? _plannerGeneration : _habitGeneration, source) &&
+        _active(generation, day, lease);
+    void unavailable() {
+      if (!sourceCurrent()) return;
+      if (planner ? _plannerUnavailable : _habitUnavailable) return;
+      setState(() {
+        if (planner) {
+          _tasks = null;
+          _plannerUnavailable = true;
+        } else {
+          _habit = null;
+          _habitUnavailable = true;
+        }
       });
-    }, onError: (Object _, StackTrace __) {
-      _sourceUnavailable(generation, day, lease, planner: false);
-    }, onDone: () {
-      _sourceUnavailable(generation, day, lease, planner: false);
+    }
+
+    return stream.listen(
+      (summary) {
+        if (!sourceCurrent()) return;
+        if (dayOf(summary) != day) {
+          unavailable();
+          return;
+        }
+        setState(() => receive(summary));
+      },
+      onError: (Object _, StackTrace __) => unavailable(),
+      onDone: unavailable,
+    );
+  }
+
+  void _retry(
+    Object generation,
+    LocalDay day,
+    PrivateAccessLease lease, {
+    required bool planner,
+  }) {
+    if (!_active(generation, day, lease)) return;
+    if (planner ? !_plannerUnavailable : !_habitUnavailable) return;
+    setState(() {
+      if (planner) {
+        _plannerUnavailable = false;
+      } else {
+        _habitUnavailable = false;
+      }
     });
-    _armMidnight(now);
-    // Date/timezone edits while foregrounded can move the next boundary.
-    _zoneCheck = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
+    if (planner) {
+      _watchPlanner(generation, day, lease);
+    } else {
+      _watchHabits(generation, day, lease);
+    }
   }
 
   void _armMidnight(DateTime now) {
@@ -191,26 +275,10 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
     }
   }
 
-  void _sourceUnavailable(
-    Object generation,
-    LocalDay day,
-    PrivateAccessLease lease, {
-    required bool planner,
-  }) {
-    if (!_active(generation, day, lease)) return;
-    setState(() {
-      if (planner) {
-        _tasks = null;
-        _plannerUnavailable = true;
-      } else {
-        _habit = null;
-        _habitUnavailable = true;
-      }
-    });
-  }
-
   void _disconnect() {
     _generation = null;
+    _plannerGeneration = null;
+    _habitGeneration = null;
     _midnight?.cancel();
     _zoneCheck?.cancel();
     _midnight = null;
@@ -248,50 +316,82 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
 
   @override
   Widget build(BuildContext context) {
+    final hindi = LifeOsCopyScope.usesHindi(context);
+    String copy(String en, String hi) => hindi ? hi : en;
+
+    final title = copy('Today', 'आज');
     final day = _day;
     final lease = _lease;
-    var canShow = _foreground && day != null && day == _dayAt(_now()) &&
-        lease != null;
-    if (canShow) {
+    final generation = _generation;
+    if (_foreground &&
+        day != null &&
+        lease != null &&
+        generation != null &&
+        day == _dayAt(_now())) {
+      var approved = true;
       try {
-        lease!.requireActive();
+        lease.requireActive();
       } catch (_) {
-        canShow = false;
+        approved = false;
+      }
+      if (approved) {
+        final date = DateTime(day.year, day.month, day.day);
+        final tasks = _tasks;
+        final habits = _habit;
+        return LifeOsScreen(
+          title: title,
+          children: [
+            Text(MaterialLocalizations.of(context).formatFullDate(date)),
+            const SizedBox(height: 12),
+            _card(
+              title: copy('Planner', 'कार्य योजना'),
+              unavailable: _plannerUnavailable,
+              value: tasks == null
+                  ? null
+                  : copy(
+                      '${tasks.completed} of ${tasks.scheduled} scheduled tasks complete.',
+                      '${tasks.scheduled} में से ${tasks.completed} तय काम पूरे।',
+                    ),
+              failure: copy(
+                'A complete task count is unavailable.',
+                'सभी कामों की गिनती उपलब्ध नहीं है।',
+              ),
+              loading: copy('Reading saved tasks…', 'सेव किए गए काम पढ़ रहे हैं…'),
+              retryLabel: copy('Retry tasks', 'काम फिर से लोड करें'),
+              retry: () => _retry(generation, day, lease, planner: true),
+            ),
+            const SizedBox(height: 12),
+            _card(
+              title: copy('Habits', 'आदतें'),
+              unavailable: _habitUnavailable,
+              value: habits == null
+                  ? null
+                  : copy(
+                      '${habits.completed} of ${habits.applicable} applicable habits complete.',
+                      'आज की ${habits.applicable} में से ${habits.completed} आदतें पूरी।',
+                    ),
+              failure: copy(
+                'A complete habit count is unavailable.',
+                'सभी आदतों की गिनती उपलब्ध नहीं है।',
+              ),
+              loading: copy('Reading saved habits…', 'सेव की गई आदतें पढ़ रहे हैं…'),
+              retryLabel: copy('Retry habits', 'आदतें फिर से लोड करें'),
+              retry: () => _retry(generation, day, lease, planner: false),
+            ),
+          ],
+        );
       }
     }
-    if (!canShow || day == null) {
-      return const LifeOsScreen(
-        title: 'Today',
-        children: [
-          LifeOsNotice(
-            title: 'Dashboard unavailable',
-            message: 'Daily counts are hidden until a private session is ready.',
-          ),
-        ],
-      );
-    }
-    final date = DateTime(day.year, day.month, day.day);
-    final tasks = _tasks;
-    final habits = _habit;
+
     return LifeOsScreen(
-      title: 'Today',
+      title: title,
       children: [
-        Text(MaterialLocalizations.of(context).formatFullDate(date)),
-        const SizedBox(height: 12),
-        _card(
-          title: 'Planner',
-          unavailable: _plannerUnavailable,
-          value: tasks == null
-              ? null
-              : '${tasks.completed} of ${tasks.scheduled} scheduled tasks complete.',
-        ),
-        const SizedBox(height: 12),
-        _card(
-          title: 'Habits',
-          unavailable: _habitUnavailable,
-          value: habits == null
-              ? null
-              : '${habits.completed} of ${habits.applicable} applicable habits complete.',
+        LifeOsNotice(
+          title: copy('Dashboard unavailable', 'डैशबोर्ड उपलब्ध नहीं है'),
+          message: copy(
+            'Daily counts are hidden until a private session is ready.',
+            'निजी सत्र तैयार होने तक आज की गिनती नहीं दिखेगी।',
+          ),
         ),
       ],
     );
@@ -301,20 +401,21 @@ class _DailyDashboardPreviewState extends State<DailyDashboardPreview> {
     required String title,
     required bool unavailable,
     required String? value,
+    required String failure,
+    required String loading,
+    required String retryLabel,
+    required VoidCallback retry,
   }) {
     if (unavailable) {
       return LifeOsNotice(
         title: title,
-        message: 'A complete count is unavailable.',
-        action: OutlinedButton(
-          onPressed: () => _refresh(force: true),
-          child: const Text('Retry'),
-        ),
+        message: failure,
+        action: OutlinedButton(onPressed: retry, child: Text(retryLabel)),
       );
     }
     return LifeOsNotice(
       title: title,
-      message: value ?? 'Reading committed records…',
+      message: value ?? loading,
       busy: value == null,
     );
   }

@@ -719,3 +719,9 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - LOS-F09-04/F09-06: staged Water history shows 7 or 30 recorded local days in exact mL or L. Locked, unavailable, over-capacity and no-entry states are distinct. No goals or inferred intake; the existing 500-row whole-store limit remains. No navigation or real-device verification.
 - LOS-F10-01/F10-02/F10-08: staged private Sleep form takes explicit local date, time and numeric UTC offset at each endpoint, validates ordering as UTC, and chooses main sleep or nap. Offsets are fixed evidence, not a guessed named timezone; same-entry retry and post-unlock confirmation use the existing controller. No IANA picker, private route, goal/trend/notes or native validation.
 - Development only. Neither private activation nor Flutter/Android tests, APK, CI, deployment, or main change was performed. P01B still requires the licensed Android toolchain, a built APK, and disposable device startup/SQLite/Keystore/manifest evidence before wider rollout. P02 acceptance and the remaining PRD features stay open.
+
+## Source follow-up — setup recovery and Today cards
+
+- P02-03/P03: Setup and Settings now retry a failed database open separately from a failed preferences read. A healthy database remains open on a preferences-only retry. Widget cases for both scenarios were added but not run.
+- P06-01/P06-02: The staged Today screen retries Planner and Habits independently, retains the successful card, and rejects callbacks from superseded reads. App-owned card copy follows English/Hindi/System preference; the date still uses the app's Material locale.
+- Source review only. No private routes were enabled and no schema, key, or permission behavior changed. Flutter and Android checks, APK, CI, and deployment were not run. P01B and dashboard acceptance remain open.

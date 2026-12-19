@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/domain/repositories.dart';
+import '../bootstrap/database_provider.dart';
 import '../bootstrap/preferences_provider.dart';
 import '../design/lifeos_screen.dart';
 import '../design/lifeos_theme.dart';
@@ -19,6 +20,7 @@ class SetupScreen extends ConsumerWidget {
     final hindi = LifeOsCopyScope.usesHindi(context);
     String copy(String en, String hi) => hindi ? hi : en;
     return state.when(
+      skipLoadingOnRefresh: false,
       data: (preferences) => _SetupForm(
         key: ValueKey(settings),
         initial: preferences,
@@ -42,8 +44,14 @@ class SetupScreen extends ConsumerWidget {
             message: copy('Your settings have not been reset.', 'आपकी सेटिंग्स रीसेट नहीं की गई हैं।'),
             action: OutlinedButton(
               onPressed: () {
-                ref.invalidate(preferencesRepositoryProvider);
-                ref.invalidate(appPreferencesProvider);
+                if (ref.read(databaseProvider).hasError) {
+                  // The preferences provider depends on this open attempt.
+                  // Reloading preferences alone would reuse the failed database.
+                  ref.invalidate(databaseProvider);
+                } else {
+                  // Keep the open database when only the preferences read failed.
+                  ref.invalidate(appPreferencesProvider);
+                }
               },
               child: Text(copy('Retry', 'फिर कोशिश करें')),
             ),

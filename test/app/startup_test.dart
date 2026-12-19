@@ -6,6 +6,7 @@ import 'package:lifeos/app/bootstrap/database_provider.dart';
 import 'package:lifeos/app/bootstrap/preferences_provider.dart';
 import 'package:lifeos/core/domain/repositories.dart';
 import 'package:lifeos/app/lifeos_app.dart';
+import 'package:lifeos/app/setup/setup_screen.dart';
 import 'package:lifeos/app/bootstrap/security_provider.dart';
 import 'package:lifeos/core/security/life_os_crypto_channel.dart';
 import 'package:lifeos/core/database/app_database.dart';
@@ -92,4 +93,46 @@ void main() {
     expect(find.text('Retry storage check'), findsOneWidget);
     expect(find.byKey(const Key('storage-ready')), findsNothing);
   });
+
+  for (final failDatabase in [true, false]) {
+    testWidgets(
+      failDatabase
+          ? 'setup retry reopens a failed database'
+          : 'setup retry does not reopen a healthy database',
+      (tester) async {
+        final db = LifeOsDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        var opens = 0;
+        var reads = 0;
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWith((ref) async {
+                if (++opens == 1 && failDatabase) {
+                  throw StateError('database unavailable');
+                }
+                return db;
+              }),
+              appPreferencesProvider.overrideWith((ref) async* {
+                await ref.watch(databaseProvider.future);
+                if (++reads == 1 && !failDatabase) {
+                  throw StateError('preferences unavailable');
+                }
+                yield AppPreferences();
+              }),
+            ],
+            child: const MaterialApp(home: SetupScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Settings unavailable'), findsOneWidget);
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+        expect(find.text('Settings unavailable'), findsNothing);
+        expect(find.text('Continue'), findsOneWidget);
+        expect(opens, failDatabase ? 2 : 1);
+        expect(reads, failDatabase ? 1 : 2);
+      },
+    );
+  }
 }
