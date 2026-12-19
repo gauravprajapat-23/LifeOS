@@ -86,11 +86,11 @@ final class TaskScheduleEditSource {
 final class TaskScheduleEditSession {
   TaskScheduleEditSession._({
     required this._lease,
-    required DateTime Function() clock,
+    required this._clock,
     required PrivateTitleSnapshot this._title,
     required PlannerScheduleHead this._head,
     required this._controller,
-  }) : _clock = clock;
+  });
 
   final PrivateAccessLease _lease;
   final DateTime Function() _clock;

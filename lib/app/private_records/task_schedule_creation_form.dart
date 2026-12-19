@@ -272,8 +272,9 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
                   validator: (value) {
                     if ((value ?? '').trim().isEmpty) return null;
                     final end = _parseDay(value!);
-                    if (end == null)
+                    if (end == null) {
                       return 'Enter a valid date in YYYY-MM-DD format.';
+                    }
                     final start = _parseDay(_start.text);
                     if (start != null &&
                         end.iso8601.compareTo(start.iso8601) < 0) {
@@ -299,8 +300,9 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
                         onSelected: _busy
                             ? null
                             : (selected) {
-                                if (selected)
+                                if (selected) {
                                   setState(() => _frequency = frequency);
+                                }
                               },
                       ),
                   ],

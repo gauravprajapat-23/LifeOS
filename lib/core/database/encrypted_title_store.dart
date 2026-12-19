@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 
@@ -52,11 +51,10 @@ final class PrivateTitleConflict implements Exception {
 final class EncryptedTitleStore {
   EncryptedTitleStore({
     required this._database,
-    required RecordCrypto crypto,
+    required this._crypto,
     required this._kind,
     DateTime Function()? clock,
-  }) : _crypto = crypto,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   final LifeOsDatabase _database;
   final RecordCrypto _crypto;

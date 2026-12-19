@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 
@@ -55,11 +54,10 @@ final class HabitLogConflict implements Exception {
 final class EncryptedHabitLogStore {
   EncryptedHabitLogStore({
     required this._database,
-    required RecordCrypto crypto,
+    required this._crypto,
     required this._decodeRule,
     DateTime Function()? clock,
-  }) : _crypto = crypto,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   final LifeOsDatabase _database;
   final RecordCrypto _crypto;

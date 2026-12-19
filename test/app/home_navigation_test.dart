@@ -1,0 +1,161 @@
+import 'dart:async';
+
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:lifeos/app/bootstrap/database_provider.dart';
+import 'package:lifeos/app/bootstrap/preferences_provider.dart';
+import 'package:lifeos/app/bootstrap/security_provider.dart';
+import 'package:lifeos/app/lifeos_app.dart';
+import 'package:lifeos/app/navigation/app_router.dart';
+import 'package:lifeos/core/database/app_database.dart';
+import 'package:lifeos/core/domain/repositories.dart';
+import 'package:lifeos/core/security/life_os_crypto_channel.dart';
+
+void main() {
+  testWidgets('saved setup opens Home and Settings edits return to Home', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(
+      AppPreferences(
+        onboarding: OnboardingState.completed,
+        modules: {PersonalModule.planner: true},
+      ),
+    );
+    await _mount(tester, repo);
+    expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+    expect(find.text('Device setup'), findsNothing);
+    expect(find.text('1 selected in Settings.'), findsOneWidget);
+
+    await _tapAndSettle(tester, 'Settings');
+    final planner = find.widgetWithText(SwitchListTile, 'Planner');
+    final habits = find.widgetWithText(SwitchListTile, 'Habits');
+    await tester.scrollUntilVisible(planner, 140);
+    expect(tester.widget<SwitchListTile>(planner).value, isTrue);
+    await tester.scrollUntilVisible(habits, 100);
+    await tester.tap(habits);
+    await tester.pumpAndSettle();
+    await _tapAndSettle(tester, 'Save');
+    expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+    expect(find.text('2 selected in Settings.'), findsOneWidget);
+    expect((await repo.read()).modules[PersonalModule.habits], isTrue);
+
+    await _tapAndSettle(tester, 'Device storage');
+    expect(find.text('Device setup'), findsOneWidget);
+    expect(find.text('Set up LifeOS'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+  });
+
+  testWidgets('finishing first setup saves module preferences and opens Home', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(AppPreferences());
+    await _mount(tester, repo);
+    expect(find.text('Device setup'), findsOneWidget);
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    await _tapAndSettle(tester, 'Continue');
+    await _tapAndSettle(tester, 'Continue');
+    final planner = find.widgetWithText(SwitchListTile, 'Planner');
+    await tester.scrollUntilVisible(planner, 100);
+    await tester.tap(planner);
+    await tester.pumpAndSettle();
+    await _tapAndSettle(tester, 'Continue');
+    await _tapAndSettle(tester, 'Continue');
+    await _tapAndSettle(tester, 'Save');
+
+    expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+    expect(find.text('1 selected in Settings.'), findsOneWidget);
+    final preferences = await repo.read();
+    expect(preferences.onboarding, OnboardingState.completed);
+    expect(preferences.modules[PersonalModule.planner], isTrue);
+  });
+
+  testWidgets('skipping setup opens Home but does not unlock private routes', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(AppPreferences());
+    await _mount(tester, repo);
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    await _tapAndSettle(tester, 'Skip setup');
+    expect((await repo.read()).onboarding, OnboardingState.skipped);
+    final home = find.byKey(const Key('lifeos-home'));
+    expect(home, findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(home));
+    container.read(routerProvider).go('/today');
+    await tester.pumpAndSettle();
+    expect(find.text('Page unavailable'), findsOneWidget);
+  });
+
+  testWidgets('failed preferences read does not masquerade as first setup', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(
+      AppPreferences(onboarding: OnboardingState.completed),
+      failFirstWatch: true,
+    );
+    await _mount(tester, repo);
+    expect(find.text('Preferences unavailable'), findsOneWidget);
+    expect(find.text('Set up LifeOS'), findsNothing);
+    await _tapAndSettle(tester, 'Retry preferences');
+    expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+    expect(repo.writes, 0);
+  });
+}
+
+Future<void> _mount(WidgetTester tester, _MemoryPreferences repo) async {
+  final db = LifeOsDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  addTearDown(repo.close);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWith((_) async => db),
+        preferencesRepositoryProvider.overrideWith((_) async => repo),
+        cryptoStateProvider.overrideWith(
+          (_) async => CryptoState.uninitialized,
+        ),
+      ],
+      child: const LifeOsApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tapAndSettle(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label).first);
+  await tester.pumpAndSettle();
+}
+
+class _MemoryPreferences implements PreferencesRepository {
+  _MemoryPreferences(this._value, {this.failFirstWatch = false});
+
+  AppPreferences _value;
+  bool failFirstWatch;
+  int writes = 0;
+  final _changes = StreamController<AppPreferences>.broadcast();
+
+  @override
+  Future<AppPreferences> read() async => _value;
+
+  @override
+  Stream<AppPreferences> watch() async* {
+    if (failFirstWatch) {
+      failFirstWatch = false;
+      throw StateError('Synthetic read failure');
+    }
+    yield _value;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> save(AppPreferences preferences) async {
+    _value = preferences;
+    writes++;
+    _changes.add(preferences);
+  }
+
+  Future<void> close() => _changes.close();
+}

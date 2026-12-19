@@ -4,7 +4,7 @@ Version: 1.2 | Baseline: LifeOS_PRD.md v1.0 | Repository: https://github.com/gau
 
 PRD SHA-256: `e7b8ebf6f97af4aa5f8ecf41fea128a6a2eef81683416e3982c67ca2c1ddbce2`
 
-LOS-P00 and LOS-P01 remain IN_PROGRESS. The generated Android project, resolved dependency lockfile and generated Drift source are present; B-03 is resolved. At the audited main commit `37dc16a`, 39 Python host checks passed. Android acceptance remains blocked: B-04 requires the licensed Android SDK toolchain to produce a debug APK; B-05 requires a fresh disposable emulator for runtime and Keystore verification. P02 remains gated on P01B-08. No CI, deployment or publication authorized.
+LOS-P00 and LOS-P01 remain IN_PROGRESS. The generated Android project, resolved dependency lockfile and generated Drift source are present; B-03 is resolved. At the audited main commit `37dc16a`, 39 Python host checks passed. The owner’s Windows debug APK at `3fcc927` built and installed; the owner opened it and reached setup/settings. Full Android integration, database reopen, Keystore, and merged-manifest acceptance remain pending. P02 remains gated on P01B-08. No CI, deployment or publication authorized.
 
 ## Workflow
 
@@ -586,11 +586,11 @@ Baseline commit `2effb7126242b62d21d79912fd448d4722497ffd`. See [P01B evidence a
 |---|---|---|
 | P01B-01 | JVM HTTP 200; corrected local stale proxy; Gradle official artifact resolution and `gradlew help` BUILD SUCCESSFUL, 5 tasks | VERIFIED |
 | P01B-02 | Full Temurin JDK 21.0.13.1+2 and javac verified; Platform 36/build-tools/NDK present; SDK platform 35 license missing for JNI; CMake pending | BLOCKED |
-| P01B-03 | Two real build retries progressed beyond previous blocker; first lacked javac, second failed Platform 35 SDK license; no APK | BLOCKED |
-| P01B-04 | Actual app startup/GoRouter integration test added (not mocks); ADB preflight exits 2 with no device | IMPLEMENTED; Android test pending |
+| P01B-03 | Owner Windows log at `3fcc927`: Gradle assembleDebug succeeded, app-debug.apk produced, adb install succeeded | VERIFIED on owner Windows for that commit |
+| P01B-04 | Owner opened installed app and used setup/settings. Full Android startup/navigation integration suite not yet run | PARTIAL; Android integration pending |
 | P01B-05 | Real staged DB creation, ledger, preferences reopen, rollback and unsupported version preservation acceptance tests added; not run on Android | IMPLEMENTED; Android test pending |
 | P01B-06 | Real Keystore channel tests for initialization, round-trip, nonce difference, AAD mismatch, tamper and reinitialization refusal added; no emulator; key loss/restart pending | IMPLEMENTED; Android test pending |
-| P01B-07 | Actual APK manifest/resources verifier built; 7 synthetic unit cases and two binary resource-only fixture APKs pass; real LifeOS APK not available | IMPLEMENTED; merged app manifest pending |
+| P01B-07 | Actual APK manifest/resources verifier built; 7 synthetic unit cases and two binary resource-only fixture APKs passed; owner APK not inspected | IMPLEMENTED; merged app manifest pending |
 | P01B-08 | 32/32 Flutter host tests, 39/39 Python tests; clean analysis and formatting; SDK license and device gates unresolved | BLOCKED; P02 remains gated |
 
 ## Definition of done
@@ -603,7 +603,7 @@ Baseline commit `2effb7126242b62d21d79912fd448d4722497ffd`. See [P01B evidence a
 
 ## Next action
 
-Complete remaining P01B verification: the JVM proxy and JDK blockers are resolved. Obtain owner SDK-license acceptance, install Platform 35 and CMake, build the debug APK, verify its manifest, and run device security/migration acceptance on a clean disposable emulator. Resolve public branding B-02 before release. No P02 development until the foundation gate passes.
+Complete remaining P01B verification: the owner Windows build succeeded, so verify its merged manifest and run database, restart, and device security acceptance on an approved disposable Android environment. The separate cloud SDK/JDK setup status is historical evidence, not a blocker to the verified Windows build. Resolve public branding B-02 before release. No P02 development until the foundation gate passes.
 
 
 ## Documentation package reconciliation — 2026-12-17
@@ -748,3 +748,12 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - Preserved the branch's updated `test_api` 0.7.12 lock entry, matching Flutter 3.47.4 and the official package archive checksum. Preserved existing formatting edits.
 - Removed the unavailable framework biometric error constant without changing platform/user cancellation, lockout handling, or fail-closed handling for other errors. No private route, permission or authenticator registration was enabled.
 - Dart 3.13.3 parsed project sources and the standalone stale-plan check passed. The Windows Gradle rebuild and Android P01B remain open. No CI or deployment.
+
+
+## Setup, Home and preference recovery
+
+- Completed or skipped setup opens a separate public Home. The setup entry remains for new/incomplete onboarding; the device-storage diagnostic is now a separate screen. Settings remains reachable from Home.
+- If preferences cannot be read, show Retry instead of treating it as a new install. Retry does not write or reset preferences. The selection count reflects the saved preference snapshot. Switches are explicitly preferences only, not access to private modules.
+- No private record routes, lock rules, permissions, or schema changed. No new Android or CI run. The prior owner APK does not establish acceptance for this Home change.
+
+- Combined Flutter 3.47.4 host acceptance: locked offline resolution succeeded, strict analyzer reported no issues (19 lint suggestions removed), and all 40 tests passed, including complete setup, skip, saved Settings selections, and non-destructive preference retry. Private route acceptance remains pending.

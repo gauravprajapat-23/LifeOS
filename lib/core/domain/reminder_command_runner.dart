@@ -35,7 +35,7 @@ final class ReminderCommand {
     return target == null
         ? 'cancel:${fence.platformEpoch}:${fence.generation}:$notificationId'
         : 'replace:${fence.platformEpoch}:${fence.generation}:$notificationId:'
-          '${target.revision}:${target.fireAtEpochMs}:${target.precision.name}';
+              '${target.revision}:${target.fireAtEpochMs}:${target.precision.name}';
   }
 }
 
@@ -91,93 +91,81 @@ final class ReminderCommandRun {
 /// callback must still fence current opt-in, permission and revision before
 /// posting. This does not register any OS alarms by itself.
 final class ReminderCommandRunner {
-  const ReminderCommandRunner({
-    required this._journal,
-    required ReminderCommandDriver driver,
-  }) : _driver = driver;
+  const ReminderCommandRunner({required this._journal, required this._driver});
 
   final ReminderCommandJournal _journal;
   final ReminderCommandDriver _driver;
 
-  Future<ReminderCommandRun> apply(ReminderPlan plan) =>
-      _journal.exclusively(() async {
-        final fence = ReminderRevisionFence(
-          generation: plan.snapshotGeneration,
-          platformEpoch: plan.platformEpoch,
-        );
-        final commands = <ReminderCommand>[
-          for (final id in plan.cancel)
-            ReminderCommand._(
-              fence: fence,
-              notificationId: id,
-              replacement: null,
-            ),
-          for (final registration in plan.replace)
-            ReminderCommand._(
-              fence: fence,
-              notificationId: registration.notificationId,
-              replacement: registration,
-            ),
-        ];
-        var acknowledged = 0;
-        if (!fence.matches(await _journal.readFence())) {
-          return const ReminderCommandRun(ReminderCommandRunState.stale, 0);
-        }
-        for (final command in commands) {
-          if (!fence.matches(await _journal.readFence())) {
-            return ReminderCommandRun(
-              ReminderCommandRunState.stale,
-              acknowledged,
-            );
-          }
-          final prepared = await _journal.prepare(command);
-          switch (prepared) {
-            case ReminderPreparation.stale:
-              return ReminderCommandRun(
-                ReminderCommandRunState.stale,
-                acknowledged,
-              );
-            case ReminderPreparation.recoveryNeeded:
-              return ReminderCommandRun(
-                ReminderCommandRunState.recoveryNeeded,
-                acknowledged,
-              );
-            case ReminderPreparation.alreadyApplied:
-              continue;
-            case ReminderPreparation.prepared:
-              break;
-          }
-          if (!fence.matches(await _journal.readFence())) {
-            await _journal.markNotDispatched(command);
-            return ReminderCommandRun(
-              ReminderCommandRunState.stale,
-              acknowledged,
-            );
-          }
+  Future<ReminderCommandRun> apply(
+    ReminderPlan plan,
+  ) => _journal.exclusively(() async {
+    final fence = ReminderRevisionFence(
+      generation: plan.snapshotGeneration,
+      platformEpoch: plan.platformEpoch,
+    );
+    final commands = <ReminderCommand>[
+      for (final id in plan.cancel)
+        ReminderCommand._(fence: fence, notificationId: id, replacement: null),
+      for (final registration in plan.replace)
+        ReminderCommand._(
+          fence: fence,
+          notificationId: registration.notificationId,
+          replacement: registration,
+        ),
+    ];
+    var acknowledged = 0;
+    if (!fence.matches(await _journal.readFence())) {
+      return const ReminderCommandRun(ReminderCommandRunState.stale, 0);
+    }
+    for (final command in commands) {
+      if (!fence.matches(await _journal.readFence())) {
+        return ReminderCommandRun(ReminderCommandRunState.stale, acknowledged);
+      }
+      final prepared = await _journal.prepare(command);
+      switch (prepared) {
+        case ReminderPreparation.stale:
+          return ReminderCommandRun(
+            ReminderCommandRunState.stale,
+            acknowledged,
+          );
+        case ReminderPreparation.recoveryNeeded:
+          return ReminderCommandRun(
+            ReminderCommandRunState.recoveryNeeded,
+            acknowledged,
+          );
+        case ReminderPreparation.alreadyApplied:
+          continue;
+        case ReminderPreparation.prepared:
+          break;
+      }
+      if (!fence.matches(await _journal.readFence())) {
+        await _journal.markNotDispatched(command);
+        return ReminderCommandRun(ReminderCommandRunState.stale, acknowledged);
+      }
 
-          try {
-            final target = command.replacement;
-            if (target == null) {
-              await _driver.cancelOwned(command.notificationId);
-            } else {
-              await _driver.replaceOwned(target);
-            }
-            await _journal.recordApplied(command);
-            acknowledged++;
-          } catch (_) {
-            // Do not log an OS message or guess whether the alarm changed.
-            // The prepared intent and ID must survive for replay/recovery.
-            return ReminderCommandRun(
-              ReminderCommandRunState.recoveryNeeded,
-              acknowledged,
-            );
-          }
+      try {
+        final target = command.replacement;
+        if (target == null) {
+          await _driver.cancelOwned(command.notificationId);
+        } else {
+          await _driver.replaceOwned(target);
         }
+        await _journal.recordApplied(command);
+        acknowledged++;
+      } catch (_) {
+        // Do not log an OS message or guess whether the alarm changed.
+        // The prepared intent and ID must survive for replay/recovery.
         return ReminderCommandRun(
-          fence.matches(await _journal.readFence())
-              ? ReminderCommandRunState.applied
-              : ReminderCommandRunState.stale,
+          ReminderCommandRunState.recoveryNeeded,
           acknowledged,
         );
-      });
+      }
+    }
+    return ReminderCommandRun(
+      fence.matches(await _journal.readFence())
+          ? ReminderCommandRunState.applied
+          : ReminderCommandRunState.stale,
+      acknowledged,
+    );
+  });
 }

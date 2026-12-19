@@ -25,9 +25,9 @@ enum PlannerCompletionState {
 final class PlannerCompletionController extends ChangeNotifier {
   PlannerCompletionController({
     required this._access,
-    required PlannerScheduleStore store,
+    required this._store,
     required this._newOpaqueId,
-  }) : _store = store {
+  }) {
     _access.recordChanges.addListener(_checkApproval);
   }
 

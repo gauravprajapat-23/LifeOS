@@ -30,9 +30,9 @@ enum WaterQuickAddState {
 final class WaterQuickAddController extends ChangeNotifier {
   WaterQuickAddController({
     required this._store,
-    required PrivateAccessRuntime access,
+    required this._access,
     required this._newOpaqueId,
-  }) : _access = access {
+  }) {
     _access.recordChanges.addListener(_checkLease);
   }
 

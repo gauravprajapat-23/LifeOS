@@ -281,10 +281,10 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
 
   List<Widget> _moduleChoices() => [
     LifeOsNotice(
-      title: _text('Your modules', 'आपके मॉड्यूल'),
+      title: _text('Module preferences', 'मॉड्यूल की प्राथमिकताएँ'),
       message: _text(
-        'These choices are preferences, not access to unfinished modules. You can change them later.',
-        'ये सिर्फ प्राथमिकताएँ हैं। अधूरे मॉड्यूल अभी नहीं खुलेंगे। इन्हें बाद में बदल सकते हैं।',
+        'Choose what you want to use when it is available. These switches do not unlock modules in this build.',
+        'उन मॉड्यूल को चुनें जिन्हें आप उपलब्ध होने पर इस्तेमाल करना चाहते हैं। ये स्विच इस बिल्ड में मॉड्यूल नहीं खोलते।',
       ),
     ),
     for (final module in PersonalModule.values)

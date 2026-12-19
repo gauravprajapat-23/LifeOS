@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:drift/drift.dart';
 
 import '../domain/habit_progress.dart';
@@ -202,14 +200,14 @@ final class HabitQuickLogAction {
 final class HabitQuickLogAttempt {
   HabitQuickLogAttempt._({
     required this._action,
-    required PrivateAccessLease lease,
+    required this._lease,
     required this._logId,
     required this._habitId,
     required this.day,
     required this._scheduleId,
     required this._scheduleRevision,
     required this._target,
-  }) : _lease = lease;
+  });
 
   final HabitQuickLogAction _action;
   final PrivateAccessLease _lease;

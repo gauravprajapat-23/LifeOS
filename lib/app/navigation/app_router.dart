@@ -6,6 +6,8 @@ import '../../core/security/life_os_crypto_channel.dart';
 import '../bootstrap/database_provider.dart';
 import '../bootstrap/security_provider.dart';
 import '../bootstrap/preferences_provider.dart';
+import '../design/lifeos_screen.dart';
+import '../home/lifeos_home_screen.dart';
 import '../setup/setup_screen.dart';
 import '../localization/lifeos_copy_scope.dart';
 import '../../core/domain/repositories.dart';
@@ -19,7 +21,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (_, __) => const LocalStorageScreen()),
+      GoRoute(path: '/', builder: (_, __) => const _LandingScreen()),
+      GoRoute(
+        path: '/device-storage',
+        builder: (_, __) => const LocalStorageScreen(),
+      ),
       GoRoute(path: '/privacy', builder: (_, __) => const PrivacyScreen()),
       GoRoute(path: '/setup', builder: (_, __) => const SetupScreen()),
       GoRoute(
@@ -43,17 +49,70 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
+class _LandingScreen extends ConsumerWidget {
+  const _LandingScreen();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final storage = ref.watch(databaseProvider);
+    if (storage.asData == null) return const LocalStorageScreen();
+    final preferences = ref.watch(appPreferencesProvider);
+    return preferences.when(
+      skipLoadingOnRefresh: false,
+      data: (value) => switch (value.onboarding) {
+        OnboardingState.completed ||
+        OnboardingState.skipped => LifeOsHomeScreen(preferences: value),
+        _ => const LocalStorageScreen(showSetupAction: true),
+      },
+      loading: () => LifeOsScreen(
+        title: 'LifeOS',
+        children: [
+          LifeOsNotice(
+            title: _copy(context, 'Opening LifeOS…', 'LifeOS खुल रहा है…'),
+            message: _copy(
+              context,
+              'Reading saved preferences.',
+              'सहेजी गई प्राथमिकताएँ पढ़ी जा रही हैं।',
+            ),
+            busy: true,
+          ),
+        ],
+      ),
+      error: (_, __) => LifeOsScreen(
+        title: 'LifeOS',
+        children: [
+          LifeOsNotice(
+            title: _copy(
+              context,
+              'Preferences unavailable',
+              'प्राथमिकताएँ उपलब्ध नहीं हैं',
+            ),
+            message: _copy(
+              context,
+              'Your settings have not been reset.',
+              'आपकी सेटिंग्स रीसेट नहीं की गई हैं।',
+            ),
+            action: OutlinedButton(
+              onPressed: () => ref.invalidate(appPreferencesProvider),
+              child: Text(
+                _copy(context, 'Retry preferences', 'फिर कोशिश करें'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class LocalStorageScreen extends ConsumerWidget {
-  const LocalStorageScreen({super.key});
+  const LocalStorageScreen({super.key, this.showSetupAction = false});
+
+  final bool showSetupAction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(databaseProvider);
-    final preferences = ref.watch(appPreferencesProvider).asData?.value;
-    final setupDone = switch (preferences?.onboarding) {
-      OnboardingState.completed || OnboardingState.skipped => true,
-      _ => false,
-    };
     return Scaffold(
       appBar: AppBar(title: const Text('LifeOS')),
       body: SafeArea(
@@ -128,20 +187,15 @@ class LocalStorageScreen extends ConsumerWidget {
                 if (state.hasValue) ...[
                   const SizedBox(height: 16),
                   const _KeyStatus(),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () =>
-                        context.push(setupDone ? '/settings' : '/setup'),
-                    child: Text(
-                      setupDone
-                          ? _copy(context, 'Settings', 'सेटिंग्स')
-                          : _copy(
-                              context,
-                              'Set up LifeOS',
-                              'LifeOS सेटअप करें',
-                            ),
+                  if (showSetupAction) ...[
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => context.push('/setup'),
+                      child: Text(
+                        _copy(context, 'Set up LifeOS', 'LifeOS सेटअप करें'),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
                 const SizedBox(height: 24),
                 OutlinedButton(

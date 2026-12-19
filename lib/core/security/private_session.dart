@@ -32,10 +32,9 @@ enum PrivateForegroundState { foreground, inactive, background }
 final class PrivateSession {
   PrivateSession({
     required this._authenticator,
-    required PrivateSessionScope scope,
+    required this._scope,
     required Duration lifetime,
-  }) : _scope = scope,
-       _lifetime = lifetime {
+  }) : _lifetime = lifetime {
     if (lifetime <= Duration.zero) {
       throw ArgumentError.value(lifetime, 'lifetime', 'Must be positive');
     }
