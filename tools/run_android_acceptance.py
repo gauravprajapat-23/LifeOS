@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run real integration tests only on a verified, disposable Android emulator.
 
-Never clears data, uninstalls an app, resets keys, or selects a device implicitly.
-The test installation intentionally remains on the emulator after the suite.
+Never clears data or resets keys directly, and never selects a device implicitly.
+Flutter may uninstall the test installation as part of integration cleanup.
 """
 from __future__ import annotations
 

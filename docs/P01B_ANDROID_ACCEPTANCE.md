@@ -27,13 +27,27 @@ if ($LASTEXITCODE -ne 0) { throw 'APK not verified' }
 & (Join-Path $sdk 'platform-tools\adb.exe') devices -l
 ~~~
 
-If either SDK tool has a different installation path, use that actual path. After verifying the APK, substitute the **fresh emulator's** serial listed by ADB:
+If either SDK tool has a different installation path, use that actual path. Before running the integration suite, save the verified **normal** APK outside the build output and record the copy's SHA-256:
+
+~~~powershell
+$normalApk = Join-Path $env:TEMP ("lifeos-p01b-normal-" + [guid]::NewGuid() + ".apk")
+Copy-Item -LiteralPath $apk -Destination $normalApk -ErrorAction Stop
+Get-FileHash -LiteralPath $normalApk -Algorithm SHA256
+~~~
+
+Compare this hash with the manifest verifier's output. Run the guarded integration suite on disposable emulator A; substitute its actual serial:
 
 ~~~powershell
 python tools/run_android_acceptance.py --device emulator-5554 --disposable-emulator
 ~~~
 
-Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. After the suite, cold-start the test app on that disposable emulator and check that Home still shows the saved preference. Key-loss acceptance is separate, on an isolated fixture only. Do not clear an existing installation or call P01B verified from host results. Once P01B is signed off, the next slice is Today → Planner → Habits with app-lock gating and persisted task completion and habit logs.
+Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. The Flutter integration run builds a test entry point and Flutter can uninstall that test app at the end. Do not use it for the normal launcher restart check. On a **different fresh disposable emulator B**, install the saved normal APK using its explicit serial (replace `emulator-5556` with the actual serial for B):
+
+~~~powershell
+& (Join-Path $sdk 'platform-tools\adb.exe') -s emulator-5556 install $normalApk
+~~~
+
+Launch from the app icon, skip setup, turn on Planner in Settings and save. Confirm Home shows one selection. Force-stop LifeOS on emulator B and open it again from the launcher without clearing app data. Confirm Home and the saved selection persist. This checks preference persistence across process restart, not native Keystore restart or key loss. Key-loss acceptance is separate, on an isolated fixture only. Do not clear an existing installation or call P01B verified from host results. Once P01B is signed off, the next slice is Today → Planner → Habits with app-lock gating and persisted task completion and habit logs.
 
 ## Historical baseline — 2026-12-17
 
@@ -49,7 +63,7 @@ Baseline: `2effb7126242b62d21d79912fd448d4722497ffd` on `development/lifeos-foun
 
 ## Device and APK acceptance automation
 
-`tools/run_android_acceptance.py --device <serial> --disposable-emulator` requires an explicitly selected, booted, single-user Android emulator and rejects installed or retained LifeOS packages before invoking Flutter integration tests. It never uninstalls, clears app data or deletes keys. The test additionally checks Android, explicit build-time opt-in, absent production DB files, uninitialized real device key and startup without key mutation. It exercises the real startup/privacy route and back navigation; first schema creation and ledger, SQLite foreign keys, preference persistence across reopen, transaction rollback and fail-closed unsupported-version preservation on private synthetic staging files; and real Android channel calls for uninitialized refusal, explicit initialization, AEAD round-trip, distinct nonces, identity substitution, tampered tag rejection and refusal to reinitialize. Key state intentionally remains on the disposable installation. Do not use this suite on any real user device or reuse its test emulator.
+`tools/run_android_acceptance.py --device <serial> --disposable-emulator` requires an explicitly selected, booted, single-user Android emulator and rejects installed or retained LifeOS packages before invoking Flutter integration tests. The runner does not explicitly clear app data or delete keys; Flutter may uninstall its test app as part of normal integration-test cleanup. The test additionally checks Android, explicit build-time opt-in, absent production DB files, uninitialized real device key and startup without key mutation. It exercises the real startup/privacy route and back navigation; first schema creation and ledger, SQLite foreign keys, preference persistence across reopen, transaction rollback and fail-closed unsupported-version preservation on private synthetic staging files; and real Android channel calls for uninitialized refusal, explicit initialization, AEAD round-trip, distinct nonces, identity substitution, tampered tag rejection and refusal to reinitialize. The integration test does not explicitly reset the key; Flutter cleanup may remove the test installation. Do not use this suite on any real user device or reuse its test emulator.
 
 `tools/verify_android_manifest.py` reads an actual APK using Android SDK `apkanalyzer` and `aapt2` (checks the actual binary resource IDs, single default XML configuration and referenced file paths) and validates the app ID, SDK levels, debug flag, launcher-only export surface, permission allowlist, signature-protected AndroidX private receiver permission if present, disabled backup and both actual packaged exclusion resources. It fails closed if the APK or analyzer is missing. Host fixtures include synthetic XML and two actual aapt2-linked binary resource-only fixture APKs (one with signature-protected app receiver permission), both passing the verifier after adapting to numeric resource references and signature levels. These are not LifeOS APKs and do not verify the application’s merged manifest.
 
