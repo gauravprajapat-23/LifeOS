@@ -55,6 +55,12 @@ void main() {
       }
       expect(await crypto.inspectState(), CryptoState.uninitialized);
 
+      tester.binding.platformDispatcher.localeTestValue = const Locale(
+        'en',
+        'US',
+      );
+      addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+
       // Start the production application, using its actual providers and route
       // graph, not overrides. Startup must not initialize the device key.
       app.main();
@@ -69,6 +75,33 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await _waitFor(tester, find.byKey(const Key('storage-ready')));
+
+      // Verify the new public landing through the real setup and settings
+      // routes. These writes are only preferences on the fresh emulator.
+      final setup = find.text('Set up LifeOS');
+      await _waitFor(tester, setup);
+      await tester.ensureVisible(setup);
+      await tester.tap(setup);
+      final skip = find.text('Skip setup');
+      await _waitFor(tester, skip);
+      await tester.tap(skip);
+      final home = find.byKey(const Key('lifeos-home'));
+      await _waitFor(tester, home);
+
+      final settings = find.text('Settings');
+      await _waitFor(tester, settings);
+      await tester.tap(settings);
+      final save = find.text('Save');
+      await _waitFor(tester, save);
+      final planner = find.widgetWithText(SwitchListTile, 'Planner');
+      await tester.scrollUntilVisible(planner, 140);
+      expect(tester.widget<SwitchListTile>(planner).value, isFalse);
+      await tester.tap(planner);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await _waitFor(tester, home);
+      await _waitFor(tester, find.text('1 selected in Settings.'));
+      expect(await crypto.inspectState(), CryptoState.uninitialized);
 
       // Only synthetic fixture data, in a unique private staging directory. The
       // app's actual empty startup DB and its provider are not modified here.

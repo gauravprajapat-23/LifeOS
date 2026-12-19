@@ -1,4 +1,41 @@
-# LOS-P01B — Android foundation acceptance (2026-12-17)
+# LOS-P01B — Android foundation acceptance
+
+## Current status — development/lifeos-app, 2026-12-19
+
+- Owner Windows evidence at `3fcc927`: Gradle produced a debug APK, ADB installed it, and the owner reached setup/settings. That clears the previous local build failure **on the owner's machine for that commit**; it does not verify the current APK or the other Android gates.
+- At `4bd075d` the owner reports all tests passed. Follow-up checks: strict Flutter analysis clean; 40 Flutter host tests and 39 Python tooling tests passed. The device suite now also exercises Skip Setup → Home → Settings → enable Planner preference → Save → Home, and verifies that preferences do not initialize Keystore. This new path has not run on Android.
+- The current cloud session has no Android SDK/platform tools or disposable emulator. The guarded Android runner exited 2 without an install. Packaged manifest and backup rules, native database/Keystore acceptance, cold restart, and key-loss handling remain unverified. P01B-08 remains open. Private routes, CI, release signing, deployment and main are untouched.
+
+### Next Windows verification run
+
+Use a clean checkout of the current `development/lifeos-app` commit. Start a **fresh, disposable** Android Studio emulator with no LifeOS app or retained data; never use a phone or an emulator containing user data. Use the Python manifest verifier with actual Android SDK command-line tools and build-tools paths. For the SDK location and build-tools version from the owner's Windows diagnostics, the sequence is:
+
+~~~powershell
+git log -1 --oneline
+git status --short
+flutter pub get --enforce-lockfile
+if ($LASTEXITCODE -ne 0) { throw 'Dependency setup failed' }
+flutter build apk --debug --no-pub
+if ($LASTEXITCODE -ne 0) { throw 'APK build failed' }
+
+$sdk = $env:ANDROID_HOME
+$apk = 'build\app\outputs\flutter-apk\app-debug.apk'
+$analyzer = Join-Path $sdk 'cmdline-tools\latest\bin\apkanalyzer.bat'
+$aapt2 = Join-Path $sdk 'build-tools\37.0.0\aapt2.exe'
+python tools/verify_android_manifest.py --apk $apk --apkanalyzer $analyzer --aapt2 $aapt2 --variant debug
+if ($LASTEXITCODE -ne 0) { throw 'APK not verified' }
+& (Join-Path $sdk 'platform-tools\adb.exe') devices -l
+~~~
+
+If either SDK tool has a different installation path, use that actual path. After verifying the APK, substitute the **fresh emulator's** serial listed by ADB:
+
+~~~powershell
+python tools/run_android_acceptance.py --device emulator-5554 --disposable-emulator
+~~~
+
+Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. After the suite, cold-start the test app on that disposable emulator and check that Home still shows the saved preference. Key-loss acceptance is separate, on an isolated fixture only. Do not clear an existing installation or call P01B verified from host results. Once P01B is signed off, the next slice is Today → Planner → Habits with app-lock gating and persisted task completion and habit logs.
+
+## Historical baseline — 2026-12-17
 
 Baseline: `2effb7126242b62d21d79912fd448d4722497ffd` on `development/lifeos-foundation`. No CI, release signing, deployment, publication, main modification, or personal-data feature activation.
 
