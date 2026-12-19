@@ -725,3 +725,10 @@ Status: source in progress only. Private screens are not routable; no bypass, fa
 - P02-03/P03: Setup and Settings now retry a failed database open separately from a failed preferences read. A healthy database remains open on a preferences-only retry. Widget cases for both scenarios were added but not run.
 - P06-01/P06-02: The staged Today screen retries Planner and Habits independently, retains the successful card, and rejects callbacks from superseded reads. App-owned card copy follows English/Hindi/System preference; the date still uses the app's Material locale.
 - Source review only. No private routes were enabled and no schema, key, or permission behavior changed. Flutter and Android checks, APK, CI, and deployment were not run. P01B and dashboard acceptance remain open.
+
+## Flutter 3.47.4 build recovery
+
+- Restored the reminder runner class terminator and removed invalid const calls from the staged Planner forms. Added a Flutter compilation guard for those inactive forms and a stale reminder no-dispatch regression.
+- Preserved the branch's updated `test_api` 0.7.12 lock entry, matching Flutter 3.47.4 and the official package archive checksum. Preserved existing formatting edits.
+- Removed the unavailable framework biometric error constant without changing platform/user cancellation, lockout handling, or fail-closed handling for other errors. No private route, permission or authenticator registration was enabled.
+- Dart 3.13.3 parsed project sources and the standalone stale-plan check passed. The Windows Gradle rebuild and Android P01B remain open. No CI or deployment.

@@ -93,8 +93,7 @@ internal class AndroidPrivateAuthenticator(
                     override fun onAuthenticationError(code: Int, error: CharSequence) {
                         val outcome = when (code) {
                             BiometricPrompt.BIOMETRIC_ERROR_CANCELED,
-                            BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED,
-                            BiometricPrompt.BIOMETRIC_ERROR_NEGATIVE_BUTTON -> "cancelled"
+                            BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED -> "cancelled"
                             BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT,
                             BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT -> "denied"
                             else -> "unavailable"

@@ -286,9 +286,9 @@ class _TaskScheduleEditFormState extends State<TaskScheduleEditForm>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Semantics(
+                Semantics(
                   header: true,
-                  child: Text('Saved repeat settings'),
+                  child: const Text('Saved repeat settings'),
                 ),
                 Text('Frequency: ${rule.frequency.name}'),
                 Text('First date: ${rule.start.iso8601}'),

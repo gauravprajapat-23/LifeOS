@@ -283,7 +283,7 @@ class _TaskScheduleCreationState extends State<TaskScheduleCreationForm>
                   },
                 ),
                 const SizedBox(height: 16),
-                const Semantics(header: true, child: Text('Repeat frequency')),
+                Semantics(header: true, child: const Text('Repeat frequency')),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

@@ -180,3 +180,4 @@ final class ReminderCommandRunner {
           acknowledged,
         );
       });
+}
