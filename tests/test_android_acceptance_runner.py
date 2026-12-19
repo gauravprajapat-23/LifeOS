@@ -1,8 +1,10 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import run_android_acceptance as runner
 from run_android_acceptance import AcceptanceBlocked, PACKAGE, preflight
 
 
@@ -47,3 +49,37 @@ class PreflightTest(unittest.TestCase):
         self.responses[('shell', 'getprop', 'sys.boot_completed')] = '0'
         with self.assertRaises(AcceptanceBlocked):
             preflight('emulator-5554', self.run_command)
+
+    def test_preflight_only_never_invokes_flutter_or_install(self):
+        def read_only_adb(command, **kwargs):
+            self.assertEqual(command[:3], [sys.executable, '-s', 'emulator-5554'])
+            return Mock(stdout=self.run_command(command[3:]), stderr='')
+
+        with (
+            patch.object(runner.shutil, 'which', return_value=sys.executable) as which,
+            patch.object(runner.subprocess, 'run', side_effect=read_only_adb),
+            patch('builtins.print'),
+        ):
+            self.assertEqual(runner.main([
+                '--device', 'emulator-5554', '--disposable-emulator', '--preflight-only',
+            ]), 0)
+        which.assert_called_once_with('adb')
+        self.assertEqual(len(self.commands), 6)
+
+    def test_preflight_only_still_rejects_retained_lifeos_data(self):
+        self.responses[('shell', 'pm', 'list', 'packages', '-u', '--user', '0', PACKAGE)] = f'package:{PACKAGE}\n'
+
+        def read_only_adb(command, **kwargs):
+            self.assertEqual(command[:3], [sys.executable, '-s', 'emulator-5554'])
+            return Mock(stdout=self.run_command(command[3:]), stderr='')
+
+        with (
+            patch.object(runner.shutil, 'which', return_value=sys.executable) as which,
+            patch.object(runner.subprocess, 'run', side_effect=read_only_adb),
+            patch('builtins.print') as print_mock,
+        ):
+            self.assertEqual(runner.main([
+                '--device', 'emulator-5554', '--disposable-emulator', '--preflight-only',
+            ]), 2)
+        which.assert_called_once_with('adb')
+        self.assertIn('retained package data exists', print_mock.call_args.args[0])

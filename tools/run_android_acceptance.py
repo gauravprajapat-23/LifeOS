@@ -46,17 +46,22 @@ def preflight(serial: str, run: Callable[[list[str]], str]) -> None:
         raise AcceptanceBlocked('Package or retained package data exists; select a new emulator.')
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', required=True, help='Explicit disposable emulator serial')
     parser.add_argument('--disposable-emulator', action='store_true', required=True,
                         help='Confirm this emulator contains no user data and may receive synthetic test records')
-    args = parser.parse_args()
+    parser.add_argument('--preflight-only', action='store_true',
+                        help='Check the selected emulator without invoking Flutter or installing anything')
+    args = parser.parse_args(argv)
     sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
     adb = shutil.which('adb') or (str(Path(sdk) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')) if sdk else None)
-    flutter = shutil.which('flutter')
-    if not adb or not Path(adb).is_file() or not flutter:
-        print('BLOCKED: Android platform tools or Flutter missing.', file=sys.stderr)
+    if not adb or not Path(adb).is_file():
+        print('BLOCKED: Android platform tools missing.', file=sys.stderr)
+        return 2
+    flutter = None if args.preflight_only else shutil.which('flutter')
+    if not args.preflight_only and not flutter:
+        print('BLOCKED: Flutter missing.', file=sys.stderr)
         return 2
 
     def run(command: list[str]) -> str:
@@ -75,6 +80,8 @@ def main() -> int:
         print(f'BLOCKED: {exc}', file=sys.stderr)
         return 2
     print('Disposable emulator preflight passed; no existing LifeOS package found.', flush=True)
+    if args.preflight_only:
+        return 0
     return subprocess.run([flutter, 'test', '--no-pub', '--reporter', 'expanded',
                            '--dart-define=LIFEOS_DISPOSABLE_TEST_DEVICE=true',
                            '-d', args.device, 'integration_test/foundation_android_test.dart'],
