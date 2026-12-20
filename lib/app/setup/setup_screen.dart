@@ -19,13 +19,9 @@ class SetupScreen extends ConsumerWidget {
     final state = ref.watch(appPreferencesProvider);
     final hindi = LifeOsCopyScope.usesHindi(context);
     String copy(String en, String hi) => hindi ? hi : en;
-    return state.when(
+    final recovery = state.when<Widget?>(
       skipLoadingOnRefresh: false,
-      data: (preferences) => _SetupForm(
-        key: ValueKey(settings),
-        initial: preferences,
-        settings: settings,
-      ),
+      data: (_) => null,
       loading: () => LifeOsScreen(
         title: settings
             ? copy('Settings', 'सेटिंग्स')
@@ -69,23 +65,43 @@ class SetupScreen extends ConsumerWidget {
         ],
       ),
     );
+    // Keep the editor mounted while presenting recovery instead of its actions.
+    final preferences = state.value;
+    if (preferences == null) return recovery!;
+    return _SetupForm(
+      key: ValueKey(settings),
+      initial: preferences,
+      settings: settings,
+      recovery: recovery,
+    );
   }
 }
 
 class _SetupForm extends ConsumerStatefulWidget {
-  const _SetupForm({super.key, required this.initial, required this.settings});
+  const _SetupForm({
+    super.key,
+    required this.initial,
+    required this.settings,
+    this.recovery,
+  });
 
   final AppPreferences initial;
   final bool settings;
+  final Widget? recovery;
 
   @override
   ConsumerState<_SetupForm> createState() => _SetupFormState();
 }
 
 class _SetupFormState extends ConsumerState<_SetupForm> {
-  late ThemePreference _theme = widget.initial.theme;
-  late LocalePreference _locale = widget.initial.locale;
-  late final _modules = Map<PersonalModule, bool>.of(widget.initial.modules);
+  ThemePreference? _themeEdit;
+  LocalePreference? _localeEdit;
+  final _moduleEdits = <PersonalModule, bool>{};
+
+  ThemePreference get _theme => _themeEdit ?? widget.initial.theme;
+  LocalePreference get _locale => _localeEdit ?? widget.initial.locale;
+  bool _moduleEnabled(PersonalModule module) =>
+      _moduleEdits[module] ?? widget.initial.modules[module] ?? false;
   late int _step = widget.initial.onboarding == OnboardingState.inProgress
       ? 1
       : 0;
@@ -100,12 +116,18 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
 
   String _text(String english, String hindi) => _hindi ? hindi : english;
 
+  bool get _canEdit {
+    if (!mounted || _busy) return false;
+    final state = ref.read(appPreferencesProvider);
+    return !state.isLoading && state.asData != null;
+  }
+
   Future<void> _save({
     OnboardingState? onboarding,
     required bool includeChoices,
     required VoidCallback afterSave,
   }) async {
-    if (_busy) return;
+    if (!_canEdit) return;
     setState(() {
       _failed = false;
       _busy = true;
@@ -123,9 +145,13 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
       }
       await repository.save(
         AppPreferences(
-          theme: includeChoices ? _theme : current.theme,
-          locale: includeChoices ? _locale : current.locale,
-          modules: includeChoices ? _modules : current.modules,
+          theme: includeChoices ? _themeEdit ?? current.theme : current.theme,
+          locale: includeChoices
+              ? _localeEdit ?? current.locale
+              : current.locale,
+          modules: includeChoices
+              ? {...current.modules, ..._moduleEdits}
+              : current.modules,
           onboarding: onboarding ?? current.onboarding,
         ),
       );
@@ -139,6 +165,9 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.recovery case final recovery?) {
+      return PopScope(canPop: !_busy, child: recovery);
+    }
     final preview = switch (_theme) {
       ThemePreference.light => LifeOsTheme.light,
       ThemePreference.dark => LifeOsTheme.dark,
@@ -152,7 +181,7 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
     final displayedStep = _step;
     // A second queued activation may arrive before Flutter paints the new
     // step. It must not be interpreted as that new step's action.
-    bool isCurrentAction() => mounted && !_busy && _step == displayedStep;
+    bool isCurrentAction() => _canEdit && _step == displayedStep;
     return PopScope(
       canPop: !_busy,
       child: Theme(
@@ -287,7 +316,13 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
         }),
         selected: _theme == option,
         trailing: _theme == option ? const Icon(Icons.check) : null,
-        onTap: _busy ? null : () => setState(() => _theme = option),
+        onTap: _busy
+            ? null
+            : () {
+                if (_canEdit && option != _theme) {
+                  setState(() => _themeEdit = option);
+                }
+              },
       ),
     for (final option in LocalePreference.values)
       ListTile(
@@ -298,7 +333,13 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
         }),
         selected: _locale == option,
         trailing: _locale == option ? const Icon(Icons.check) : null,
-        onTap: _busy ? null : () => setState(() => _locale = option),
+        onTap: _busy
+            ? null
+            : () {
+                if (_canEdit && option != _locale) {
+                  setState(() => _localeEdit = option);
+                }
+              },
       ),
   ];
 
@@ -327,10 +368,12 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
           PersonalModule.insights => _text('Insights', 'जानकारी'),
           PersonalModule.recap => _text('Recap', 'सारांश'),
         }),
-        value: _modules[module] ?? false,
+        value: _moduleEnabled(module),
         onChanged: _busy
             ? null
-            : (enabled) => setState(() => _modules[module] = enabled),
+            : (enabled) {
+                if (_canEdit) setState(() => _moduleEdits[module] = enabled);
+              },
       ),
   ];
 

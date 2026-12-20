@@ -262,6 +262,71 @@ void main() {
     expect(repo.writes, 0);
   });
 
+  testWidgets('settings retry preserves edits and merges unedited choices', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = _MemoryPreferences(
+      AppPreferences(onboarding: OnboardingState.completed),
+    );
+    await _mount(tester, repo);
+    await _tapAndSettle(tester, 'Settings');
+    await _tapAndSettle(tester, 'Dark');
+    final habits = find.widgetWithText(SwitchListTile, 'Habits');
+    await tester.scrollUntilVisible(habits, 100);
+    await tester.tap(habits.hitTestable());
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(habits).value, isTrue);
+
+    repo.failCurrentWatch();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings unavailable'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
+    expect(repo.writes, 0);
+    repo.replaceOutsideForm(
+      AppPreferences(
+        onboarding: OnboardingState.completed,
+        modules: {PersonalModule.planner: true},
+      ),
+    );
+
+    await _tapAndSettle(tester, 'Retry');
+    expect(repo.writes, 0);
+    final dark = find.widgetWithText(ListTile, 'Dark');
+    await tester.scrollUntilVisible(dark, 100);
+    expect(tester.widget<ListTile>(dark).selected, isTrue);
+    final planner = find.widgetWithText(SwitchListTile, 'Planner');
+    await tester.scrollUntilVisible(planner, 100);
+    expect(tester.widget<SwitchListTile>(planner).value, isTrue);
+    await tester.scrollUntilVisible(habits, 100);
+    expect(tester.widget<SwitchListTile>(habits).value, isTrue);
+
+    await _tapAndSettle(tester, 'Save');
+    expect(repo.writes, 1);
+    final saved = await repo.read();
+    expect(saved.theme, ThemePreference.dark);
+    expect(saved.modules[PersonalModule.planner], isTrue);
+    expect(saved.modules[PersonalModule.habits], isTrue);
+    expect(saved.onboarding, OnboardingState.completed);
+  });
+
+  testWidgets('setup retry returns to the edited wizard step', (tester) async {
+    final repo = _MemoryPreferences(
+      AppPreferences(onboarding: OnboardingState.inProgress),
+    );
+    await _mount(tester, repo);
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    await _tapAndSettle(tester, 'Continue');
+    expect(find.text('Step 3 of 5'), findsOneWidget);
+    repo.failCurrentWatch();
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsNothing);
+    await _tapAndSettle(tester, 'Retry');
+    expect(find.text('Step 3 of 5'), findsOneWidget);
+    expect(repo.writes, 0);
+  });
+
   testWidgets('failed preferences read does not masquerade as first setup', (
     tester,
   ) async {
@@ -341,6 +406,8 @@ class _MemoryPreferences implements PreferencesRepository {
   }
 
   void publishCurrent() => _changes.add(_value);
+
+  void replaceOutsideForm(AppPreferences current) => _value = current;
 
   void failCurrentWatch() =>
       _changes.addError(StateError('Synthetic read failure'));
