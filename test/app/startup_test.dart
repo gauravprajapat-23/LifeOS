@@ -94,6 +94,68 @@ void main() {
     expect(find.byKey(const Key('storage-ready')), findsNothing);
   });
 
+  for (final throws in [true, false]) {
+    testWidgets('Device storage retries a failed key status (throw: $throws)', (
+      tester,
+    ) async {
+      final db = LifeOsDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      var opens = 0;
+      var inspections = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWith((_) async {
+              opens++;
+              return db;
+            }),
+            appPreferencesProvider.overrideWith(
+              (_) => Stream.value(
+                AppPreferences(onboarding: OnboardingState.completed),
+              ),
+            ),
+            cryptoStateProvider.overrideWith((_) async {
+              if (++inspections == 1) {
+                if (throws) throw StateError('private/test-only diagnostic');
+                return CryptoState.unavailable;
+              }
+              return CryptoState.ready;
+            }),
+          ],
+          child: const LifeOsApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.text('Device storage'));
+        await tester.pumpAndSettle();
+        if (i == 0) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+      }
+      expect(inspections, 1);
+      expect(
+        find.textContaining('Private key state unavailable'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('private/test-only diagnostic'), findsNothing);
+      final retry = find.text('Retry key status');
+      expect(retry, findsOneWidget);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Device key is accessible. Private features remain disabled.',
+        ),
+        findsOneWidget,
+      );
+      expect(retry, findsNothing);
+      expect(inspections, 2);
+      expect(opens, 1);
+    });
+  }
+
   for (final failDatabase in [true, false]) {
     testWidgets(
       failDatabase

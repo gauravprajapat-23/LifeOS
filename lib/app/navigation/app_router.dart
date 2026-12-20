@@ -223,36 +223,62 @@ class _KeyStatus extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(cryptoStateProvider);
-    return Text(
-      state.when(
-        loading: () => _copy(
+    Widget unavailable(String message) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () => ref.invalidate(cryptoStateProvider),
+          child: Text(
+            _copy(
+              context,
+              'Retry key status',
+              'निजी कुंजी की स्थिति फिर जाँचें',
+            ),
+          ),
+        ),
+      ],
+    );
+    return state.when(
+      skipLoadingOnRefresh: false,
+      loading: () => Text(
+        _copy(
           context,
           'Checking private key state…',
           'निजी कुंजी की स्थिति जाँची जा रही है…',
         ),
-        error: (_, __) => _copy(
+      ),
+      error: (_, __) => unavailable(
+        _copy(
           context,
           'Private key state unavailable.',
           'निजी कुंजी की स्थिति उपलब्ध नहीं है।',
         ),
-        data: (value) => switch (value) {
-          CryptoState.ready => _copy(
+      ),
+      data: (value) => switch (value) {
+        CryptoState.ready => Text(
+          _copy(
             context,
             'Device key is accessible. Private features remain disabled.',
             'डिवाइस की कुंजी उपलब्ध है। निजी सुविधाएँ अभी बंद हैं।',
           ),
-          CryptoState.uninitialized => _copy(
+        ),
+        CryptoState.uninitialized => Text(
+          _copy(
             context,
             'Private key setup has not been performed.',
             'निजी कुंजी का सेटअप अभी नहीं हुआ है।',
           ),
-          CryptoState.unavailable => _copy(
+        ),
+        CryptoState.unavailable => unavailable(
+          _copy(
             context,
             'Private key state unavailable; no reset performed.',
             'निजी कुंजी की स्थिति उपलब्ध नहीं है; कोई रीसेट नहीं किया गया।',
           ),
-        },
-      ),
+        ),
+      },
     );
   }
 }
