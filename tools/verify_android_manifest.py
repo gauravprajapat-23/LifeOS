@@ -6,7 +6,9 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
+import shutil
 import subprocess
+import tempfile
 import sys
 import xml.etree.ElementTree as ET
 
@@ -122,6 +124,14 @@ def check_backup_rules(legacy: str, modern: str) -> None:
         require(all(node.get('path') == '.' for node in section), 'Backup path exclusion is incomplete.')
 
 
+def _apk_digest(path: Path) -> str:
+    sha256 = hashlib.sha256()
+    with path.open('rb') as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b''):
+            sha256.update(chunk)
+    return sha256.hexdigest()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apk', required=True, type=Path)
@@ -133,22 +143,29 @@ def main() -> int:
         print('BLOCKED: actual APK, apkanalyzer and aapt2 executables are required.', file=sys.stderr)
         return 2
 
-    def read(*command: str) -> str:
-        result = subprocess.run([str(args.apkanalyzer.resolve()), *command, str(args.apk.resolve())],
-                                capture_output=True, text=True, timeout=60, check=True)
-        return result.stdout
-
+    apk = args.apk.resolve()
+    analyzer = args.apkanalyzer.resolve()
+    aapt = args.aapt2.resolve()
     try:
-        dump = subprocess.run([str(args.aapt2.resolve()), 'dump', 'resources', str(args.apk.resolve())],
-                              capture_output=True, text=True, timeout=60, check=True).stdout
-        permissions = check_manifest(read('manifest', 'print'), args.variant, backup_resource_refs(dump))
-        check_backup_rules(read('resources', 'xml', '--file', '/res/xml/lifeos_backup_rules.xml'),
-                           read('resources', 'xml', '--file', '/res/xml/lifeos_data_extraction_rules.xml'))
-        sha256 = hashlib.sha256()
-        with args.apk.open('rb') as file:
-            for chunk in iter(lambda: file.read(1024 * 1024), b''):
-                sha256.update(chunk)
-        digest = sha256.hexdigest()
+        with tempfile.TemporaryDirectory(prefix='lifeos-manifest-') as directory:
+            # All readers must inspect the same bytes, even if a build replaces
+            # the original path while the SDK tools are running.
+            snapshot = Path(directory) / 'inspection.apk'
+            shutil.copyfile(apk, snapshot)
+
+            def read(*command: str) -> str:
+                result = subprocess.run([str(analyzer), *command, str(snapshot)],
+                                        capture_output=True, text=True, timeout=60, check=True)
+                return result.stdout
+
+            dump = subprocess.run([str(aapt), 'dump', 'resources', str(snapshot)],
+                                  capture_output=True, text=True, timeout=60, check=True).stdout
+            permissions = check_manifest(read('manifest', 'print'), args.variant, backup_resource_refs(dump))
+            check_backup_rules(read('resources', 'xml', '--file', '/res/xml/lifeos_backup_rules.xml'),
+                               read('resources', 'xml', '--file', '/res/xml/lifeos_data_extraction_rules.xml'))
+            digest = _apk_digest(snapshot)
+            if _apk_digest(apk) != digest:
+                raise ManifestFailure('APK changed during inspection. Retry with the finished build.')
     except (ManifestFailure, ET.ParseError, OSError, subprocess.SubprocessError) as exc:
         print(f'FAILED: APK manifest/backup policy not verified ({type(exc).__name__}).', file=sys.stderr)
         if isinstance(exc, ManifestFailure):
