@@ -229,6 +229,39 @@ void main() {
     expect(repo.writes, 0);
   });
 
+  testWidgets('preference recovery keeps the last saved language and theme', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    final repo = _MemoryPreferences(
+      AppPreferences(
+        onboarding: OnboardingState.completed,
+        theme: ThemePreference.dark,
+        locale: LocalePreference.hi,
+      ),
+    );
+    await _mount(tester, repo);
+    final home = find.byKey(const Key('lifeos-home'));
+    expect(home, findsOneWidget);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+
+    repo.failCurrentWatch();
+    await tester.pumpAndSettle();
+    expect(home, findsNothing);
+    expect(find.text('प्राथमिकताएँ उपलब्ध नहीं हैं'), findsOneWidget);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    await _tapAndSettle(tester, 'फिर कोशिश करें');
+    expect(home, findsOneWidget);
+    expect(repo.writes, 0);
+  });
+
   testWidgets('failed preferences read does not masquerade as first setup', (
     tester,
   ) async {
@@ -308,6 +341,9 @@ class _MemoryPreferences implements PreferencesRepository {
   }
 
   void publishCurrent() => _changes.add(_value);
+
+  void failCurrentWatch() =>
+      _changes.addError(StateError('Synthetic read failure'));
 
   Future<void> close() => _changes.close();
 }

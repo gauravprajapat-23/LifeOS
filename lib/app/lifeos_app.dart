@@ -12,7 +12,8 @@ class LifeOsApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final preferences = ref.watch(appPreferencesProvider).asData?.value;
+    // Keep the last saved presentation while data routes show recovery.
+    final preferences = ref.watch(appPreferencesProvider).value;
     final themeMode = switch (preferences?.theme) {
       ThemePreference.light => ThemeMode.light,
       ThemePreference.dark || ThemePreference.amoled => ThemeMode.dark,
