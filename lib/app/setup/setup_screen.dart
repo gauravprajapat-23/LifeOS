@@ -200,6 +200,24 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
               ),
             ),
           ],
+          actionStatus: _busy
+              ? LifeOsNotice(
+                  title: _text('Saving', 'सहेज रहे हैं'),
+                  message: _text(
+                    'Writing local preferences.',
+                    'स्थानीय प्राथमिकताएँ सहेजी जा रही हैं।',
+                  ),
+                  busy: true,
+                )
+              : _failed
+              ? LifeOsNotice(
+                  title: _text('Could not save', 'सहेजा नहीं जा सका'),
+                  message: _text(
+                    'Your selections are still here. Use the same action to retry.',
+                    'आपके चयन यहीं हैं। दोबारा कोशिश के लिए वही बटन दबाएँ।',
+                  ),
+                )
+              : null,
           children: [
             if (!settings)
               Text(_text('Step ${_step + 1} of 5', 'चरण ${_step + 1} / 5')),
@@ -220,23 +238,6 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
                 message: _text(
                   'These preferences are stored on this device. Personal records cannot be created yet.',
                   'ये प्राथमिकताएँ इस डिवाइस पर रहेंगी। निजी रिकॉर्ड अभी नहीं बनाए जा सकते।',
-                ),
-              ),
-            if (_busy)
-              LifeOsNotice(
-                title: _text('Saving', 'सहेज रहे हैं'),
-                message: _text(
-                  'Writing local preferences.',
-                  'स्थानीय प्राथमिकताएँ सहेजी जा रही हैं।',
-                ),
-                busy: true,
-              ),
-            if (_failed)
-              LifeOsNotice(
-                title: _text('Could not save', 'सहेजा नहीं जा सका'),
-                message: _text(
-                  'Your selections are still here. Use the same action to retry.',
-                  'आपके चयन यहीं हैं। दोबारा कोशिश के लिए वही बटन दबाएँ।',
                 ),
               ),
           ],

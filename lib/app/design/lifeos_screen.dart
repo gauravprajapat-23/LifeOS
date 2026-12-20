@@ -7,18 +7,21 @@ class LifeOsScreen extends StatelessWidget {
     required this.title,
     required this.children,
     this.actions = const [],
+    this.actionStatus,
   });
 
   final String title;
   final List<Widget> children;
   final List<Widget> actions;
+  final Widget? actionStatus;
 
   @override
   Widget build(BuildContext context) {
+    final hasFooter = actions.isNotEmpty || actionStatus != null;
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SafeArea(
-        bottom: actions.isEmpty,
+        bottom: !hasFooter,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -30,17 +33,36 @@ class LifeOsScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: actions.isEmpty
+      bottomNavigationBar: !hasFooter
           ? null
           : SafeArea(
               top: false,
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: actions,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (actionStatus case final status?) ...[
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 640,
+                          maxHeight: MediaQuery.sizeOf(context).height * 0.34,
+                        ),
+                        child: SingleChildScrollView(
+                          primary: false,
+                          child: status,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (actions.isNotEmpty)
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: actions,
+                      ),
+                  ],
                 ),
               ),
             ),

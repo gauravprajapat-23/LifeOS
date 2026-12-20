@@ -89,6 +89,33 @@ void main() {
     expect(find.text('Page unavailable'), findsOneWidget);
   });
 
+  testWidgets(
+    'failed Settings save is visible without scrolling and can retry',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 700));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repo = _MemoryPreferences(
+        AppPreferences(onboarding: OnboardingState.completed),
+        failFirstSave: true,
+      );
+      await _mount(tester, repo);
+      await _tapAndSettle(tester, 'Settings');
+      await _tapAndSettle(tester, 'Dark');
+      await _tapAndSettle(tester, 'Save');
+      final failure = find.text('Could not save');
+      expect(failure, findsOneWidget);
+      final notice = tester.getRect(failure);
+      expect(notice.top, greaterThanOrEqualTo(0));
+      expect(notice.bottom, lessThan(tester.getTopLeft(find.text('Save')).dy));
+      expect((await repo.read()).theme, ThemePreference.system);
+      expect(repo.writes, 0);
+      await _tapAndSettle(tester, 'Save');
+      expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+      expect((await repo.read()).theme, ThemePreference.dark);
+      expect(repo.writes, 1);
+    },
+  );
+
   testWidgets('failed preferences read does not masquerade as first setup', (
     tester,
   ) async {
@@ -130,10 +157,15 @@ Future<void> _tapAndSettle(WidgetTester tester, String label) async {
 }
 
 class _MemoryPreferences implements PreferencesRepository {
-  _MemoryPreferences(this._value, {this.failFirstWatch = false});
+  _MemoryPreferences(
+    this._value, {
+    this.failFirstWatch = false,
+    this.failFirstSave = false,
+  });
 
   AppPreferences _value;
   bool failFirstWatch;
+  bool failFirstSave;
   int writes = 0;
   final _changes = StreamController<AppPreferences>.broadcast();
 
@@ -152,6 +184,10 @@ class _MemoryPreferences implements PreferencesRepository {
 
   @override
   Future<void> save(AppPreferences preferences) async {
+    if (failFirstSave) {
+      failFirstSave = false;
+      throw StateError('Synthetic write failure');
+    }
     _value = preferences;
     writes++;
     _changes.add(preferences);
