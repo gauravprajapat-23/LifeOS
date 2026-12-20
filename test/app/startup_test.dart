@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,6 +94,53 @@ void main() {
     expect(find.text('private/path/record'), findsNothing);
     expect(find.text('Retry storage check'), findsOneWidget);
     expect(find.byKey(const Key('storage-ready')), findsNothing);
+  });
+
+  testWidgets('storage retry shows progress until the database opens', (
+    tester,
+  ) async {
+    final db = LifeOsDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final retryOpen = Completer<LifeOsDatabase>();
+    var attempts = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWith((_) async {
+            if (++attempts == 1) throw StateError('Synthetic open failure');
+            return retryOpen.future;
+          }),
+          appPreferencesProvider.overrideWith(
+            (_) => Stream.value(AppPreferences()),
+          ),
+          cryptoStateProvider.overrideWith(
+            (_) async => CryptoState.uninitialized,
+          ),
+        ],
+        child: const LifeOsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final retry = find.text('Retry storage check');
+    final retryAction = tester
+        .widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Retry storage check'),
+        )
+        .onPressed!;
+    await tester.tap(retry);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Checking local storage…'), findsOneWidget);
+    expect(retry, findsNothing);
+    expect(find.byKey(const Key('storage-ready')), findsNothing);
+    retryAction();
+    await tester.pump();
+    expect(attempts, 2);
+
+    retryOpen.complete(db);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('storage-ready')), findsOneWidget);
+    expect(attempts, 2);
   });
 
   for (final throws in [true, false]) {

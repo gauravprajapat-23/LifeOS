@@ -129,6 +129,7 @@ class LocalStorageScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 state.when(
+                  skipLoadingOnRefresh: false,
                   loading: () => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -163,7 +164,11 @@ class LocalStorageScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: () => ref.invalidate(databaseProvider),
+                        onPressed: () {
+                          if (!ref.read(databaseProvider).isLoading) {
+                            ref.invalidate(databaseProvider);
+                          }
+                        },
                         child: Text(
                           _copy(
                             context,
@@ -184,7 +189,7 @@ class LocalStorageScreen extends ConsumerWidget {
                     key: const Key('storage-ready'),
                   ),
                 ),
-                if (state.hasValue) ...[
+                if (!state.isLoading && state.asData != null) ...[
                   const SizedBox(height: 16),
                   const _KeyStatus(),
                   if (showSetupAction) ...[
