@@ -158,6 +158,7 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
       child: Theme(
         data: preview,
         child: LifeOsScreen(
+          contentKey: settings ? null : ValueKey(displayedStep),
           title: settings
               ? _text('Settings', 'सेटिंग्स')
               : _text('Set up LifeOS', 'LifeOS सेटअप'),

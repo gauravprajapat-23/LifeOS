@@ -8,12 +8,14 @@ class LifeOsScreen extends StatelessWidget {
     required this.children,
     this.actions = const [],
     this.actionStatus,
+    this.contentKey,
   });
 
   final String title;
   final List<Widget> children;
   final List<Widget> actions;
   final Widget? actionStatus;
+  final Key? contentKey;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +29,7 @@ class LifeOsScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
+              key: contentKey,
               padding: const EdgeInsets.all(16),
               children: children,
             ),

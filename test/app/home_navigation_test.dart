@@ -191,6 +191,44 @@ void main() {
     expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
   });
 
+  testWidgets('privacy starts at the top after scrolling module settings', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(
+      AppPreferences(onboarding: OnboardingState.inProgress),
+    );
+    await _mount(tester, repo);
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    await _tapAndSettle(tester, 'Continue');
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 360);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+
+    final scrollable = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(Scrollable),
+    );
+    ScrollPosition position() =>
+        tester.state<ScrollableState>(scrollable).position;
+    await tester.scrollUntilVisible(
+      find.text('Recap'),
+      140,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(position().pixels, greaterThan(0));
+
+    await _tapAndSettle(tester, 'Continue');
+    expect(position().maxScrollExtent, greaterThan(0));
+    expect(position().pixels, 0);
+    expect(find.text('Step 4 of 5').hitTestable(), findsOneWidget);
+    expect(repo.writes, 0);
+  });
+
   testWidgets('failed preferences read does not masquerade as first setup', (
     tester,
   ) async {
