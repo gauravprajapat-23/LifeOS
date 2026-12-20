@@ -116,6 +116,57 @@ void main() {
     },
   );
 
+  testWidgets('two queued Continue events never save past the setup review', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(
+      AppPreferences(onboarding: OnboardingState.inProgress),
+    );
+    await _mount(tester, repo);
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    expect(find.text('Step 2 of 5'), findsOneWidget);
+    await _tapAndSettle(tester, 'Continue');
+    await _tapAndSettle(tester, 'Continue');
+    expect(find.text('Step 4 of 5'), findsOneWidget);
+
+    final callback = tester
+        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
+        .onPressed!;
+    callback();
+    callback();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 5 of 5'), findsOneWidget);
+    expect(repo.writes, 0);
+    expect((await repo.read()).onboarding, OnboardingState.inProgress);
+    await _tapAndSettle(tester, 'Save');
+    expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+    expect((await repo.read()).onboarding, OnboardingState.completed);
+    expect(repo.writes, 1);
+  });
+
+  testWidgets('two queued Previous events cannot underflow the setup step', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(
+      AppPreferences(onboarding: OnboardingState.inProgress),
+    );
+    await _mount(tester, repo);
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    expect(find.text('Step 2 of 5'), findsOneWidget);
+    final callback = tester
+        .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Previous'))
+        .onPressed!;
+    callback();
+    callback();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 1 of 5'), findsOneWidget);
+    expect(find.text('Step 0 of 5'), findsNothing);
+    expect(find.text('Previous'), findsNothing);
+    expect(repo.writes, 0);
+  });
+
   testWidgets('failed preferences read does not masquerade as first setup', (
     tester,
   ) async {

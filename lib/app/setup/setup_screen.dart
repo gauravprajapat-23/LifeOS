@@ -141,6 +141,10 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
             : LifeOsTheme.light,
     };
     final settings = widget.settings;
+    final displayedStep = _step;
+    // A second queued activation may arrive before Flutter paints the new
+    // step. It must not be interpreted as that new step's action.
+    bool isCurrentAction() => mounted && !_busy && _step == displayedStep;
     return PopScope(
       canPop: !_busy,
       child: Theme(
@@ -150,27 +154,36 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
               ? _text('Settings', 'सेटिंग्स')
               : _text('Set up LifeOS', 'LifeOS सेटअप'),
           actions: [
-            if (!settings && _step > 0)
+            if (!settings && displayedStep > 0)
               OutlinedButton(
-                onPressed: _busy ? null : () => setState(() => _step--),
+                onPressed: _busy
+                    ? null
+                    : () {
+                        if (!isCurrentAction()) return;
+                        setState(() => _step = displayedStep - 1);
+                      },
                 child: Text(_text('Previous', 'पिछला')),
               ),
             if (!settings)
               TextButton(
                 onPressed: _busy
                     ? null
-                    : () => _save(
-                        onboarding: OnboardingState.skipped,
-                        includeChoices: false,
-                        afterSave: () => context.go('/'),
-                      ),
+                    : () async {
+                        if (!isCurrentAction()) return;
+                        await _save(
+                          onboarding: OnboardingState.skipped,
+                          includeChoices: false,
+                          afterSave: () => context.go('/'),
+                        );
+                      },
                 child: Text(_text('Skip setup', 'सेटअप छोड़ें')),
               ),
             FilledButton(
               onPressed: _busy
                   ? null
                   : () async {
-                      if (settings || _step == 4) {
+                      if (!isCurrentAction()) return;
+                      if (settings || displayedStep == 4) {
                         await _save(
                           onboarding: settings
                               ? null
@@ -178,7 +191,7 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
                           includeChoices: true,
                           afterSave: () => context.go('/'),
                         );
-                      } else if (_step == 0) {
+                      } else if (displayedStep == 0) {
                         if (widget.initial.onboarding ==
                             OnboardingState.notStarted) {
                           await _save(
@@ -190,11 +203,11 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
                           setState(() => _step = 1);
                         }
                       } else {
-                        setState(() => _step++);
+                        setState(() => _step = displayedStep + 1);
                       }
                     },
               child: Text(
-                settings || _step == 4
+                settings || displayedStep == 4
                     ? _text('Save', 'सहेजें')
                     : _text('Continue', 'आगे बढ़ें'),
               ),
