@@ -167,6 +167,30 @@ void main() {
     expect(repo.writes, 0);
   });
 
+  testWidgets('stale setup cannot overwrite completed onboarding', (
+    tester,
+  ) async {
+    final repo = _MemoryPreferences(
+      AppPreferences(onboarding: OnboardingState.inProgress),
+    )..holdWatchUpdates = true;
+    await _mount(tester, repo);
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    for (var step = 0; step < 3; step++) {
+      await _tapAndSettle(tester, 'Continue');
+    }
+    await _tapAndSettle(tester, 'Save');
+    expect((await repo.read()).onboarding, OnboardingState.completed);
+    expect(repo.writes, 1);
+
+    await _tapAndSettle(tester, 'Set up LifeOS');
+    await _tapAndSettle(tester, 'Skip setup');
+    expect((await repo.read()).onboarding, OnboardingState.completed);
+    expect(repo.writes, 1);
+    repo.publishCurrent();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('lifeos-home')), findsOneWidget);
+  });
+
   testWidgets('failed preferences read does not masquerade as first setup', (
     tester,
   ) async {
@@ -218,6 +242,7 @@ class _MemoryPreferences implements PreferencesRepository {
   bool failFirstWatch;
   bool failFirstSave;
   int writes = 0;
+  bool holdWatchUpdates = false;
   final _changes = StreamController<AppPreferences>.broadcast();
 
   @override
@@ -241,8 +266,10 @@ class _MemoryPreferences implements PreferencesRepository {
     }
     _value = preferences;
     writes++;
-    _changes.add(preferences);
+    if (!holdWatchUpdates) publishCurrent();
   }
+
+  void publishCurrent() => _changes.add(_value);
 
   Future<void> close() => _changes.close();
 }

@@ -113,6 +113,14 @@ class _SetupFormState extends ConsumerState<_SetupForm> {
     try {
       final repository = await ref.read(preferencesRepositoryProvider.future);
       final current = await repository.read();
+      // The landing screen may still show its previous watch snapshot.
+      // A reopened wizard cannot change saved setup back to skipped.
+      if (!widget.settings &&
+          (current.onboarding == OnboardingState.completed ||
+              current.onboarding == OnboardingState.skipped)) {
+        if (mounted) context.go('/');
+        return;
+      }
       await repository.save(
         AppPreferences(
           theme: includeChoices ? _theme : current.theme,
