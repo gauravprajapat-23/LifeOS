@@ -73,6 +73,54 @@ void main() {
     expect(find.byKey(const Key('storage-ready')), findsOneWidget);
   });
 
+  testWidgets(
+    'compact public storage can scroll to Privacy and back to Setup',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 250);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final db = LifeOsDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWith((_) async => db),
+            appPreferencesProvider.overrideWith(
+              (_) => Stream.value(AppPreferences()),
+            ),
+            cryptoStateProvider.overrideWith(
+              (_) async => CryptoState.uninitialized,
+            ),
+          ],
+          child: const LifeOsApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final privacy = find.text('Storage and privacy information');
+      final storageScroll = find.byType(Scrollable);
+      expect(privacy.hitTestable(), findsNothing);
+      await tester.scrollUntilVisible(privacy, 100, scrollable: storageScroll);
+      await tester.pumpAndSettle();
+      expect(privacy.hitTestable(), findsOneWidget);
+      await tester.tap(privacy);
+      await tester.pumpAndSettle();
+      expect(find.text('Storage and privacy'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      final setup = find.text('Set up LifeOS');
+      await tester.scrollUntilVisible(setup, -100, scrollable: storageScroll);
+      await tester.pumpAndSettle();
+      expect(setup.hitTestable(), findsOneWidget);
+      await tester.tap(setup);
+      await tester.pumpAndSettle();
+      expect(find.text('Step 1 of 5'), findsOneWidget);
+    },
+  );
+
   testWidgets('database error shows recovery without leaking failure', (
     tester,
   ) async {

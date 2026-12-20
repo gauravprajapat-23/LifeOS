@@ -70,17 +70,24 @@ void main() {
         find.text('Private key setup has not been performed.'),
       );
       expect(await crypto.inspectState(), CryptoState.uninitialized);
-      await tester.tap(find.text('Storage and privacy information'));
+      final privacy = find.text('Storage and privacy information');
+      final storageScroll = find.byType(Scrollable);
+      await tester.scrollUntilVisible(privacy, 100, scrollable: storageScroll);
+      await tester.pumpAndSettle();
+      expect(privacy.hitTestable(), findsOneWidget);
+      await tester.tap(privacy);
       await _waitFor(tester, find.text('Storage and privacy'));
       await tester.pumpAndSettle();
       await tester.pageBack();
-      await _waitFor(tester, find.byKey(const Key('storage-ready')));
+      await tester.pumpAndSettle();
 
       // Verify the new public landing through the real setup and settings
       // routes. These writes are only preferences on the fresh emulator.
       final setup = find.text('Set up LifeOS');
-      await _waitFor(tester, setup);
-      await tester.ensureVisible(setup);
+      // The setup button precedes the privacy link in the same storage list.
+      await tester.scrollUntilVisible(setup, -100, scrollable: storageScroll);
+      await tester.pumpAndSettle();
+      expect(setup.hitTestable(), findsOneWidget);
       await tester.tap(setup);
       final skip = find.text('Skip setup');
       await _waitFor(tester, skip);
