@@ -7,6 +7,7 @@ Flutter may uninstall the test installation as part of integration cleanup.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -53,9 +54,31 @@ def main(argv: list[str] | None = None) -> int:
                         help='Confirm this emulator contains no user data and may receive synthetic test records')
     parser.add_argument('--preflight-only', action='store_true',
                         help='Check the selected emulator without invoking Flutter or installing anything')
+    parser.add_argument('--adb', type=Path, help='Explicit SDK platform-tools executable (no PATH fallback)')
+    parser.add_argument('--apk', type=Path, help='Normal APK to check in preflight-only mode')
+    parser.add_argument('--apk-sha256', help='SHA-256 from manifest verification of that normal APK')
     args = parser.parse_args(argv)
+    if args.apk is not None or args.apk_sha256 is not None:
+        if not args.preflight_only or args.apk is None or not re.fullmatch(r'[A-Fa-f0-9]{64}', args.apk_sha256 or ''):
+            print('BLOCKED: Specify --apk and the verified --apk-sha256 together with --preflight-only.', file=sys.stderr)
+            return 2
+        digest = hashlib.sha256()
+        try:
+            with args.apk.open('rb') as artifact:
+                for chunk in iter(lambda: artifact.read(1024 * 1024), b''):
+                    digest.update(chunk)
+        except OSError:
+            print('BLOCKED: Cannot read the verified normal APK.', file=sys.stderr)
+            return 2
+        if digest.hexdigest() != args.apk_sha256.lower():
+            print('BLOCKED: Normal APK does not match the manifest-verifier SHA-256.', file=sys.stderr)
+            return 2
+
     sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
-    adb = shutil.which('adb') or (str(Path(sdk) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')) if sdk else None)
+    if args.adb is not None:
+        adb = str(args.adb)
+    else:
+        adb = shutil.which('adb') or (str(Path(sdk) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')) if sdk else None)
     if not adb or not Path(adb).is_file():
         print('BLOCKED: Android platform tools missing.', file=sys.stderr)
         return 2

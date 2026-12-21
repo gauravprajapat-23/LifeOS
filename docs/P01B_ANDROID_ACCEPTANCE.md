@@ -15,39 +15,43 @@ git log -1 --oneline
 if ($LASTEXITCODE -ne 0) { throw 'Could not identify the current candidate' }
 $dirty = git status --porcelain
 if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Use a clean candidate checkout before verification' }
+$sdk = $env:ANDROID_HOME
+if ([string]::IsNullOrWhiteSpace($sdk)) { throw 'Set ANDROID_HOME to the Windows Android SDK.' }
+$sdkAdb = Join-Path $sdk 'platform-tools\adb.exe'
+if (-not (Test-Path -LiteralPath $sdkAdb -PathType Leaf)) { throw 'SDK adb.exe not found.' }
 $emulatorA = 'emulator-5554'  # Replace with the actual serial for A.
-python tools/run_android_acceptance.py --device $emulatorA --disposable-emulator --preflight-only
+python tools/run_android_acceptance.py --device $emulatorA --disposable-emulator --adb $sdkAdb --preflight-only
 if ($LASTEXITCODE -ne 0) { throw 'Integration emulator preflight failed; do not build yet' }
 flutter pub get --enforce-lockfile
 if ($LASTEXITCODE -ne 0) { throw 'Dependency setup failed' }
 flutter build apk --debug --no-pub
 if ($LASTEXITCODE -ne 0) { throw 'APK build failed' }
 
-$sdk = $env:ANDROID_HOME
 $apk = 'build\app\outputs\flutter-apk\app-debug.apk'
 $analyzer = Join-Path $sdk 'cmdline-tools\latest\bin\apkanalyzer.bat'
 $aapt2 = Join-Path $sdk 'build-tools\37.0.0\aapt2.exe'
-python tools/verify_android_manifest.py --apk $apk --apkanalyzer $analyzer --aapt2 $aapt2 --variant debug
-if ($LASTEXITCODE -ne 0) { throw 'APK not verified' }
-& (Join-Path $sdk 'platform-tools\adb.exe') devices -l
-~~~
-
-If either SDK tool has a different installation path, use that actual path. Before running the integration suite, save the verified **normal** APK outside the build output and record the copy's SHA-256:
-
-~~~powershell
+# Verify the saved normal APK itself, before Flutter integration replaces build output.
 $normalApk = Join-Path $env:TEMP ("lifeos-p01b-normal-" + [guid]::NewGuid() + ".apk")
 Copy-Item -LiteralPath $apk -Destination $normalApk -ErrorAction Stop
-Get-FileHash -LiteralPath $normalApk -Algorithm SHA256
+$verification = python tools/verify_android_manifest.py --apk $normalApk --apkanalyzer $analyzer --aapt2 $aapt2 --variant debug
+if ($LASTEXITCODE -ne 0) { throw 'Normal APK not verified' }
+$verification | Write-Output
+$hashLine = [regex]::Match(($verification -join [Environment]::NewLine), '(?im)^APK SHA-256: ([0-9a-f]{64})\s*$')
+if (-not $hashLine.Success) { throw 'Manifest verifier did not report the normal APK digest.' }
+$normalApkSha256 = $hashLine.Groups[1].Value
+Write-Output "Normal APK: $normalApk"
+Write-Output "Verified SHA-256: $normalApkSha256"
+Write-Output "SDK ADB: $sdkAdb"
 ~~~
 
-Compare this hash with the manifest verifier's output. Run the guarded integration suite on disposable emulator A; substitute its actual serial:
+Use the actual installed paths if the manifest tools differ. Record the saved normal APK path, verifier digest, SDK ADB path and emulator A serial together; never recalculate the expected digest from an unverified file. Run the guarded integration suite on disposable emulator A; substitute its actual serial:
 
 ~~~powershell
-python tools/run_android_acceptance.py --device $emulatorA --disposable-emulator
+python tools/run_android_acceptance.py --device $emulatorA --disposable-emulator --adb $sdkAdb
 if ($LASTEXITCODE -ne 0) { throw 'Disposable Android integration did not pass' }
 ~~~
 
-Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. The Flutter integration run builds a test entry point and Flutter can uninstall that test app at the end. Do not use it for the normal launcher restart check. On a **different fresh disposable emulator B**, install the saved normal APK using its explicit serial (replace `emulator-5556` with the actual serial for B). Use the same PowerShell session or restore the exact recorded serial for A and the saved APK path before running this block. A different serial alone does not prove B is a fresh emulator:
+Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. The Flutter integration run builds a test entry point and Flutter can uninstall that test app at the end. Do not use it for the normal launcher restart check. On a **different fresh disposable emulator B**, install the saved normal APK using its explicit serial (replace `emulator-5556` with the actual serial for B). Use the same PowerShell session or restore the exact recorded values for `$emulatorA`, `$normalApk`, `$normalApkSha256` and `$sdkAdb` before running this block. A different serial alone does not prove B is a fresh emulator:
 
 ~~~powershell
 $emulatorB = 'emulator-5556'
@@ -58,9 +62,18 @@ if ([string]::IsNullOrWhiteSpace($recordedEmulatorA)) {
 if ($emulatorB -eq $recordedEmulatorA) {
   throw 'Use a different fresh disposable emulator for the normal APK.'
 }
-python tools/run_android_acceptance.py --device $emulatorB --disposable-emulator --preflight-only
+if ([string]::IsNullOrWhiteSpace($sdkAdb) -or -not (Test-Path -LiteralPath $sdkAdb -PathType Leaf)) {
+  throw 'Restore the recorded SDK ADB executable; do not rely on PATH.'
+}
+if ([string]::IsNullOrWhiteSpace($normalApk) -or $normalApkSha256 -notmatch '^[A-Fa-f0-9]{64}$') {
+  throw 'Restore the verified normal APK path and its recorded SHA-256.'
+}
+python tools/run_android_acceptance.py --device $emulatorB --disposable-emulator --preflight-only --adb $sdkAdb --apk $normalApk --apk-sha256 $normalApkSha256
 if ($LASTEXITCODE -ne 0) { throw 'Normal APK emulator preflight failed; do not install' }
-& (Join-Path $sdk 'platform-tools\adb.exe') -s $emulatorB install $normalApk
+if ((Get-FileHash -LiteralPath $normalApk -Algorithm SHA256 -ErrorAction Stop).Hash -ne $normalApkSha256) {
+  throw 'Normal APK changed since verification; do not install.'
+}
+& $sdkAdb -s $emulatorB install $normalApk
 if ($LASTEXITCODE -ne 0) { throw 'Normal APK install failed' }
 ~~~
 

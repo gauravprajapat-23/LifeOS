@@ -1,4 +1,6 @@
+import hashlib
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -65,6 +67,69 @@ class PreflightTest(unittest.TestCase):
             ]), 0)
         which.assert_called_once_with('adb')
         self.assertEqual(len(self.commands), 6)
+
+    def test_preflight_uses_explicit_sdk_adb_and_matching_apk(self):
+        with TemporaryDirectory() as temp:
+            adb = Path(temp) / 'SDK platform-tools' / 'adb.exe'
+            adb.parent.mkdir()
+            adb.touch()
+            apk = Path(temp) / 'normal debug.apk'
+            data = b'synthetic artifact bytes'
+            apk.write_bytes(data)
+
+            def read_only_adb(command, **kwargs):
+                self.assertEqual(command[:3], [str(adb), '-s', 'emulator-5554'])
+                return Mock(stdout=self.run_command(command[3:]), stderr='')
+
+            with (
+                patch.object(runner.shutil, 'which', return_value=sys.executable) as which,
+                patch.object(runner.subprocess, 'run', side_effect=read_only_adb),
+                patch('builtins.print'),
+            ):
+                self.assertEqual(runner.main([
+                    '--device', 'emulator-5554', '--disposable-emulator', '--preflight-only',
+                    '--adb', str(adb), '--apk', str(apk),
+                    '--apk-sha256', hashlib.sha256(data).hexdigest().upper(),
+                ]), 0)
+            which.assert_not_called()
+            self.assertEqual(len(self.commands), 6)
+
+    def test_changed_apk_fails_before_adb(self):
+        with TemporaryDirectory() as temp:
+            apk = Path(temp) / 'normal.apk'
+            apk.write_bytes(b'changed artifact')
+            with (
+                patch.object(runner.shutil, 'which', return_value=sys.executable) as which,
+                patch.object(runner.subprocess, 'run') as shell,
+                patch('builtins.print') as report,
+            ):
+                self.assertEqual(runner.main([
+                    '--device', 'emulator-5554', '--disposable-emulator', '--preflight-only',
+                    '--apk', str(apk), '--apk-sha256', hashlib.sha256(b'original').hexdigest(),
+                ]), 2)
+            which.assert_not_called()
+            shell.assert_not_called()
+            self.assertIn('does not match', report.call_args.args[0])
+
+    def test_incomplete_apk_pin_or_missing_explicit_adb_fails_closed(self):
+        for extra in (
+            ['--apk-sha256', 'a' * 64],
+            ['--apk', 'normal.apk'],
+            ['--apk', 'normal.apk', '--apk-sha256', 'not-a-digest'],
+            ['--adb', 'unavailable-sdk-adb'],
+        ):
+            with (
+                self.subTest(extra=extra),
+                patch.object(runner.shutil, 'which', return_value=sys.executable) as which,
+                patch.object(runner.subprocess, 'run') as shell,
+                patch('builtins.print'),
+            ):
+                self.assertEqual(runner.main([
+                    '--device', 'emulator-5554', '--disposable-emulator', '--preflight-only',
+                    *extra,
+                ]), 2)
+                which.assert_not_called()
+                shell.assert_not_called()
 
     def test_preflight_only_still_rejects_retained_lifeos_data(self):
         self.responses[('shell', 'pm', 'list', 'packages', '-u', '--user', '0', PACKAGE)] = f'package:{PACKAGE}\n'
