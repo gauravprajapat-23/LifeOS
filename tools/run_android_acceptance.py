@@ -76,7 +76,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
     if args.adb is not None:
-        adb = str(args.adb)
+        # A basename passed to subprocess can otherwise search PATH again.
+        adb = str(args.adb.absolute())
     else:
         adb = shutil.which('adb') or (str(Path(sdk) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')) if sdk else None)
     if not adb or not Path(adb).is_file():

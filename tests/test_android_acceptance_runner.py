@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -93,6 +94,34 @@ class PreflightTest(unittest.TestCase):
                 ]), 0)
             which.assert_not_called()
             self.assertEqual(len(self.commands), 6)
+
+    def test_bare_explicit_adb_uses_the_checked_file_not_path_search(self):
+        with TemporaryDirectory() as temp:
+            old_cwd = Path.cwd()
+            executable = Path(temp).resolve() / 'adb'
+            executable.touch()
+
+            def read_only_adb(command, **kwargs):
+                self.assertEqual(
+                    command[:3], [str(executable), '-s', 'emulator-5554'],
+                )
+                return Mock(stdout=self.run_command(command[3:]), stderr='')
+
+            try:
+                os.chdir(executable.parent)
+                with (
+                    patch.object(runner.shutil, 'which') as which,
+                    patch.object(runner.subprocess, 'run', side_effect=read_only_adb),
+                    patch('builtins.print'),
+                ):
+                    self.assertEqual(runner.main([
+                        '--device', 'emulator-5554', '--disposable-emulator',
+                        '--preflight-only', '--adb', executable.name,
+                    ]), 0)
+                which.assert_not_called()
+                self.assertEqual(len(self.commands), 6)
+            finally:
+                os.chdir(old_cwd)
 
     def test_changed_apk_fails_before_adb(self):
         with TemporaryDirectory() as temp:
