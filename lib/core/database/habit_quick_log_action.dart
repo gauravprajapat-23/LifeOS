@@ -235,6 +235,7 @@ final class HabitQuickLogAttempt {
     if (_submitted) return HabitQuickLogResult.reloadRequired;
     if (observed == null) return HabitQuickLogResult.missingObservation;
     if (observed < 0 ||
+        observed > maxHabitObservedUnits ||
         (_target.measure == HabitMeasure.binary &&
             observed != 0 &&
             observed != 1)) {

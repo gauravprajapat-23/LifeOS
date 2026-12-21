@@ -1,6 +1,9 @@
 import 'repositories.dart';
 import 'scheduled_days.dart';
 
+/// Maximum observed numeric units accepted for new habit logs.
+const maxHabitObservedUnits = 9007199254740991;
+
 enum HabitMeasure { binary, atLeast, atMost }
 
 /// Counts use integer smallest units for exact threshold comparisons.

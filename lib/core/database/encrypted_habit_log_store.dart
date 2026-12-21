@@ -102,6 +102,10 @@ final class EncryptedHabitLogStore {
           }
           throw const HabitLogConflict();
         }
+        // Apply the new-write bound after the exact legacy replay check.
+        if (observedUnits > maxHabitObservedUnits) {
+          throw const RedactedFailure(FailureCode.invalidInput);
+        }
 
         final row = await _database
             .customSelect(

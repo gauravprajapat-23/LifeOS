@@ -89,8 +89,6 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
     });
   }
 
-  static const _maxExactInt = 9007199254740991;
-
   Future<void> _save() async {
     if (_busy || _finished || !_checkAccess()) return;
     final target = _target!;
@@ -104,7 +102,7 @@ class _HabitQuickLogFormState extends State<HabitQuickLogForm>
       } else {
         final match = RegExp(r'^[0-9]{1,16}$').firstMatch(raw);
         final value = match?.end == raw.length ? int.tryParse(raw) : null;
-        if (value == null || value > _maxExactInt) {
+        if (value == null || value > maxHabitObservedUnits) {
           setState(() => _notice = 'Enter a non-negative whole number.');
           return;
         }
