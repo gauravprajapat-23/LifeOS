@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,6 +65,41 @@ void main() {
     });
     final persisted = await repository.read();
     expect(persisted.modules, updates.current.modules);
+  });
+
+  test('file reopen keeps saved setup and explicit module choices', () async {
+    final dir = await Directory.systemTemp.createTemp('lifeos-prefs-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/preferences.sqlite');
+    final first = await LifeOsDatabase.open(file);
+    try {
+      await first.ready();
+      await DriftPreferencesRepository(first).save(
+        AppPreferences(
+          theme: ThemePreference.dark,
+          locale: LocalePreference.hi,
+          onboarding: OnboardingState.skipped,
+          modules: {PersonalModule.planner: true, PersonalModule.habits: false},
+        ),
+      );
+    } finally {
+      await first.close();
+    }
+
+    final second = await LifeOsDatabase.open(file);
+    try {
+      await second.ready();
+      final restored = await DriftPreferencesRepository(second).read();
+      expect(restored.theme, ThemePreference.dark);
+      expect(restored.locale, LocalePreference.hi);
+      expect(restored.onboarding, OnboardingState.skipped);
+      expect(restored.modules, {
+        PersonalModule.planner: true,
+        PersonalModule.habits: false,
+      });
+    } finally {
+      await second.close();
+    }
   });
 
   test('save replaces old module snapshot and preserves singleton', () async {
