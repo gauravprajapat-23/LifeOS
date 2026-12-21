@@ -47,10 +47,17 @@ python tools/run_android_acceptance.py --device $emulatorA --disposable-emulator
 if ($LASTEXITCODE -ne 0) { throw 'Disposable Android integration did not pass' }
 ~~~
 
-Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. The Flutter integration run builds a test entry point and Flutter can uninstall that test app at the end. Do not use it for the normal launcher restart check. On a **different fresh disposable emulator B**, install the saved normal APK using its explicit serial (replace `emulator-5556` with the actual serial for B):
+Record commit, emulator API, APK SHA-256, manifest verdict and integration exit status. The Flutter integration run builds a test entry point and Flutter can uninstall that test app at the end. Do not use it for the normal launcher restart check. On a **different fresh disposable emulator B**, install the saved normal APK using its explicit serial (replace `emulator-5556` with the actual serial for B). Use the same PowerShell session or restore the exact recorded serial for A and the saved APK path before running this block. A different serial alone does not prove B is a fresh emulator:
 
 ~~~powershell
 $emulatorB = 'emulator-5556'
+$recordedEmulatorA = Get-Variable -Name emulatorA -ValueOnly -ErrorAction SilentlyContinue
+if ([string]::IsNullOrWhiteSpace($recordedEmulatorA)) {
+  throw 'Use the same PowerShell session or set $emulatorA to the recorded integration emulator serial.'
+}
+if ($emulatorB -eq $recordedEmulatorA) {
+  throw 'Use a different fresh disposable emulator for the normal APK.'
+}
 python tools/run_android_acceptance.py --device $emulatorB --disposable-emulator --preflight-only
 if ($LASTEXITCODE -ne 0) { throw 'Normal APK emulator preflight failed; do not install' }
 & (Join-Path $sdk 'platform-tools\adb.exe') -s $emulatorB install $normalApk
