@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -45,6 +46,38 @@ def preflight(serial: str, run: Callable[[list[str]], str]) -> None:
     packages = run(['shell', 'pm', 'list', 'packages', '-u', '--user', '0', PACKAGE])
     if packages.strip():
         raise AcceptanceBlocked('Package or retained package data exists; select a new emulator.')
+
+
+def flutter_android_environment(flutter: str, adb: str) -> dict[str, str]:
+    """Keep Flutter on the preflight SDK, without altering global configuration."""
+    try:
+        result = subprocess.run(
+            [flutter, '--no-version-check', 'config', '--machine'],
+            cwd=ROOT, check=True, capture_output=True, text=True, timeout=60,
+        )
+        config = json.loads(result.stdout)
+        if not isinstance(config, dict):
+            raise ValueError('Unexpected Flutter config')
+        adb_name = 'adb.exe' if os.name == 'nt' else 'adb'
+        if 'android-sdk' in config:
+            value = config['android-sdk']
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError('Invalid Android SDK')
+            sdk = ROOT / value
+            if not ((sdk / 'platform-tools').is_dir() or (sdk / 'licenses').is_dir()):
+                sdk /= 'sdk'
+            if not (sdk / 'platform-tools' / adb_name).samefile(adb):
+                raise AcceptanceBlocked('Flutter and preflight use different Android SDKs. '
+                                        'Use --adb from the configured Flutter SDK.')
+        else:
+            checked = Path(adb).resolve()
+            if checked.parent.name != 'platform-tools' or checked.name.lower() != adb_name:
+                raise ValueError('Use the platform-tools ADB')
+            sdk = checked.parent.parent
+    except (OSError, subprocess.SubprocessError, ValueError):
+        raise AcceptanceBlocked("Could not verify Flutter's Android SDK ADB. "
+                                'Use --adb with the SDK platform-tools executable.') from None
+    return {**os.environ, 'ANDROID_HOME': str(sdk), 'ANDROID_SDK_ROOT': str(sdk)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -100,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         preflight(args.device, run)
+        flutter_env = flutter_android_environment(flutter, adb) if flutter is not None else None
     except AcceptanceBlocked as exc:
         print(f'BLOCKED: {exc}', file=sys.stderr)
         return 2
@@ -111,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
             [flutter, 'test', '--no-pub', '--reporter', 'expanded',
              '--dart-define=LIFEOS_DISPOSABLE_TEST_DEVICE=true',
              '-d', args.device, 'integration_test/foundation_android_test.dart'],
-            cwd=ROOT,
+            cwd=ROOT, env=flutter_env,
         ).returncode
     except OSError:
         print('BLOCKED: Could not start Flutter integration tests. Check the Flutter launcher.',

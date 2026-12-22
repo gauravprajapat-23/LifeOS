@@ -127,8 +127,16 @@ class PreflightTest(unittest.TestCase):
         def simulate_launch(command, **kwargs):
             if command[1] == '-s':
                 return Mock(stdout=self.run_command(command[3:]), stderr='')
+            if command[1] == '--no-version-check':
+                return Mock(stdout='{}')
             self.assertEqual(command[1], 'test')
             raise FileNotFoundError('synthetic Flutter launcher failure')
+
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        adb = Path(temp.name) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')
+        adb.parent.mkdir()
+        adb.touch()
 
         with (
             patch.object(runner.shutil, 'which', return_value=sys.executable),
@@ -136,7 +144,7 @@ class PreflightTest(unittest.TestCase):
             patch('builtins.print') as report,
         ):
             self.assertEqual(runner.main([
-                '--device', 'emulator-5554', '--disposable-emulator',
+                '--device', 'emulator-5554', '--disposable-emulator', '--adb', str(adb),
             ]), 2)
         self.assertIn('Could not start Flutter integration tests', report.call_args.args[0])
         self.assertEqual(len(self.commands), 6)
@@ -145,8 +153,17 @@ class PreflightTest(unittest.TestCase):
         def simulate_launch(command, **kwargs):
             if command[1] == '-s':
                 return Mock(stdout=self.run_command(command[3:]), stderr='')
+            if command[1] == '--no-version-check':
+                return Mock(stdout='{}')
             self.assertEqual(command[1], 'test')
+            self.assertEqual(kwargs['env']['ANDROID_HOME'], str(adb.parent.parent.resolve()))
             return Mock(returncode=1)
+
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        adb = Path(temp.name) / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')
+        adb.parent.mkdir()
+        adb.touch()
 
         with (
             patch.object(runner.shutil, 'which', return_value=sys.executable),
@@ -154,8 +171,35 @@ class PreflightTest(unittest.TestCase):
             patch('builtins.print'),
         ):
             self.assertEqual(runner.main([
-                '--device', 'emulator-5554', '--disposable-emulator',
+                '--device', 'emulator-5554', '--disposable-emulator', '--adb', str(adb),
             ]), 1)
+
+    def test_configured_flutter_sdk_mismatch_blocks_before_tests(self):
+        import json
+        with TemporaryDirectory() as temp:
+            base = Path(temp)
+            binary = 'adb.exe' if os.name == 'nt' else 'adb'
+            for name in ('checked', 'other'):
+                tools = base / name / 'platform-tools'
+                tools.mkdir(parents=True)
+                (tools / binary).touch()
+
+            def simulate_launch(command, **kwargs):
+                if command[1] == '-s':
+                    return Mock(stdout=self.run_command(command[3:]), stderr='')
+                self.assertEqual(command[1:], ['--no-version-check', 'config', '--machine'])
+                return Mock(stdout=json.dumps({'android-sdk': str(base / 'other')}))
+
+            with (
+                patch.object(runner.shutil, 'which', return_value=sys.executable),
+                patch.object(runner.subprocess, 'run', side_effect=simulate_launch),
+                patch('builtins.print') as report,
+            ):
+                self.assertEqual(runner.main([
+                    '--device', 'emulator-5554', '--disposable-emulator',
+                    '--adb', str(base / 'checked' / 'platform-tools' / binary),
+                ]), 2)
+            self.assertIn('different Android SDKs', report.call_args.args[0])
 
     def test_changed_apk_fails_before_adb(self):
         with TemporaryDirectory() as temp:
