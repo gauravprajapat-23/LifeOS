@@ -94,7 +94,7 @@ class ManifestPolicyTest(unittest.TestCase):
         with self.assertRaises(ManifestFailure):
             check_backup_rules(legacy, modern.replace('<exclude domain="root" path="." />', '', 1))
 
-    def verify_mock_apk(self, replace_after_inspection):
+    def verify_mock_apk(self, replace_after_inspection, *, undecodable_output_at=None):
         old = b'original synthetic APK'
         observed = []
         with tempfile.TemporaryDirectory() as tmp:
@@ -120,6 +120,8 @@ class ManifestPolicyTest(unittest.TestCase):
 
             def inspect(command, **kwargs):
                 observed.append(Path(command[-1]).read_bytes())
+                if len(observed) == undecodable_output_at:
+                    raise UnicodeDecodeError('utf-8', b'\xff', 0, 1, 'fixture')
                 if len(observed) == 4 and replace_after_inspection:
                     apk.write_bytes(b'replacement APK')
                 return subprocess.CompletedProcess(command, 0, next(outputs))
@@ -130,7 +132,7 @@ class ManifestPolicyTest(unittest.TestCase):
             with patch.object(sys, 'argv', argv), patch.object(subprocess, 'run', inspect):
                 with redirect_stdout(stdout), redirect_stderr(stderr):
                     status = main()
-            self.assertEqual(observed, [old] * 4)
+            self.assertEqual(observed, [old] * (undecodable_output_at or 4))
             return status, stdout.getvalue(), stderr.getvalue(), hashlib.sha256(old).hexdigest()
 
     def test_refuses_pass_when_apk_changes_during_inspection(self):
@@ -143,3 +145,17 @@ class ManifestPolicyTest(unittest.TestCase):
         status, output, errors, expected = self.verify_mock_apk(replace_after_inspection=False)
         self.assertEqual(status, 0, errors)
         self.assertIn(f'APK SHA-256: {expected}', output)
+
+
+    def test_undecodable_sdk_output_has_no_verdict(self):
+        for command_number in (1, 2):
+            with self.subTest(command_number=command_number):
+                status, output, errors, _ = self.verify_mock_apk(
+                    replace_after_inspection=False,
+                    undecodable_output_at=command_number,
+                )
+                self.assertEqual(status, 1)
+                self.assertNotIn('PASS:', output)
+                self.assertNotIn('APK SHA-256:', output)
+                self.assertIn('not verified (UnicodeDecodeError)', errors)
+                self.assertNotIn('Traceback', errors)

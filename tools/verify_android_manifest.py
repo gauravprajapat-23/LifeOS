@@ -166,7 +166,7 @@ def main() -> int:
             digest = _apk_digest(snapshot)
             if _apk_digest(apk) != digest:
                 raise ManifestFailure('APK changed during inspection. Retry with the finished build.')
-    except (ManifestFailure, ET.ParseError, OSError, subprocess.SubprocessError) as exc:
+    except (ManifestFailure, ET.ParseError, OSError, subprocess.SubprocessError, UnicodeError) as exc:
         print(f'FAILED: APK manifest/backup policy not verified ({type(exc).__name__}).', file=sys.stderr)
         if isinstance(exc, ManifestFailure):
             print(str(exc), file=sys.stderr)
