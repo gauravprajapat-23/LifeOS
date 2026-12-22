@@ -174,6 +174,39 @@ class PreflightTest(unittest.TestCase):
                 '--device', 'emulator-5554', '--disposable-emulator', '--adb', str(adb),
             ]), 1)
 
+    def test_relative_path_flutter_stays_pinned_when_subprocess_cwd_changes(self):
+        caller = Path.cwd()
+        project = caller / 'separate repo checkout'
+        adb = Path('fake sdk') / 'platform-tools' / ('adb.exe' if os.name == 'nt' else 'adb')
+        for launcher_name in ('flutter', 'flutter.bat'):
+            with self.subTest(launcher=launcher_name):
+                launcher = Path('portable sdk') / 'bin' / launcher_name
+                selected = []
+
+                def simulate_launch(command, **kwargs):
+                    if command[1] == '-s':
+                        return Mock(stdout=self.run_command(command[3:]), stderr='')
+                    self.assertEqual(kwargs['cwd'], project)
+                    self.assertEqual(command[0], str(caller / launcher))
+                    selected.append(command[1])
+                    if command[1] == '--no-version-check':
+                        return Mock(stdout='{}')
+                    self.assertEqual(command[1], 'test')
+                    return Mock(returncode=0)
+
+                with (
+                    patch.object(runner, 'ROOT', project),
+                    patch.object(runner.shutil, 'which', return_value=str(launcher)) as which,
+                    patch.object(runner.Path, 'is_file', return_value=True),
+                    patch.object(runner.subprocess, 'run', side_effect=simulate_launch),
+                    patch('builtins.print'),
+                ):
+                    self.assertEqual(runner.main([
+                        '--device', 'emulator-5554', '--disposable-emulator', '--adb', str(adb),
+                    ]), 0)
+                which.assert_called_once_with('flutter')
+                self.assertEqual(selected, ['--no-version-check', 'test'])
+
     def test_configured_flutter_sdk_mismatch_blocks_before_tests(self):
         import json
         with TemporaryDirectory() as temp:

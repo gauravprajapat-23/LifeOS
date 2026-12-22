@@ -117,6 +117,9 @@ def main(argv: list[str] | None = None) -> int:
         print('BLOCKED: Android platform tools missing.', file=sys.stderr)
         return 2
     flutter = None if args.preflight_only else shutil.which('flutter')
+    if flutter is not None:
+        # Both Flutter subprocesses run from ROOT, not the caller's directory.
+        flutter = str(Path(flutter).absolute())
     if not args.preflight_only and not flutter:
         print('BLOCKED: Flutter missing.', file=sys.stderr)
         return 2
