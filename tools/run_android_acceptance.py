@@ -106,10 +106,17 @@ def main(argv: list[str] | None = None) -> int:
     print('Disposable emulator preflight passed; no existing LifeOS package found.', flush=True)
     if args.preflight_only:
         return 0
-    return subprocess.run([flutter, 'test', '--no-pub', '--reporter', 'expanded',
-                           '--dart-define=LIFEOS_DISPOSABLE_TEST_DEVICE=true',
-                           '-d', args.device, 'integration_test/foundation_android_test.dart'],
-                          cwd=ROOT).returncode
+    try:
+        return subprocess.run(
+            [flutter, 'test', '--no-pub', '--reporter', 'expanded',
+             '--dart-define=LIFEOS_DISPOSABLE_TEST_DEVICE=true',
+             '-d', args.device, 'integration_test/foundation_android_test.dart'],
+            cwd=ROOT,
+        ).returncode
+    except OSError:
+        print('BLOCKED: Could not start Flutter integration tests. Check the Flutter launcher.',
+              file=sys.stderr)
+        return 2
 
 
 if __name__ == '__main__':

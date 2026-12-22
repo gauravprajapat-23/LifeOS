@@ -123,6 +123,40 @@ class PreflightTest(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
 
+    def test_flutter_launch_failure_reports_a_blocked_check(self):
+        def simulate_launch(command, **kwargs):
+            if command[1] == '-s':
+                return Mock(stdout=self.run_command(command[3:]), stderr='')
+            self.assertEqual(command[1], 'test')
+            raise FileNotFoundError('synthetic Flutter launcher failure')
+
+        with (
+            patch.object(runner.shutil, 'which', return_value=sys.executable),
+            patch.object(runner.subprocess, 'run', side_effect=simulate_launch),
+            patch('builtins.print') as report,
+        ):
+            self.assertEqual(runner.main([
+                '--device', 'emulator-5554', '--disposable-emulator',
+            ]), 2)
+        self.assertIn('Could not start Flutter integration tests', report.call_args.args[0])
+        self.assertEqual(len(self.commands), 6)
+
+    def test_flutter_test_exit_code_is_preserved(self):
+        def simulate_launch(command, **kwargs):
+            if command[1] == '-s':
+                return Mock(stdout=self.run_command(command[3:]), stderr='')
+            self.assertEqual(command[1], 'test')
+            return Mock(returncode=1)
+
+        with (
+            patch.object(runner.shutil, 'which', return_value=sys.executable),
+            patch.object(runner.subprocess, 'run', side_effect=simulate_launch),
+            patch('builtins.print'),
+        ):
+            self.assertEqual(runner.main([
+                '--device', 'emulator-5554', '--disposable-emulator',
+            ]), 1)
+
     def test_changed_apk_fails_before_adb(self):
         with TemporaryDirectory() as temp:
             apk = Path(temp) / 'normal.apk'
