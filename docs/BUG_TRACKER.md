@@ -20,3 +20,18 @@ No verified production app defect report exists in the pinned evidence; there is
 | New ID | Task/QA | Title | Severity | Device / commit | Repro steps | Expected / actual | Owner | Status | Fix SHA / retest |
 |---|---|---|---|---|---|---|---|---|---|
 | — | — | — | — | — | — | — | TBD | — | — |
+
+## Host tooling follow-up — 24 December 2026 (IST)
+
+The following are independent synthetic host repros against `development/lifeos-app` at `7847fafe0f90ef566bc9b9c28affd276b8815eba`, not reports from a production installation.
+
+| ID | Observed symptom | Reproduction | Resolution / retest evidence | Status |
+| --- | --- | --- | --- | --- |
+| DEF-006 | ADB decode failure escapes guarded acceptance runner as a traceback | Synthetic undecodable output at each of six preflight commands, with and without preflight-only | Return BLOCKED (exit 2); all 12 variants pass and no Flutter or install command starts | RESOLVED (host fixture) |
+| DEF-007 | Generated shell permission check misses SDK-M permission alias | Synthetic release manifest with `uses-permission-sdk-m` | Reject all permission-tag variants before writing; all three fixtures pass | RESOLVED (host fixture) |
+| DEF-008 | Fixed setup footer overflows at 320×240, 2.5× text | Actual isolated widget baseline: vertical overflow of 320 px | Inline scrollable status/actions on compact viewport, normal sticky footer retained; two widget cases pass, all three actions tapped | RESOLVED (isolated host widget; device pending) |
+
+No real emulator, APK, private record, Keystore, restart or release result is implied. P01B-08 remains open; native evidence must still be supplied by the owner under the documented acceptance workflow.
+
+
+All 54 Python tooling tests passed on the candidate source. DEF-008 was verified with the exact screen and material_ui 1.14.0 in an isolated Flutter host harness, not a complete LifeOS build.

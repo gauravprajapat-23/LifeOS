@@ -6,6 +6,12 @@
 - At `4bd075d` the owner reports all tests passed. Follow-up checks: strict Flutter analysis clean; 40 Flutter host tests and 39 Python tooling tests passed. The device suite now also exercises Skip Setup → Home → Settings → enable Planner preference → Save → Home, and verifies that preferences do not initialize Keystore. This new path has not run on Android.
 - At `e795411`, 41 Python host checks passed, including the read-only emulator-B guard. The current cloud session has no Android SDK/platform tools or disposable emulator. The guarded Android runner exited 2 without an install. Packaged manifest and backup rules, native database/Keystore acceptance, cold restart, and key-loss handling remain unverified. P01B-08 remains open. Private routes, CI, release signing, deployment and main are untouched.
 
+### 24 December host tooling follow-up
+
+Base audited: `7847fafe0f90ef566bc9b9c28affd276b8815eba`. ADB output that cannot be decoded now returns **BLOCKED (exit 2)** before Flutter can launch; generated release manifests reject every permission-tag variant, including `uses-permission-sdk-m`. Two new focused Python unittest methods were run against the unchanged baseline and candidate using synthetic SDK subprocess/XML fixtures: the baseline had 12 decoding errors and one missing alias rejection; the candidate passed all 15 subcases. These checks use no emulator, actual APK or signing material and do not satisfy P01B-08.
+
+The owner still needs all four independent acceptance results in the table below, on current verified bytes. Do not enable Today, Planner, Habits, or other private modules from these host results.
+
 ### Next Windows verification run
 
 Use a clean checkout of the current `development/lifeos-app` commit. Start a **fresh, disposable** Android Studio emulator with no LifeOS app or retained data; never use a phone or an emulator containing user data. Use the Python manifest verifier with actual Android SDK command-line tools and build-tools paths. For the SDK location and build-tools version from the owner's Windows diagnostics, the sequence is:
@@ -111,3 +117,17 @@ Baseline: `2effb7126242b62d21d79912fd448d4722497ffd` on `development/lifeos-foun
 `tools/verify_android_manifest.py` reads an actual APK using Android SDK `apkanalyzer` and `aapt2` (checks the actual binary resource IDs, single default XML configuration and referenced file paths) and validates the app ID, SDK levels, debug flag, launcher-only export surface, permission allowlist, signature-protected AndroidX private receiver permission if present, disabled backup and both actual packaged exclusion resources. It fails closed if the APK or analyzer is missing. Host fixtures include synthetic XML and two actual aapt2-linked binary resource-only fixture APKs (one with signature-protected app receiver permission), both passing the verifier after adapting to numeric resource references and signature levels. These are not LifeOS APKs and do not verify the application’s merged manifest.
 
 `adb devices -l` reported no connected Android device; no emulator/system image or `/dev/kvm` was available. Actual preflight attempt exits 2 (ADB device absent); no install or native Keystore calls occurred. Cold restart, device key loss, device-specific permission/backup behavior and actual APK acceptance remain pending. The suite is executable but has not been device-tested.
+
+## Additional independent host verification — 24 December 2026
+
+- All 54 Python tooling tests passed using the exact branch source and candidate
+  changes, with native/external calls mocked where required.
+- DEF-008: at 320×240 with 2.5× system text, the previous fixed setup footer
+  produced a 320-pixel RenderFlex overflow. LifeOsScreen now places status
+  and actions in the form scroll under compact/large-text/keyboard constraints,
+  retaining its sticky footer at normal sizes. Two widget cases passed in
+  an isolated host harness using the exact candidate screen and pinned
+  material_ui 1.14.0, Flutter 3.50.4/Dart 3.14.4. The compact test scrolls
+  and exercises all three real action targets; normal viewport retains footer.
+- These are isolated host results, not a full Flutter application regression
+  or Android acceptance. No P01B native gate closed, no future modules enabled.

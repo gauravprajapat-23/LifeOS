@@ -288,3 +288,28 @@ class PreflightTest(unittest.TestCase):
             ]), 2)
         which.assert_called_once_with('adb')
         self.assertIn('retained package data exists', print_mock.call_args.args[0])
+
+    def test_undecodable_adb_output_blocks_before_any_flutter_action(self):
+        for preflight_only in (False, True):
+            for failure_at in range(1, 7):
+                with self.subTest(preflight_only=preflight_only, failure_at=failure_at):
+                    observed = []
+                    def read_only_adb(command, **kwargs):
+                        self.assertEqual(command[:3], [sys.executable, '-s', 'emulator-5554'])
+                        observed.append(command[3:])
+                        if len(observed) == failure_at:
+                            raise UnicodeDecodeError('utf-8', bytes([255]), 0, 1, 'fixture')
+                        return Mock(stdout=self.run_command(command[3:]), stderr='')
+
+                    with (
+                        patch.object(runner.shutil, 'which', return_value=sys.executable),
+                        patch.object(runner.subprocess, 'run', side_effect=read_only_adb),
+                        patch('builtins.print') as report,
+                    ):
+                        args = ['--device', 'emulator-5554', '--disposable-emulator']
+                        if preflight_only:
+                            args.append('--preflight-only')
+                        self.assertEqual(runner.main(args), 2)
+                    self.assertEqual(len(observed), failure_at)
+                    self.assertIn('ADB preflight output could not be decoded', report.call_args.args[0])
+                    self.assertTrue(all('install' not in command for command in observed))

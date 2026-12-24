@@ -70,5 +70,20 @@ class PrepareAndroidTests(unittest.TestCase):
             configure_manifest(manifest)
 
 
+
+class ManifestPreparationValidationTests(unittest.TestCase):
+    def test_all_permission_tag_variants_are_rejected_before_writing(self):
+        for tag in ('uses-permission', 'uses-permission-sdk-23', 'uses-permission-sdk-m'):
+            with self.subTest(tag=tag):
+                root = ET.fromstring(
+                    f'<manifest xmlns:android="{ANDROID_NS}"><{tag} '
+                    'android:name="android.permission.INTERNET"/><application/></manifest>'
+                )
+                tree = ET.ElementTree(root)
+                with patch("prepare_android.ET.parse", return_value=tree), patch.object(tree, "write") as write:
+                    with self.assertRaises(BootstrapError):
+                        configure_manifest(Path("synthetic-manifest.xml"))
+                    write.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

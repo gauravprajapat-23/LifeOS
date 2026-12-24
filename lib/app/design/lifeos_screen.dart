@@ -20,10 +20,26 @@ class LifeOsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasFooter = actions.isNotEmpty || actionStatus != null;
+    // A fixed footer can consume a short landscape viewport when multiple
+    // buttons wrap, accessibility text grows, or the keyboard opens. Keep
+    // everything reachable in the same scroll instead of clipping the form.
+    final availableHeight =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.viewInsetsOf(context).bottom;
+    final inlineActions =
+        hasFooter &&
+        (availableHeight < 480 ||
+            MediaQuery.textScalerOf(context).scale(16) >= 24);
+    Widget actionButtons() => Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 12,
+      runSpacing: 8,
+      children: actions,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: SafeArea(
-        bottom: !hasFooter,
+        bottom: !hasFooter || inlineActions,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -31,12 +47,22 @@ class LifeOsScreen extends StatelessWidget {
             child: ListView(
               key: contentKey,
               padding: const EdgeInsets.all(16),
-              children: children,
+              children: [
+                ...children,
+                if (inlineActions) ...[
+                  const SizedBox(height: 16),
+                  if (actionStatus case final status?) ...[
+                    status,
+                    const SizedBox(height: 8),
+                  ],
+                  if (actions.isNotEmpty) actionButtons(),
+                ],
+              ],
             ),
           ),
         ),
       ),
-      bottomNavigationBar: !hasFooter
+      bottomNavigationBar: !hasFooter || inlineActions
           ? null
           : SafeArea(
               top: false,
@@ -58,13 +84,7 @@ class LifeOsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                     ],
-                    if (actions.isNotEmpty)
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 12,
-                        runSpacing: 8,
-                        children: actions,
-                      ),
+                    if (actions.isNotEmpty) actionButtons(),
                   ],
                 ),
               ),

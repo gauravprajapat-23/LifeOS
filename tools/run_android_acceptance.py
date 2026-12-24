@@ -128,6 +128,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             result = subprocess.run([adb, '-s', args.device, *command],
                                     check=True, capture_output=True, text=True, timeout=15)
+        except UnicodeError:
+            raise AcceptanceBlocked('ADB preflight output could not be decoded.') from None
         except (OSError, subprocess.SubprocessError):
             raise AcceptanceBlocked('ADB preflight command failed.') from None
         if result.stderr.strip():

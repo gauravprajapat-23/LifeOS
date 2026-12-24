@@ -22,7 +22,7 @@ def configure_manifest(manifest: Path) -> None:
     root = tree.getroot()
     if root.tag != "manifest":
         raise BootstrapError("Unexpected Flutter manifest template")
-    if root.findall("uses-permission") or root.findall("uses-permission-sdk-23"):
+    if any(node.tag.startswith("uses-permission") for node in root):
         raise BootstrapError("Unexpected release permissions; review template before continuing.")
     app = root.find("application")
     if app is None:
