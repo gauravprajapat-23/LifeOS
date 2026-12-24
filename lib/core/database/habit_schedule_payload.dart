@@ -19,7 +19,11 @@ abstract final class HabitSchedulePayload {
     required Set<LocalDay> restDays,
     required bool paused,
   }) {
+    // New thresholds and observations share an exact integer range. A
+    // larger at-least target could never be satisfied by a new observation.
+    // Apply only on encoding: the decoder must preserve old valid history.
     if (revision <= 0 ||
+        (target.target != null && target.target! > maxHabitObservedUnits) ||
         restDays.length > 366 ||
         restDays.any(
           (day) =>

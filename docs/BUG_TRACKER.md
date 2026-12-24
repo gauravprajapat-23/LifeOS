@@ -35,3 +35,16 @@ No real emulator, APK, private record, Keystore, restart or release result is im
 
 
 All 54 Python tooling tests passed on the candidate source. DEF-008 was verified with the exact screen and material_ui 1.14.0 in an isolated Flutter host harness, not a complete LifeOS build.
+
+
+### Next host verification — 24 December 2026 (IST)
+
+Baseline: \`6f6491b5c6c19a14ee8d6f93a2b2efcde3a7a050\`, development branch. No live app or personal data used.
+
+| ID | Observed symptom | Reproduction and correction | Status |
+| --- | --- | --- | --- |
+| DEF-009 | Regenerated Android shell inherits Flutter debug signing for release; changed or injected signing templates can evade review | Synthetic default release configuration retained debug signing, an unknown release configuration was accepted, and an unexpected overlay Gradle file overwrote the reviewed configuration. Only the known default template is transformed to unsigned release; different release blocks or overlay files reject generation. Also verified transformation of the installed Flutter 3.50.4 Kotlin template text. | RESOLVED (host fixtures and template text; no APK) |
+| DEF-010 | Missing native or backup overlay source is accepted until later generation/build failure | Four synthetic omissions reached Flutter invocation; candidate rejects them before Flutter. Required seed now mirrors the already tracked source-only AndroidPrivateAuthenticator adapter; no permission or channel registration changed. | RESOLVED (host fixtures) |
+| DEF-011 | New numeric Habit target can exceed the maximum value accepted by new observations, so an at-least habit can never be completed | Synthetic atLeast and atMost max+1 encoding was accepted in baseline; both now reject invalid input. Exact maximum round-trips and previously valid large target payloads remain readable, without rewriting history. | RESOLVED (isolated source codec; Habit route remains gated) |
+
+All 57 Python tooling checks and all 6 focused Flutter codec cases passed. The latter used the exact production codec and domain files in an isolated package harness, not a complete LifeOS Flutter build. The supported exact new target/observation maximum remains 9,007,199,254,740,991; the decoder and existing observations are not migrated or clamped. P01B native proofs remain pending, no release signing or personal-data features enabled.

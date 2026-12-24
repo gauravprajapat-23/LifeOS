@@ -131,3 +131,26 @@ Baseline: `2effb7126242b62d21d79912fd448d4722497ffd` on `development/lifeos-foun
   and exercises all three real action targets; normal viewport retains footer.
 - These are isolated host results, not a full Flutter application regression
   or Android acceptance. No P01B native gate closed, no future modules enabled.
+
+
+### Subsequent host verification — 24 December 2026 (IST)
+
+- DEF-009 / DEF-010 (see [defect register](BUG_TRACKER.md)): the Android shell
+  generator now refuses incomplete or unexpected seed overlays before
+  invoking Flutter, copies only the reviewed required native source and
+  backup files, and transforms the known Flutter debug-signed release
+  template to an intentionally unsigned release. Other release block shapes
+  require manual review. Current tracked Android build settings, permission
+  manifest, channel wiring, and the owner’s existing installations were not
+  changed. The source-only AndroidPrivateAuthenticator now also has an exact
+  seed copy for a complete regenerated shell.
+- The initially failing synthetic generator checks and all existing tooling
+  tests passed (57 total). The actual installed Flutter Kotlin template text
+  also passed the transformation assertion; no Android shell was generated,
+  no APK built or signed, no native verification performed.
+- Independent staged Habit schedule codec work (DEF-011) prevents new
+  numeric target thresholds above the accepted observation bound, retaining
+  prior valid data decoding. Six isolated host cases pass, not device
+  evidence or authorization to expose private routes.
+
+The four required current-byte P01B evidence results are still open.
